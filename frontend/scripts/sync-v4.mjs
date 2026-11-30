@@ -92,6 +92,16 @@ if (fs.existsSync(auditFile)) {
     stage5Findings: stage5Done ? g(/## 14\. Stage 5[\s\S]*?Counts: (\d+ findings[^.]*)\./) : null,
     stage5PublicReport: stage5Done ? g(/^- Stage 5 \(v5\.2\): (https:\/\/\S+)/m) : null,
     stage5Triage: stage5Done ? 'docs/audit/stage5/QCAI_V5_2_TRIAGE.md' : null,
+    // Stage 6 audited the additive PocketRequest (Ask by link); no report id was shown, so it is read from section 15
+    ...(() => {
+      const m6 = /## 15\. Stage 6[\s\S]*?Result: \*\*(\d+)\/100, risk (\w+)\*\*/.exec(t);
+      if (!m6) return { stage6: 'pending' };
+      return {
+        stage6: 'complete', stage6Contract: 'PocketRequest (Ask by link, additive to v5.2)', stage6AuditId: null,
+        stage6Score: `${m6[1]} / ${m6[2]}`, stage6Findings: g(/## 15\. Stage 6[\s\S]*?Counts: (\d+ findings[^.]*)\./),
+        stage6Report: 'docs/audit/stage6/QCAI-stage6-PocketRequest.pdf', stage6Triage: 'docs/audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md',
+      };
+    })(),
   };
 }
 
