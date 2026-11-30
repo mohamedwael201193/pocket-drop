@@ -16,3 +16,6 @@ $QS scan --network testnet --name "Pocket Drop (Diana testnet)" \
   --solidity contracts-v4/src --solidity contracts/src \
   --out docs/cbom/cbom.json
 $QS template agility --cbom docs/cbom/cbom.json --out docs/cbom/agility.md
+# Source-hash drift gate: the SHA-256 of every scanned Solidity file at scan time. frontend/test/cbom-meta.test.ts
+# recomputes them in CI and fails if a contract source changed after the CBOM was written (re-run this script then).
+find contracts-v4/src contracts/src -name '*.sol' -type f | LC_ALL=C sort | xargs sha256sum > docs/cbom/sources.sha256
