@@ -358,6 +358,32 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
+// 14. intercepted text message on v5.2 (evidence/v4/e2e/intercept-sms-v52.json): every recorded EVM tx has the recorded
+//     status (the interceptor's two claims REVERTED, everything else succeeded) and goes to the v5.2 router (or funds the
+//     sender Pocket); the native txs have code 0; LIVE the intercepted link is Cancelled (5) and the re-sent one Claimed (4).
+{
+  const f = path.join(ev, 'e2e', 'intercept-sms-v52.json');
+  if (fs.existsSync(f)) {
+    section('intercepted text message, v5.2 (intercept-sms-v52.json)');
+    b = { e: evmTxs, c: cosmosTxs };
+    const J = JSON.parse(fs.readFileSync(f, 'utf8'));
+    const router = String(J.router).toLowerCase();
+    for (const r of J.rows.filter((x) => x.hash)) {
+      if (r.lane !== 'evm') { await cosmosCheck(r.hash, r.step); continue; }
+      await receiptCheck(r.hash, r.expect, r.step);
+      const tx = await rpc('eth_getTransactionByHash', [r.hash]).catch(() => null);
+      const to = String(tx?.to).toLowerCase();
+      check(to === router || to === String(J.senderPocket).toLowerCase(), `tx ${r.hash.slice(0, 12)}… goes to ${to === router ? 'the v5.2 router' : to === String(J.senderPocket).toLowerCase() ? 'the sender Pocket (funding)' : to}`);
+    }
+    const st = async (id) => Number(BigInt('0x' + (await rpc('eth_call', [{ to: J.drop, data: selector('getLink(uint256)') + BigInt(id).toString(16).padStart(64, '0') }, 'latest'])).slice(2 + 64 * 2, 2 + 64 * 3)));
+    try {
+      check(await st(J.links.intercepted.id) === 5, `LIVE: intercepted link ${J.links.intercepted.app} is Cancelled`);
+      check(await st(J.links.delivered.id) === 4, `LIVE: re-sent link ${J.links.delivered.app} is Claimed by the friend`);
+    } catch (e) { check(false, `link state not readable (${e.message})`); }
+    mark('intercepted text message', b);
+  }
+}
+
 evidenceSets.push(['spend ledger (evidence/v4/spend.json)', JSON.parse(fs.readFileSync(path.join(ev, 'spend.json'), 'utf8')).entries.map((e) => [e.hash, `spend: ${e.note}`])]);
 for (const [name, list] of evidenceSets) {
   section(name);
