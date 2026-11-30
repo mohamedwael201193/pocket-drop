@@ -341,7 +341,7 @@ Network, as published in the QoreChain docs ([Networks](https://docs.qorechain.i
 |---|---|
 | EVM chain id | 9800 (`0x2648`) |
 | Cosmos chain id | `qorechain-diana` |
-| EVM JSON-RPC | `https://evm-testnet.qore.host` (`reverify.mjs` also re-reads receipts on `https://evm-testnet-2.qore.host`) |
+| EVM JSON-RPC | `https://evm-testnet.qore.host`; second node `https://evm-testnet-2.qore.host` ([QoreChain FAQ](https://build.qorechain.io/faq)): `reverify.mjs` re-reads every receipt on it, and app reads fail over to it ([`frontend/src/lib/rpc.ts`](frontend/src/lib/rpc.ts)) |
 | Cosmos REST | `https://api-testnet.qore.host` |
 | PQ precompiles | `pqcVerify` `0x0000000000000000000000000000000000000a01`, `pqcKeyStatus` `0x0000000000000000000000000000000000000a02` |
 
