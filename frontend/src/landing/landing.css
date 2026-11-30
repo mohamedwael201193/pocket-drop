@@ -455,3 +455,20 @@ html.lenis, html.lenis body { height: auto; }
   .pd-seal__tx { grid-template-columns: 14px 1fr auto; }
   .pd-seal__h { display: none; }
 }
+
+/* Confirmed reveal: words flip in row by row, the verdict pops, the transactions follow in order */
+.pd-seal__words { perspective: 600px; }
+.pd-seal__w { transform: rotateX(-90deg); opacity: 0; transform-origin: 50% 0; transition: transform 0.6s var(--pd-ease), opacity 0.3s; transition-delay: calc(var(--i) * 90ms + 150ms); }
+.pd-seal__row.is-bad .pd-seal__w { transition-delay: calc(var(--i) * 90ms + 650ms); }
+.pd-seal__verdict { opacity: 0; transform: translateY(8px); transition: opacity 0.5s 1.15s, transform 0.5s 1.15s var(--pd-ease); }
+.pd-seal__verdict i { transform: scale(0); transition: transform 0.5s 1.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pd-seal__txs li { opacity: 0; transform: translateX(-10px); transition: opacity 0.45s, transform 0.45s var(--pd-ease); transition-delay: calc(var(--i) * 110ms + 1.4s); }
+.pd-seal__card.is-in .pd-seal__w { transform: none; opacity: 1; }
+.pd-seal__card.is-in .pd-seal__verdict, .pd-seal__card.is-in .pd-seal__txs li { opacity: 1; transform: none; }
+.pd-seal__card.is-in .pd-seal__verdict i { transform: none; }
+.pd-seal__card.is-in .pd-seal__tx.is-reverted .pd-seal__dot { animation: pd-alarm 1.6s 2s ease-out 2; }
+@keyframes pd-alarm { 0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.7); } 100% { box-shadow: 0 0 0 9px rgba(248, 113, 113, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-seal__w, .pd-seal__verdict, .pd-seal__verdict i, .pd-seal__txs li { transform: none; opacity: 1; transition: none; }
+  .pd-seal__card.is-in .pd-seal__tx.is-reverted .pd-seal__dot { animation: none; }
+}

@@ -1,3 +1,5 @@
+import { useInView } from 'framer-motion';
+import { useRef } from 'react';
 import { Rise, Tag } from '../bits';
 import { SEAL } from '../data/recorded';
 import { explorerTx as explorer } from '../links';
@@ -14,6 +16,9 @@ function Words({ label, words, ok }: { label: string; words: string[]; ok: boole
 }
 
 export function Seal() {
+  // One class on the card drives the whole reveal in CSS: words flip in, the verdict lands, then the hashes in order.
+  const card = useRef<HTMLDivElement>(null);
+  const on = useInView(card, { once: true, amount: 0.35 });
   return (
     <section className="pd-seal" id="confirmed">
       <div className="pd-wrap pd-seal__grid">
@@ -28,14 +33,14 @@ export function Seal() {
             <li><b>Claim</b> only that key can take it</li>
           </ol>
         </div>
-        <div className="pd-seal__card" data-dark>
+        <div ref={card} className={`pd-seal__card ${on ? 'is-in' : ''}`} data-dark>
           <div className="pd-seal__head"><span>4-word check</span><Tag kind="RECORDED" title="evidence/v4/e2e/intercept-sms-v52.json" /></div>
           <Words label="Your friend reads you" words={SEAL.friendWords} ok />
           <Words label="Key that bound the link" words={SEAL.boundWords} ok={false} />
           <p className="pd-seal__verdict"><i aria-hidden>≠</i> Not the same key. Cancel, and the QOR returns to your Pocket.</p>
           <ol className="pd-seal__txs">
-            {SEAL.steps.map((s) => (
-              <li key={s.hash}>
+            {SEAL.steps.map((s, i) => (
+              <li key={s.hash} style={{ ['--i' as string]: i }}>
                 <a href={explorer(s.hash)} className={`pd-seal__tx is-${s.result}`}>
                   <span className="pd-seal__dot" aria-hidden />
                   <span className="pd-seal__what">{s.what}</span>
