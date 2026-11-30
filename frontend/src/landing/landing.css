@@ -385,3 +385,13 @@ html.lenis, html.lenis body { height: auto; }
 .pd-hero__pill { max-width: 108%; }
 .pd-hero__pill-url { font-size: 12px; text-overflow: clip; }
 @media (min-width: 1001px) and (max-width: 1180px) { .pd-hero__pill { left: -6%; } }
+
+/* v5.2 accounts: one line of role chips under the network numbers */
+.pd-accts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 26px 0 0; padding: 14px 16px; border: 1px solid var(--pd-line); border-radius: 18px; background: rgba(255, 255, 255, 0.6); font-size: 14px; color: var(--pd-muted); }
+.pd-accts__lead { color: var(--pd-ink); font-weight: 600; margin-right: 6px; display: inline-flex; align-items: baseline; gap: 8px; }
+.pd-accts__n { font: 400 34px/1 var(--pd-serif); color: var(--pd-accent); font-variant-numeric: tabular-nums; }
+.pd-accts__out, .pd-accts__role { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--pd-line); background: #fff; white-space: nowrap; }
+.pd-accts__out { border-color: rgba(11, 107, 75, 0.3); color: var(--pd-accent); }
+.pd-accts b { font-weight: 600; color: var(--pd-ink); font-variant-numeric: tabular-nums; }
+.pd-accts__out b { color: var(--pd-accent); }
+@media (max-width: 720px) { .pd-accts { font-size: 13px; padding: 12px; } .pd-accts__lead { width: 100%; } }

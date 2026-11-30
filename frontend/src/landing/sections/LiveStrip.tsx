@@ -2,6 +2,12 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Count, Tag } from '../bits';
 import { useLiveData } from '../live';
 import { Link } from 'react-router-dom';
+import numbers from '../../data/numbers.json';
+
+// v5.2 production accounts per role (numbers.json, the file README and llms.txt are checked against). Zero figures are not shown.
+const A = numbers.v52Accounts;
+const ROLES = ([[A.poolClaimers, 'pool claimers'], [A.dropRecipients, 'link recipients'], [A.dropSenders, 'drop senders'], [A.pocketOwners, 'Pocket owners']] as [number, string][]).filter(([n]) => n > 0);
+const READ_ON = new Date(A.readAtUtc).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -22,8 +28,14 @@ export function LiveStrip() {
           ))}
           <motion.div className="pd-strip__item pd-strip__item--q" {...rise(items.length)}><span className="pd-num">{intact}<small>/{l.baits.length || 5}</small></span><span>bait Pockets untouched</span></motion.div>
         </div>
+        <motion.div className="pd-accts" {...rise(items.length + 1)}>
+          <span className="pd-accts__lead"><Count to={A.all} className="pd-accts__n" /> distinct accounts on the v5.2 contracts</span>
+          {A.outside.all > 0 && <span className="pd-accts__out"><b>{A.outside.all}</b> outside the team’s accounts</span>}
+          {ROLES.map(([n, r]) => <span key={r} className="pd-accts__role"><b>{n}</b> {r}</span>)}
+          <Tag kind="RECORDED" title={`src/data/numbers.json, read ${READ_ON}`} />
+        </motion.div>
         <p className="pd-strip__note">
-          <Tag kind={l.countsSource === 'live' ? 'LIVE' : 'SNAPSHOT'} /> From the v5 and v4 contracts on Diana testnet. Most accounts are ours or test runs; <Link to="/radar">Radar lists every one</Link>.
+          <Tag kind={l.countsSource === 'live' ? 'LIVE' : 'SNAPSHOT'} /> <span>From the v5 and v4 contracts on Diana testnet. Most accounts are ours or test runs; <Link to="/radar">Radar lists every one</Link>.</span>
         </p>
       </div>
     </section>
