@@ -1,0 +1,133 @@
+{
+  "stage": 6,
+  "version": "PocketRequest (Ask by link, additive to v5.2)",
+  "auditId": null,
+  "publicReportUrl": null,
+  "note": "No QCAIA id or public URL was shown for this run. Findings transcribed from the PDF export (titles, severities, locations, recommendations, exact) and the dashboard screenshot (descriptions; two are cut off in the collapsed view and marked truncated). The cited line numbers fall inside PqcLib in the submitted file; the triage maps each finding by the function it names.",
+  "createdAtCairo": "2026-12-01T00:28:57+02:00",
+  "contractName": "PocketRequest (Ask by link, v5.2 add-on)",
+  "network": "Testnet",
+  "auditCost": "150 QOR",
+  "blockchain": "Ethereum (EVM/Solidity)",
+  "language": "solidity",
+  "source": {
+    "path": "docs/audit/stage6/PocketRequest-flattened.sol",
+    "lines": 576,
+    "sha256": "048af319aafce1046b4717349b448d8a9877c0b7882e8aecfde01cd2886334c6",
+    "equals": "forge flatten contracts-v4/src/PocketRequest.sol (forge output has one extra trailing newline)"
+  },
+  "deployed": {
+    "prod": "0x81e0fad0e0799877a695b3c7df35fe164769a284",
+    "lab": "0x1609202ac2be3828244ef4e096cb9d6d7fffb3dc"
+  },
+  "overallScore": 72,
+  "riskLevel": "MEDIUM",
+  "quantumSafe": "Not scored",
+  "counts": {
+    "findingsCount": 6,
+    "criticalCount": 0,
+    "highCount": 1,
+    "mediumCount": 3,
+    "lowCount": 2,
+    "infoCount": 0
+  },
+  "summary": "This contract implements a request/payment system for Pocket contracts. It includes mechanisms for creating requests, paying them, and cancelling them. The main risks identified include potential reentrancy in the payment flow, missing access controls, and logic flaws related to state consistency. The contract also has some gas optimization opportunities and potential DoS concerns with storage growth.",
+  "triage": "docs/audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md",
+  "triageOutcome": {
+    "valid": 0,
+    "falsePositive": 4,
+    "byDesign": 1,
+    "informational": 1,
+    "codeChanged": false,
+    "redeployed": false
+  },
+  "regressionTests": "contracts-v4/test/request/QcaiPocketRequestRegression.t.sol",
+  "findings": [
+    {
+      "index": 1,
+      "severity": "HIGH",
+      "title": "Potential Reentrancy in _pay Function",
+      "location": "PocketRequest.sol:274",
+      "description": "The _pay function performs a low-level call to the payee address using call{value: msg.value}(\"\"). While the contract uses a nonReentrant modifier on external functions, the reentrancy protection is bypassed because the call is made after the state change and lock is released. This could allow an attack\u2026 (truncated in the dashboard view)",
+      "recommendation": "Use the Checks-Effects-Interactions pattern properly. Move the external call before state changes, or implement a more robust reentrancy guard that covers the entire payment flow.",
+      "triageVerdict": "false positive",
+      "code": "nonReentrant 454-459 releases the lock after the body; create 480, pay 496, cancel 501 all hold it; effects 567-569 precede the call 573",
+      "evidenceTests": [
+        "test_qcai1_reentrantPayeeCannotReenterAnyEntryPoint",
+        "test_qcai1_aBubblingReentryUndoesTheWholePayment",
+        "test_qcai1_lockIsBackToFreeAfterEachCall"
+      ]
+    },
+    {
+      "index": 2,
+      "severity": "MEDIUM",
+      "title": "Missing Access Control on Critical Functions",
+      "location": "PocketRequest.sol:243",
+      "description": "The cancel function allows any caller to cancel a request if they are the payee, but there's no explicit access control to ensure that only the actual owner of the Pocket can cancel requests. Additionally, the pay function doesn't validate that the caller is authorized to make payments.",
+      "recommendation": "Add proper access control checks to ensure that only authorized parties can cancel requests and make payments. Consider adding a modifier to restrict cancellation to the payee only.",
+      "triageVerdict": "false positive (cancel) / by design (pay)",
+      "code": "cancel 504 is payee-only; payee = asking factory Pocket (536, 546), which calls cancel only from cancelDrop after its owner's ML-DSA-87 intent; anyone may pay, QOR only reaches r.payee (573)",
+      "evidenceTests": [
+        "test_qcai2_onlyTheAskingPocketCanCancel",
+        "test_qcai2_anyonePaysButTheMoneyOnlyReachesTheAskingPocket"
+      ]
+    },
+    {
+      "index": 3,
+      "severity": "MEDIUM",
+      "title": "Potential Overflow in Amount Validation",
+      "location": "PocketRequest.sol:260",
+      "description": "In the _ask function, the amount validation uses minAmount and maxAmount which are uint256 values. However, the amount parameter is uint96, which is less than uint256. While this should prevent overflow issues, the comparison logic could be improved to avoid potential edge cases.",
+      "recommendation": "Ensure that all comparisons involving amount parameters are explicitly validated against the correct types to prevent any potential overflow or underflow scenarios.",
+      "triageVerdict": "false positive",
+      "code": "537 widens uint96 to uint256 losslessly; constructor 467 caps maxAmount at type(uint96).max; msg.value compared in uint256",
+      "evidenceTests": [
+        "test_qcai3_amountBoundsAtTheEdges",
+        "test_qcai3_maxAmountCannotExceedUint96",
+        "test_qcai3_valueAbove2pow96IsNotTruncatedToTheAmount",
+        "testFuzz_qcai3_onlyAmountsInsideTheBoundsAreStored"
+      ]
+    },
+    {
+      "index": 4,
+      "severity": "LOW",
+      "title": "Unchecked Return Value in Low-Level Call",
+      "location": "PocketRequest.sol:274",
+      "description": "The low-level call in the _pay function does not check the return value of the call. If the call fails, it reverts with SendFailed, but the failure might not be handled gracefully.",
+      "recommendation": "Consider implementing a more robust error handling mechanism for external calls, such as checking the return value and handling different failure modes appropriately.",
+      "triageVerdict": "false positive",
+      "code": "573-574: (bool ok,) = r.payee.call{value: msg.value}(\"\"); if (!ok) revert SendFailed(); whole tx reverts",
+      "evidenceTests": [
+        "test_qcai4_aPayeeThatRefusesQorRevertsWithSendFailed"
+      ]
+    },
+    {
+      "index": 5,
+      "severity": "MEDIUM",
+      "title": "Potential Front-Running Vulnerability",
+      "location": "PocketRequest.sol:250",
+      "description": "The payStatus function reads the current state of the Pocket and key registry to determine if a payment can proceed. Since these values can change between the time a request is created and when it is paid, there's a potential for front-running attacks where an attacker could modify the Pocket's state\u2026 (truncated in the dashboard view)",
+      "recommendation": "Implement a more robust validation mechanism that ensures the Pocket's state remains consistent throughout the payment process, possibly by storing snapshots of critical values at request creation time.",
+      "triageVerdict": "by design",
+      "code": "snapshot of owner and ownerKeyHash stored at ask (545-556); payStatus 520-531 compares live state to it on purpose; a change can only refuse, never redirect; only the asker's Pocket/guardians can change that state",
+      "evidenceTests": [
+        "test_qcai5_theSnapshotIsStoredAtAskTime",
+        "test_qcai5_aKeyChangeInTheSameBlockBeforeThePayIsRefusedAndThePayerKeepsTheMoney",
+        "test_qcai5_aFrontRunningPayerOnlyPaysTheAskerAndTheLatePayerIsRefused"
+      ]
+    },
+    {
+      "index": 6,
+      "severity": "LOW",
+      "title": "Unbounded Storage Growth",
+      "location": "PocketRequest.sol:230",
+      "description": "The contract stores all requests in a mapping with increasing IDs. While this is generally acceptable, the lack of a mechanism to clean up old requests could lead to storage bloat over time.",
+      "recommendation": "Consider implementing a mechanism to remove or archive old requests after a certain period or limit the number of active requests to prevent indefinite storage growth.",
+      "triageVerdict": "informational",
+      "code": "mapping keyed by id, no iteration anywhere; each ask needs the asker's ML-DSA-87 intent and gas; kept on purpose as the on-chain record",
+      "evidenceTests": [
+        "test_qcai6_payCostDoesNotGrowWithTheNumberOfRequests"
+      ]
+    }
+  ]
+}
