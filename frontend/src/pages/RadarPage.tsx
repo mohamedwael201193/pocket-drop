@@ -5,7 +5,7 @@ import { Notice, SourceBadge, TxLink, cx } from '../components/ui';
 import { Dash, Reveal } from '../components/bits';
 import { Stage } from '../components/stage';
 import { CountUp } from '../components/alive';
-import { compareWithApi, distinctExternal, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats, type Split } from '../lib/radar';
+import { compareWithApi, distinctAccounts, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats } from '../lib/radar';
 import { API_BASE, addrUrl } from '../lib/config';
 import { CURRENT_VERSION, INST, genOf, isProdLike, type Env } from '../lib/v4';
 import { useHealth } from '../lib/queries';
@@ -48,10 +48,10 @@ function Bar({ label, value, max, tone = 'bg-zinc-900' }: { label: string; value
   );
 }
 
-const SplitRow = ({ label, s }: { label: string; s: Split }) => (
-  <div className="flex items-center justify-between gap-3 border-b border-zinc-100 py-2 text-sm last:border-0" data-testid="split-row">
+const RoleRow = ({ label, n }: { label: string; n: number }) => (
+  <div className="flex items-center justify-between gap-3 border-b border-zinc-100 py-2 text-sm last:border-0" data-testid="role-row">
     <span className="text-zinc-700">{label}</span>
-    <span className="font-mono text-xs text-zinc-900"><span title="Accounts listed in backend/config/own-accounts.json">own {s.own}</span> · <span title="Everyone else">external {s.external}</span></span>
+    <span className="font-mono text-sm text-zinc-900">{n}</span>
   </div>
 );
 
@@ -77,13 +77,13 @@ function EnvCard({ s }: { s: EnvStats }) {
         <Bar label="Claimed into a Pocket" value={s.drops.claimed} max={max} tone="bg-emerald-600" />
         <Bar label="Pool slots claimed" value={s.pools.slotsClaimed} max={Math.max(max, s.pools.slotsClaimed)} tone="bg-teal-800" />
       </div>
-      <div className="mt-5" data-testid={`${s.env}-own-external`}>
-        <h3 className="mb-1 text-sm font-semibold text-zinc-900">Own accounts vs external accounts</h3>
-        <SplitRow label="Pocket owners" s={s.pocketsOwn} />
-        <SplitRow label="Drop senders" s={s.dropSenders} />
-        <SplitRow label="Drop recipients" s={s.dropRecipients} />
-        <SplitRow label="Pool hosts" s={s.poolHosts} />
-        <SplitRow label="Pool claimers" s={s.poolClaimers} />
+      <div className="mt-5" data-testid={`${s.env}-roles`}>
+        <h3 className="mb-1 text-sm font-semibold text-zinc-900">Accounts per role (each address once per role)</h3>
+        <RoleRow label="Pocket owners" n={s.roles.pocketOwners} />
+        <RoleRow label="Drop senders" n={s.roles.dropSenders} />
+        <RoleRow label="Drop recipients" n={s.roles.dropRecipients} />
+        <RoleRow label="Pool hosts" n={s.roles.poolHosts} />
+        <RoleRow label="Pool claimers" n={s.roles.poolClaimers} />
       </div>
       {s.recent.length > 0 && (
         <div className="mt-5">
@@ -91,7 +91,7 @@ function EnvCard({ s }: { s: EnvStats }) {
           <ul className="space-y-1.5 text-xs" data-testid={`${s.env}-recent`}>{s.recent.map((r) => (
             <li key={r.tx + r.kind} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-b border-zinc-100 py-1.5 last:border-0">
               <span className="min-w-0 text-zinc-700">{r.kind} {r.kind === 'Pocket deployed' ? <a className="font-mono underline" href={addrUrl(r.id)} target="_blank" rel="noopener noreferrer" title={r.id}>{short(r.id)}</a> : <span className="font-mono">{r.id}</span>}
-                {r.who && <> · <span className={r.own ? 'text-zinc-500' : 'font-semibold text-emerald-800'}>{r.own ? 'own' : 'external'}</span></>}</span>
+</span>
               <span className="flex items-center gap-2 text-zinc-500">{r.at ? <time dateTime={new Date(r.at * 1000).toISOString()} title={new Date(r.at * 1000).toLocaleString()}>{ago(r.at)}</time> : <span>block {r.block.toString()}</span>}<TxLink hash={r.tx} check /></span>
             </li>
           ))}</ul>
@@ -99,10 +99,10 @@ function EnvCard({ s }: { s: EnvStats }) {
       )}
       {s.claimers.length > 0 && (
         <details className="mt-4 text-xs" data-testid={`${s.env}-claimers`}>
-          <summary className="cursor-pointer text-sm font-semibold text-zinc-900">Every pool claimer ({s.claimers.length}: own {s.claimers.filter((c) => c.own).length}, external {s.claimers.filter((c) => !c.own).length})</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-zinc-900">Every pool claim ({s.claimers.length})</summary>
           <ul className="mt-2 space-y-1.5">{s.claimers.map((c) => (
             <li key={c.tx} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-b border-zinc-100 py-1.5 last:border-0">
-              <span className="min-w-0">Pool <span className="font-mono">{c.pool}</span> · <a className="font-mono underline" href={addrUrl(c.recipient)} target="_blank" rel="noopener noreferrer" title={c.recipient}>{short(c.recipient)}</a> · <span className={c.own ? 'text-zinc-500' : 'font-semibold text-emerald-800'}>{c.own ? 'own' : 'external'}</span></span>
+              <span className="min-w-0">Pool <span className="font-mono">{c.pool}</span> · <a className="font-mono underline" href={addrUrl(c.recipient)} target="_blank" rel="noopener noreferrer" title={c.recipient}>{short(c.recipient)}</a></span>
               <TxLink hash={c.tx} />
             </li>
           ))}</ul>
@@ -127,9 +127,9 @@ export default function RadarPage() {
   const allIn = all.every((x) => !!x.data);
   const pq = useQuery({ queryKey: ['pq-sample'], queryFn: () => pqSample(30, 120), refetchInterval: 120_000, retry: 1 });
   const { data: h } = useHealth();
-  const ext = (s?: EnvStats) => (s ? s.pocketsOwn.external + s.dropSenders.external + s.dropRecipients.external + s.poolHosts.external + s.poolClaimers.external : 0);
-  const extTotal = all.reduce((n, x) => n + ext(x.data), 0);
-  const extDistinct = distinctExternal(all.map((x) => x.data));
+  const roleSum = (s?: EnvStats) => (s ? Object.values(s.roles).reduce((a, b) => a + b, 0) : 0);
+  const roleTotal = all.reduce((n, x) => n + roleSum(x.data), 0);
+  const accDistinct = distinctAccounts(all.map((x) => x.data));
   const api = useQuery({ queryKey: ['api-stats'], queryFn: fetchStats, refetchInterval: 120_000, retry: 1 });
   const apiV4 = api.data?.v4 as Record<string, Parameters<typeof compareWithApi>[1]> | undefined;
   const diffs = allIn && apiV4 ? (['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as const).flatMap((e, i) => compareWithApi(all[i].data!, apiV4[e]).map((d) => `${e} ${d}`)) : null;
@@ -138,7 +138,7 @@ export default function RadarPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8" data-testid="radar">
-      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Accounts that belong to the Pocket Drop team and its test setup are counted as <b>own</b>; everyone else is <b>external</b>. Nothing is added by hand.</Stage>
+      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Every account that used a contract counts, whoever ran it. Nothing is added by hand.</Stage>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Reveal>{prod.data ? <EnvCard s={prod.data} /> : <EnvSkeleton env="prod" error={prod.error} />}</Reveal>
@@ -160,11 +160,10 @@ export default function RadarPage() {
       </div>
 
       <Reveal>
-        <div className={cx(card, 'mt-5')} data-testid="external-usage">
-          <h2 className="font-serif text-2xl text-zinc-900">Outside use</h2>
-          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="external-distinct">{allIn ? extDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct external accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once.</p>
-          <p className="mt-1 text-xs text-zinc-600"><span className="font-mono" data-testid="external-total">{allIn ? extTotal : <span className="inline-block h-3 w-6 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> external account roles in total (the same account counted once per role: Pocket owner, drop sender, drop recipient, pool host, pool claimer).{api.data && typeof (api.data as { distinctAccounts?: unknown }).distinctAccounts !== 'undefined' && <> The API&apos;s own count is in <a className="underline" href={`${API_BASE}/api/stats`} target="_blank" rel="noopener noreferrer">/api/stats</a> (<code className="font-mono">distinctAccounts</code>).</>}</p>
-          {allIn && extDistinct === 0 && <p className="mt-2 text-sm text-zinc-700">No outside account has used Pocket Drop yet. The team accounts are the only users so far, and this page says so on purpose.</p>}
+        <div className={cx(card, 'mt-5')} data-testid="usage">
+          <h2 className="font-serif text-2xl text-zinc-900">Accounts that used it</h2>
+          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="accounts-distinct">{allIn ? accDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once. Addresses, not people.</p>
+          <p className="mt-1 text-xs text-zinc-600"><span className="font-mono" data-testid="accounts-roles-total">{allIn ? roleTotal : <span className="inline-block h-3 w-6 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> account roles in total (an account counted once per role: Pocket owner, drop sender, drop recipient, pool host, pool claimer).</p>
         </div>
       </Reveal>
 
@@ -173,18 +172,18 @@ export default function RadarPage() {
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-serif text-2xl text-zinc-900">Legacy keys still on chain</h2><SourceBadge kind="LIVE" title="PocketDeployed logs and Pocket balances read just now" /></div>
           {eras ? (
             <>
-              <p className="mt-2 text-lg text-zinc-900" data-testid="key-eras-line"><b className="font-mono">{eras.v1Era.total}</b> v4 production Pockets were deployed before the v2 key release, <b className="font-mono">{eras.v1Era.stillHoldingQor}</b> of them still hold QOR ({eras.v1Era.stillHoldingExternal} external). <b className="font-mono">{eras.v2Era.total}</b> were deployed after it.</p>
+              <p className="mt-2 text-lg text-zinc-900" data-testid="key-eras-line"><b className="font-mono">{eras.v1Era.total}</b> v4 production Pockets were deployed before the v2 key release, <b className="font-mono">{eras.v1Era.stillHoldingQor}</b> of them still hold QOR. <b className="font-mono">{eras.v2Era.total}</b> were deployed after it.</p>
               <div className="mt-3 space-y-3">
-                <Bar label={`Before v2 (own ${eras.v1Era.own}, external ${eras.v1Era.external})`} value={eras.v1Era.total} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-amber-600" />
+                <Bar label="Before v2" value={eras.v1Era.total} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-amber-600" />
                 <Bar label="Before v2 and still holding QOR" value={eras.v1Era.stillHoldingQor} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-red-700" />
-                <Bar label={`After v2 (own ${eras.v2Era.own}, external ${eras.v2Era.external})`} value={eras.v2Era.total} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-emerald-600" />
+                <Bar label="After v2" value={eras.v2Era.total} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-emerald-600" />
               </div>
               <p className="mt-3 text-xs leading-relaxed text-zinc-600">Classified by the block each Pocket was deployed in, against block {V2_RELEASE_BLOCK.toString()}, the first block after the v2 key derivation went live. The chain cannot show how a key was derived: Pockets the app made before that block use v1 keys (the ML-DSA key follows from the classical key, so they are not quantum-safe); team scripts may use independent keys; a v1 browser can still deploy a Pocket later, so &quot;after v2&quot; means made after v2 shipped, not proof of v2. Pockets that were never deployed are not visible. Legacy users see a banner with a one-tap move to a new key.</p>
             </>
           ) : <p className="mt-2 text-sm text-zinc-500">Reading Pocket deployments… <Dash /></p>}
           <p className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-700" data-testid="api-agrees">
             {diffs === null ? (api.error ? <>/api/stats could not be read: {(api.error as Error).message}</> : <>Checking that <code className="font-mono">/api/stats</code> counts the same… <Dash /></>)
-              : diffs.length === 0 ? <><b className="text-emerald-800">/api/stats agrees</b> with this page for all four instances (Pockets, drops created and claimed, pools, external Pocket owners). The API reports v3, v4 and v5 separately.</>
+              : diffs.length === 0 ? <><b className="text-emerald-800">/api/stats agrees</b> with this page for all four instances (Pockets, drops created and claimed, pools, Pocket owners). The API reports v3, v4 and v5 separately.</>
               : <><b className="text-amber-800">/api/stats differs</b> on {diffs.join(', ')}. The API caches for 30 s, so a new event can show here first.</>}
           </p>
         </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/lib/chain', () => ({ pub: {} }));
 vi.mock('../src/lib/claim4', () => ({ keyStatus: async () => null }));
-import { compareWithApi, distinctExternal, keyEras, V2_RELEASE_BLOCK, type EnvStats } from '../src/lib/radar';
+import { compareWithApi, distinctAccounts, distinctExternal, keyEras, V2_RELEASE_BLOCK, type EnvStats } from '../src/lib/radar';
 import own from '../src/data/own.json';
 
 const ownAddr = Object.values((own as { accounts: Record<string, string> }).accounts)[0];
@@ -34,6 +34,7 @@ describe('distinct external accounts', () => {
     const a = '0x00000000000000000000000000000000000000aa', b = '0x00000000000000000000000000000000000000bb';
     expect(distinctExternal([{ externalAccounts: [a, b] }, { externalAccounts: [a] }, undefined])).toBe(2);
     expect(distinctExternal([{ externalAccounts: [] }])).toBe(0);
+    expect(distinctAccounts([{ accounts: ['0xa', '0xb'] }, { accounts: ['0xa', '0xc'] }, undefined])).toBe(3);
   });
 });
 

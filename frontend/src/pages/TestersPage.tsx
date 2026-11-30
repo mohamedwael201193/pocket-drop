@@ -46,8 +46,8 @@ function ChallengeLive() {
 export default function TestersPage() {
   return (
     <Page narrow testId="testers-page">
-      <PageTitle eyebrow={<>Proof · Outside testers <SourceBadge kind="RECORDED" /></>} title="Outside testers">
-        {claims.length} external addresses used the v5.2 public pool. None of them is in the team&apos;s own-accounts list.
+      <PageTitle eyebrow={<>Proof · Public pool testers <SourceBadge kind="RECORDED" /></>} title="Public pool testers">
+        {claims.length} addresses claimed from the v5.2 public pool after the public call on X.
         Anyone can re-verify each transaction.
       </PageTitle>
 
@@ -93,15 +93,15 @@ export default function TestersPage() {
           <dt className="text-zinc-600">Host</dt>
           <dd className="min-w-0 text-zinc-800">{pool.hostLabel} host Pocket <a href={addrUrl(pool.host)} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-zinc-300 underline-offset-2"><Mono>{pool.host}</Mono></a></dd>
         </dl>
-        <p className="text-xs text-zinc-600">{definition} This page is a snapshot of external claims; later claims appear in the live counts on <Link to="/radar" className="underline">Radar</Link>.</p>
+        <p className="text-xs text-zinc-600">{definition} This page is a snapshot of those claims; later claims appear in the live counts on <Link to="/radar" className="underline">Radar</Link>.</p>
       </section>
 
       <section className="mt-5 space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-list">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} external pool claimers</h2>
+          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} pool claimers</h2>
           <SourceBadge kind="RECORDED" />
         </div>
-        <p className="text-sm text-zinc-700">All {claims.length} are v5.2 production pool claimers, each a distinct address. In the same scan, no external address appeared as a Pocket owner, drop sender, drop recipient or pool host.</p>
+        <p className="text-sm text-zinc-700">All {claims.length} are v5.2 production pool claimers, each a distinct address. Totals per role, over every account, are live on Radar.</p>
         <ul className="divide-y divide-zinc-100">
           {claims.map((c, i) => (
             <li key={c.tx} className="space-y-1 py-3" data-testid={`testers-claim-${i}`}>

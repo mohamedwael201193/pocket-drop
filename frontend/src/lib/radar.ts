@@ -69,9 +69,14 @@ export interface EnvStats {
   /** Distinct external accounts (lowercase) behind any role here: Pocket owner, drop sender or recipient, pool host or claimer.
    *  One account in several roles counts once. */
   externalAccounts: string[];
+  /** Every distinct address that used this instance in any role (lowercase), and the distinct count per role. Any test that happened counts. */
+  accounts: string[];
+  roles: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
 }
 
 /** Distinct external accounts across several instances: the union of their `externalAccounts`. */
+/** Distinct accounts across several instances: the union of their `accounts`. */
+export const distinctAccounts = (xs: (Pick<EnvStats, 'accounts'> | undefined)[]) => new Set(xs.flatMap((x) => x?.accounts ?? [])).size;
 export const distinctExternal = (xs: (Pick<EnvStats, 'externalAccounts'> | undefined)[]) => new Set(xs.flatMap((x) => x?.externalAccounts ?? [])).size;
 
 /** First Diana block after the v2 browser key derivation went live in production (2026-11-20 04:24:18 UTC). Same constant as backend/src/statsv4.ts. */
@@ -134,6 +139,15 @@ export async function envStats(env: Env): Promise<EnvStats> {
   const dropRecipients: Split = { own: 0, external: 0 }; for (const b of bound) bump(dropRecipients, String(b.args.recipient));
   const poolHosts: Split = { own: 0, external: 0 }; for (const p of poolsMade) bump(poolHosts, viaPocket(p.args.host));
   const poolClaimers: Split = { own: 0, external: 0 }; for (const c of poolClaims) bump(poolClaimers, String(c.args.recipient));
+  const uniq = (xs: string[]) => new Set(xs.filter(Boolean).map((a) => a.toLowerCase()));
+  const roleSets = {
+    pocketOwners: uniq(deployed.map((d) => String(d.args.owner))),
+    dropSenders: uniq(created.map((c) => viaPocket(c.args.sender))),
+    dropRecipients: uniq(bound.map((b) => String(b.args.recipient))),
+    poolHosts: uniq(poolsMade.map((p) => viaPocket(p.args.host))),
+    poolClaimers: uniq(poolClaims.map((c) => String(c.args.recipient))),
+  };
+  const everyone = new Set(Object.values(roleSets).flatMap((x) => [...x]));
   const ext = new Set<string>();
   const seen = (who: string) => { if (who && !isOwnAddress(who)) ext.add(who.toLowerCase()); };
   for (const d of deployed) seen(String(d.args.owner));
@@ -160,7 +174,8 @@ export async function envStats(env: Env): Promise<EnvStats> {
   })).sort((a, b) => (a.block < b.block ? 1 : -1));
   const eras = await keyEras(deployed, (a) => pub.getBalance({ address: a }));
   return {
-    keyEras: eras, externalAccounts: [...ext].sort(),
+    keyEras: eras, externalAccounts: [...ext].sort(), accounts: [...everyone].sort(),
+    roles: { pocketOwners: roleSets.pocketOwners.size, dropSenders: roleSets.dropSenders.size, dropRecipients: roleSets.dropRecipients.size, poolHosts: roleSets.poolHosts.size, poolClaimers: roleSets.poolClaimers.size },
     env, pockets: deployed.length, pocketsOwn,
     drops: { created: created.length, bound: bound.length, confirmed: confirmed.length, claimed: claimed.length, cancelled: cancelled.length },
     dropSenders, dropRecipients, pools: { created: poolsMade.length, slotsClaimed: poolClaims.length }, poolHosts, poolClaimers, recent, claimers,

@@ -42,7 +42,7 @@ export const PROOF_ITEMS = [
   { to: '/qday', label: 'Q-Day Drill', sub: 'Public classical keys, live: try to take the QOR', Icon: KeyRound },
   { to: '/lab', label: 'Lab', sub: 'Attacks the chain refused', Icon: FlaskConical },
   { to: '/radar', label: 'Radar', sub: 'Live stats from the chain', Icon: Radio },
-  { to: '/proof/testers', label: 'Outside testers', sub: 'Recorded external claims from the public pool', Icon: Users },
+  { to: '/proof/testers', label: 'Public pool testers', sub: 'Recorded claims from the public pool', Icon: Users },
   { to: '/check', label: 'Check a transaction', sub: 'Re-verify its ML-DSA-87 signatures in your browser', Icon: ShieldCheck },
   { to: '/judges', label: 'Judges', sub: '60-second checklist', Icon: Scale },
 ];

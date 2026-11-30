@@ -250,7 +250,7 @@ export default function JudgesPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">TEAM-RUN test accounts on Diana testnet; counts are accounts, not people, and none is counted as an external user. Every hash and the refusal texts are in <code>docs/DELTA_RUN.md</code>. Re-check: <code>node scripts/delta-verify.mjs</code>. Re-run: <code>node scripts/delta-run.mjs --n 5</code>.</p>
+          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">TEAM-RUN test accounts on Diana testnet; counts are accounts, not people. Every hash and the refusal texts are in <code>docs/DELTA_RUN.md</code>. Re-check: <code>node scripts/delta-verify.mjs</code>. Re-run: <code>node scripts/delta-run.mjs --n 5</code>.</p>
         </Item>
 
         <section id="costs" className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5" data-testid="cost-table">

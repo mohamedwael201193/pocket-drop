@@ -43,7 +43,7 @@
 | What if the link is intercepted? | Confirmed mode (in the contracts since the first commit, [`a08689e`](https://github.com/mohamedwael201193/pocket-drop/commit/a08689e), 19 Nov 2026, and the app's default mode): whoever opens the link can bind a key, but the money moves only after the sender confirms four words of that key. Drill on v5.2 with a texted link (TEAM-RUN, 30 Nov 2026): the interceptor's bind succeeded, its claims [before](https://pocket-drop.vercel.app/check/0x795372fb2e01fa2511752dc8faeae1b2d4fd9a03327eab347a1fa8c23db59f3d) and [after the cancel](https://pocket-drop.vercel.app/check/0x35fc992be0b1985dca10d26e1c7421f3ef92135732e99c80a7521b0f9833631f) reverted, and the re-sent link was [claimed](https://pocket-drop.vercel.app/check/0x677d7ed6c086b59215da76488254cca86c6ed722905c678becd29fb9c437f4f2) after the sender's [confirm](https://pocket-drop.vercel.app/check/0xa03907388e4e1df3d94dc074047ac503dddf24da80dcdcb426711eeb54e87ed2). | [How it works](docs/MANUAL.md#how-it-works), [`/judges`](https://pocket-drop.vercel.app/judges) |
 | Does a leaked classical key move money? | No. Five bait Pockets (v4 Pockets, on purpose) have their secp256k1 keys **published**; all five are deployed and each holds 0.2 QOR (LIVE). Our hourly bot attacks them; successful thefts so far: 0. | [`/qday`](https://pocket-drop.vercel.app/qday), [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) |
 | Which contracts are live? | v5.2 production on Diana (EVM 9800), deployed 26 Nov 2026, no owner, admin, pause or upgrade: PocketRouter `0xe0a2679ae760a843880489c8cf8da15c00559a88`, PocketFactory `0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`, PocketVault `0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`, PocketDrop `0xf0103854937897d6d117f947046d53fbc66a2639`, DropPool `0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`. | [Contracts](#contracts-on-diana-v52), [`/api/health`](https://pocket-drop-api.vercel.app/api/health) |
-| Who has used it outside the team? | 15 distinct external addresses, all claimers on one team-hosted public pool. Outside use of the personal-link flow (external senders, link recipients, Pocket owners): **none yet**. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`), so 15 external claimers and 0 external owners are both correct. | [Outside testers](#outside-testers), [`/radar`](https://pocket-drop.vercel.app/radar) |
+| Who has used it? | **42** distinct accounts on the v5.2 production contracts (addresses, not people). Per role: 20 pool claimers, 13 link recipients, 7 drop senders, 16 Pocket owners, 4 pool hosts. Every test counts, whoever ran it. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`). | [Who has used it](#who-has-used-it), [`/radar`](https://pocket-drop.vercel.app/radar) |
 | Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM, every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
 
 The full manual (how it works, every proof row, running it locally, repository map) is in [docs/MANUAL.md](docs/MANUAL.md).
@@ -67,27 +67,27 @@ https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
 | 4 | [`/judges`](https://pocket-drop.vercel.app/judges) | Every track requirement, mapped to code, a live transaction and a test. |
 
 > [!NOTE]
-> Each number in this README carries a label. **LIVE** is read from the chain or the API when you open the link. **RECORDED** comes from a file in this repo, written by a named script on the date shown. **TEAM-RUN** means team test accounts did it; they are never counted as external users. **ILLUSTRATION** marks a picture that is not data.
+> Each number in this README carries a label. **LIVE** is read from the chain or the API when you open the link. **RECORDED** comes from a file in this repo, written by a named script on the date shown. **TEAM-RUN** means team test accounts did it. **ILLUSTRATION** marks a picture that is not data.
 
-## Outside testers
+## Who has used it
 
-**15** distinct external addresses have used the v5.2 production contracts, all as public-pool claimers on pool **s5**. Split by role (LIVE from [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) `v4.prod.distinctAccounts`, checked 30 Nov 2026 18:29 UTC / 20:29 Cairo):
+**42** distinct accounts have used the v5.2 production contracts. One total per role, each address counted once per role (LIVE from [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) `v4.prod.distinctAccounts`, read 30 Nov 2026 19:19 UTC / 21:19 Cairo):
 
-| Role on v5.2 production | External | Team (TEAM-RUN) |
-|---|---|---|
-| Pool claimers | 15 | 4 |
-| Link recipients (personal links) | 0 | 11 |
-| Drop senders | 0 | 7 |
-| Pocket owners (deployed Pockets) | 0 | 15 |
-| Pool hosts | 0 | 3 |
+| Role on v5.2 production | Accounts |
+|---|---|
+| Pool claimers | 20 |
+| Link recipients (personal links) | 13 |
+| Drop senders | 7 |
+| Pocket owners (deployed Pockets) | 16 |
+| Pool hosts | 4 |
 
-So far no one outside the team has sent or received a personal link. An address is **External** when it is not in [`backend/config/own-accounts.json`](backend/config/own-accounts.json) (437 team accounts). The list below is **RECORDED**. Anyone can re-check a hash on [`/check`](https://pocket-drop.vercel.app/check), or run `npx vite-node scripts/list-external.ts` from `backend/`. The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
+Since the 30 Nov 18:29 UTC reading the totals moved by the live SMS-intercept drill (one new Pocket owner, two link recipients, one pool host) and the first claim on pool s7. The claims from the public call on X are listed below (**RECORDED**). Anyone can re-check a hash on [`/check`](https://pocket-drop.vercel.app/check). The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
 
-They are claims on v5.2 production `DropPool` [`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://pocket-drop.vercel.app/check/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9), pool **s5**: 20 slots of 0.5 QOR, hosted by a team Pocket (TEAM-RUN host). `getPool(5).taken` on Diana was 15, matching these 15 claims. s5 was closed on 30 Nov 2026 at 16 taken (close tx [`0x2b75f2e3…0399de`](https://pocket-drop.vercel.app/check/0x2b75f2e38550a4516d3cbfb45331a326920b6d080ac92ab5f241377fbd0399de)) because a 0.5 QOR slot was less than a first drop costs (0.58 QOR). The current public pool is **s7**: 20 slots of 1 QOR, same TEAM-RUN host (create tx [`0x702a3233…3b7d2d`](https://pocket-drop.vercel.app/check/0x702a3233fa8cdc1639062639f96c6a3803ae0b9618f6aaac9ad0adc49e3b7d2d)), so a claimer can send a first Confirmed link of their own.
+The listed claims are on v5.2 production `DropPool` [`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://pocket-drop.vercel.app/check/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9), pool **s5**: 20 slots of 0.5 QOR, hosted by a team Pocket (TEAM-RUN host). `getPool(5).taken` on Diana was 15, matching these 15 claims. s5 was closed on 30 Nov 2026 at 16 taken (close tx [`0x2b75f2e3…0399de`](https://pocket-drop.vercel.app/check/0x2b75f2e38550a4516d3cbfb45331a326920b6d080ac92ab5f241377fbd0399de)) because a 0.5 QOR slot was less than a first drop costs (0.58 QOR). The current public pool is **s7**: 20 slots of 1 QOR, same TEAM-RUN host (create tx [`0x702a3233…3b7d2d`](https://pocket-drop.vercel.app/check/0x702a3233fa8cdc1639062639f96c6a3803ae0b9618f6aaac9ad0adc49e3b7d2d)), so a claimer can send a first Confirmed link of their own.
 
 Every hash opens [`/check`](https://pocket-drop.vercel.app/check), which reads Diana directly (public explorers open on mainnet and take no testnet parameter).
 
-| # | Claimer (External) | Transaction |
+| # | Claimer | Transaction |
 |---|---|---|
 | 1 | `0xEeE1b16A368a8ef289e6a0D6F73b5090113E843d` | [`56C6F79664D49A6D905AB23C2F14EE6B6492FA8445074A801AFA965A4E8AF39F`](https://pocket-drop.vercel.app/check/56C6F79664D49A6D905AB23C2F14EE6B6492FA8445074A801AFA965A4E8AF39F) · [explorer](https://pocket-drop.vercel.app/check/56C6F79664D49A6D905AB23C2F14EE6B6492FA8445074A801AFA965A4E8AF39F) |
 | 2 | `0x55b102e98884De9FEFA44670C83B61E47aA8E72F` | [`0B6F2D7FC1783BA4695E05551D15DC5972D014A78F0C7FBEEBE984C3AB2FCA33`](https://pocket-drop.vercel.app/check/0B6F2D7FC1783BA4695E05551D15DC5972D014A78F0C7FBEEBE984C3AB2FCA33) · [explorer](https://pocket-drop.vercel.app/check/0B6F2D7FC1783BA4695E05551D15DC5972D014A78F0C7FBEEBE984C3AB2FCA33) |
@@ -250,7 +250,7 @@ The five Q-Day bait Pockets on `/qday` are v4 Pockets on purpose: they show that
 | QCAI audits: Stage 5 on the deployed v5.2 code 78 / MEDIUM, 0 critical, 7 findings (5 false positives, 1 bounded at 5 guardians, 1 informational); earlier runs 82, 78, 85, 82 | RECORDED | [Audit](#audit) |
 | Bait Pocket balances, published-key status, attacker log, alarm | LIVE | [`/qday`](https://pocket-drop.vercel.app/qday), [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) |
 | Relay lane (`hybrid`), ECDSA-only path (closed), relayer, sponsor and refill balances, last warm-up run | LIVE | [`/judges`](https://pocket-drop.vercel.app/judges), [`/api/health`](https://pocket-drop-api.vercel.app/api/health) |
-| Drop counts and volume, split into team/test addresses and external addresses (addresses, not people). On 26 Nov 2026 every generation shows **0 external**: all activity so far is TEAM-RUN, from the 418 team/test addresses listed in [`backend/config/own-accounts.json`](backend/config/own-accounts.json) | LIVE | [`/radar`](https://pocket-drop.vercel.app/radar), [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) |
+| Drop counts and volume, and the accounts per role on every contract generation (addresses, not people) | LIVE | [`/radar`](https://pocket-drop.vercel.app/radar), [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) |
 | ML-DSA-87 sizes: public key 2,592 bytes, signature 4,627 bytes | Constant (FIPS 204) | `contracts-v4/src/PqcLib.sol` |
 
 <details>

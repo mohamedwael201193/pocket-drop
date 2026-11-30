@@ -86,8 +86,8 @@ export default function ProofPage() {
         <h2 className="font-serif text-2xl text-zinc-900">Check it yourself in three steps</h2>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-700">
           <li>Open <Link to="/lab" className="underline">Lab</Link> and press <b>Verify live</b>: each refused attack is re-read from the chain and replayed.</li>
-          <li>Open <Link to="/radar" className="underline">Radar</Link>: every count comes from contract events, with own and external accounts kept apart.</li>
-          <li>Open <Link to="/proof/testers" className="underline">Outside testers</Link>: the recorded external claims from the public pool, each with its transaction hash.</li>
+          <li>Open <Link to="/radar" className="underline">Radar</Link>: every count comes from contract events, each account counted once per role.</li>
+          <li>Open <Link to="/proof/testers" className="underline">Public pool testers</Link>: the recorded claims from the public pool, each with its transaction hash.</li>
           <li>Read the code and the recorded runs in the <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline">public repository</a>.</li>
         </ol>
       </section>

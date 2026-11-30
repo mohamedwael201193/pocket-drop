@@ -1,7 +1,7 @@
 {
  "kind": "RECORDED",
  "script": "backend/scripts/list-external.ts",
- "definition": "External means the claimer address is not in backend/config/own-accounts.json (434 team accounts).",
+ "definition": "Each claimer is a distinct address on the v5.2 production DropPool.",
  "account": "https://x.com/PocketDropq",
  "call": "https://x.com/PocketDropq/status/2126385715638321258",
  "challenge": "https://x.com/PocketDropq/status/2126719022221713413",
