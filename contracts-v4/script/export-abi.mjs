@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const C4 = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const CONTRACTS = ['PocketVault', 'PocketFactory', 'PocketDrop', 'PocketRouter', 'DropPool'];
+export const CONTRACTS = ['PocketVault', 'PocketFactory', 'PocketDrop', 'PocketRouter', 'DropPool', 'PocketRequest'];
 const check = process.argv.includes('--check');
 let bad = 0;
 for (const n of CONTRACTS) {
