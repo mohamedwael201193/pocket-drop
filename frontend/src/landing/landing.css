@@ -476,3 +476,11 @@ html.lenis, html.lenis body { height: auto; }
 /* nav: reading progress along the pill, and clearer focus rings on its links */
 .pd-nav__progress { position: absolute; left: 22px; right: 22px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--pd-accent), var(--pd-live)); transform-origin: left; pointer-events: none; }
 .pd-nav__links a:focus-visible, .pd-nav__brand:focus-visible, .pd-nav__menu:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 2px; }
+
+/* proof chips: a status dot before the hash, a lifted shadow on hover and a focus ring for keyboard readers */
+.pd-chip__h::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 9px; vertical-align: 1px; background: var(--pd-live); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+.pd-chip--reverted .pd-chip__h::before, .pd-chip--refused .pd-chip__h::before { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); }
+.pd-chip--queued .pd-chip__h::before { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); }
+.pd-chip:hover { box-shadow: 0 14px 28px -18px rgba(24, 24, 27, 0.45); }
+.pd-chip:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 2px; }
+.pd-marquee:focus-within .pd-marquee__track { animation-play-state: paused; }
