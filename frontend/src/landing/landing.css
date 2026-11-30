@@ -361,3 +361,11 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes pd-sweep { from { left: -60%; } to { left: 130%; } }
 .pd-btn:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) { .pd-btn--primary::after, .pd-btn--light::after { display: none; } .pd-btn:active { transform: none; } }
+
+/* hero live facts as small chips that wrap cleanly instead of a dotted mono line */
+.pd-hero__live { gap: 8px; white-space: normal; }
+.pd-hero__live > span:not(.pd-tag) { padding: 6px 11px; border: 1px solid var(--pd-line); border-radius: 999px; background: rgba(255, 255, 255, 0.55); white-space: nowrap; transition: border-color 0.3s, color 0.3s; }
+.pd-hero__live > span:not(.pd-tag):hover { border-color: rgba(11, 107, 75, 0.35); color: var(--pd-ink); }
+.pd-hero__live span + span::before { display: none; }
+.pd-hero__live > span:last-child { color: var(--pd-accent); border-color: rgba(11, 107, 75, 0.25); }
+@media (max-width: 720px) { .pd-hero__live { margin-top: 28px; font-size: 11px; } }
