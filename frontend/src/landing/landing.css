@@ -487,3 +487,11 @@ html.lenis, html.lenis body { height: auto; }
 
 .pd-parts i { transition: border-color 0.25s, color 0.25s; }
 .pd-parts i:hover { border-color: rgba(11, 107, 75, 0.4); color: var(--pd-accent); }
+
+/* judges: rows show an arrow that slides on hover; the receipt prints from the top (clip) and its total counts up */
+.pd-judge__go { display: inline-flex; align-items: center; gap: 6px; }
+.pd-judge__go svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: translateX(-6px); transition: opacity 0.25s, transform 0.35s var(--pd-ease); }
+.pd-judge:hover .pd-judge__go svg, .pd-judge:focus-visible .pd-judge__go svg { opacity: 1; transform: none; }
+.pd-judge:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: -2px; border-radius: 8px; }
+.pd-judge.is-on .pd-judge__t b { color: var(--pd-ink); }
+.pd-receipt__total { font-variant-numeric: tabular-nums; }

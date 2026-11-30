@@ -1,6 +1,6 @@
 import { motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
 import { useRef } from 'react';
-import { Rise, Tag } from '../bits';
+import { Count, Rise, Tag } from '../bits';
 import { Link } from 'react-router-dom';
 import { SAMPLE_PATH } from '../links';
 import { REVERIFY } from '../data/recorded';
@@ -34,7 +34,7 @@ function Step({ s, i }: { s: (typeof STEPS)[number]; i: number }) {
       <Check on={on} />
       <span className="pd-judge__n">{String(i + 1).padStart(2, '0')}</span>
       <span className="pd-judge__t"><b>{s[0]}</b><small>{s[1]}</small></span>
-      <span className="pd-judge__go">{s[3]}</span>
+      <span className="pd-judge__go">{s[3]}<svg viewBox="0 0 16 16" aria-hidden><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg></span>
     </Link>
   );
 }
@@ -51,17 +51,18 @@ function Receipt() {
   const on = useInView(ref, { once: true, amount: 0.5 });
   const still = useReducedMotion();
   return (
-    <div ref={ref} className="pd-receipt">
+    // The observer watches an unclipped wrapper: a fully clipped element never counts as in view.
+    <div ref={ref} className="pd-receipt-wrap"><motion.div className="pd-receipt" initial={still ? false : { clipPath: 'inset(0 0 100% 0)' }} animate={on ? { clipPath: 'inset(0 0 0% 0)' } : {}} transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}>
       {RECEIPT.map(([a, b], i) => (
         <motion.div key={a} className={`pd-receipt__row ${i === 0 ? 'is-cmd' : ''}`} initial={still ? false : { opacity: 0, y: 6 }} animate={on ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.25 + i * 0.35 }}>
           <span>{a}</span><span>{b}</span>
         </motion.div>
       ))}
       <motion.div className="pd-receipt__total" initial={still ? false : { opacity: 0, scale: 0.96 }} animate={on ? { opacity: 1, scale: 1 } : {}} transition={{ delay: 0.25 + RECEIPT.length * 0.35 }}>
-        {REVERIFY.passed} passed, {REVERIFY.failed} failed
+        <Count to={REVERIFY.passed} /> passed, {REVERIFY.failed} failed
       </motion.div>
       <p className="pd-receipt__src"><Tag kind="RECORDED" /> {REVERIFY.ranOn} run</p>
-    </div>
+    </motion.div></div>
   );
 }
 
