@@ -101,7 +101,8 @@ html.lenis, html.lenis body { height: auto; }
 
 /* live strip */
 .pd-strip { padding: 40px 0 120px; }
-.pd-strip__row { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--pd-ink); }
+.pd-strip__row { display: grid; grid-template-columns: repeat(5, 1fr); }
+.pd-strip__rule { display: block; height: 1px; background: var(--pd-ink); transform-origin: left; }
 .pd-strip__item { display: flex; flex-direction: column; gap: 10px; padding: 26px 20px 26px 0; border-right: 1px solid var(--pd-line); }
 .pd-strip__item + .pd-strip__item { padding-left: 20px; }
 .pd-strip__item:last-child { border-right: 0; }
