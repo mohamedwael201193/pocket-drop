@@ -26,7 +26,7 @@ Judge path: /qday (published classical keys of five bait Pockets, attacked hourl
 
 ## Verify it yourself
 
-- `node frontend/scripts/reverify.mjs`: read-only, no install; expected `0 failed` (781 passed on 30 Nov 2026; the total moves with the live /api/qday log)
+- `node frontend/scripts/reverify.mjs`: read-only, no install; expected `0 failed` (818 passed on 30 Nov 2026; the total moves with the live /api/qday log)
 - `node scripts/delta-verify.mjs`: read-only re-check of the measured delta; expected `45 passed, 0 failed`
 - `node contracts-v4/script/flatten-v52.mjs --check` (needs Foundry): the audited flattened file equals `src/` and the deployed v5.2 code
 
