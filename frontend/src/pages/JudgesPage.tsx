@@ -16,6 +16,7 @@ import { REQUIREMENTS } from '../data/requirements';
 import selfRelay from '../../evidence/v4/e2e/self-relay-v5.json';
 import delta from '../../evidence/v4/e2e/delta-run-2026-11-26.json';
 import intercept from '../../evidence/v4/e2e/intercept-confirmed-v5.json';
+import smsDrill from '../../evidence/v4/e2e/intercept-sms-v52.json';
 import { AUDIT_MATRIX, QCAI_RUNS } from '../data/auditMatrix';
 import type { Health } from '../lib/api';
 import { COSTS_NOTE, RELAY_COSTS, deliveryCostUqor, deliveryFeeWei } from '../lib/fees';
@@ -192,6 +193,12 @@ export default function JudgesPage() {
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-testid="judges-intercept-txs">
             {intercept.rows.filter((r) => r.hash && (r.step.startsWith('2 ') || r.step.startsWith('4 ') || r.step.startsWith('5 ') || r.step.startsWith('6 '))).map((r) => (
               <li key={r.hash} className="[overflow-wrap:anywhere]">{r.step.slice(2)}{'decodedError' in r && r.decodedError ? ` (${r.decodedError})` : ''}: <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${r.hash}`}>{(r.hash as string).slice(0, 12)}…</Link></li>
+            ))}
+          </ul>
+          <p className="mt-3" data-testid="judges-sms-drill">Intercepted text message, on v5.2 production (TEAM-RUN, {new Date(smsDrill.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}): the sender texted a Confirmed link with the app&apos;s <code>sms:</code> link; someone who read it first bound it and tried to claim. The chain refused, the 4 words did not match the friend&apos;s, the sender cancelled and texted a new link, which the friend claimed after the sender&apos;s post-quantum confirm.</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-testid="judges-sms-drill-txs">
+            {smsDrill.rows.filter((r) => 'hash' in r && r.hash && /^(X1|X2|C1|X3|C2|F3) /.test(r.step)).map((r) => (
+              <li key={(r as { hash: string }).hash} className="[overflow-wrap:anywhere]">{r.step.slice(3)}: <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${(r as { hash: string }).hash}`}>{(r as { hash: string }).hash.slice(0, 12)}…</Link></li>
             ))}
           </ul>
           <Link className="mt-2 inline-block rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white" to="/lab">Open the lab</Link>
