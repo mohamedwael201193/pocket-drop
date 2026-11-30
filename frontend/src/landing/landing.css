@@ -337,3 +337,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 .pd-textlink { color: var(--pd-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(24, 24, 27, 0.3); }
 .pd-textlink:hover { text-decoration-color: var(--pd-ink); }
+
+/* hero eyebrow: the one-line "what is this" above the headline; the text shimmer runs once */
+.pd-eyebrow { display: flex; width: fit-content; align-items: center; gap: 10px; margin: 0 0 22px; padding: 5px 14px 5px 5px; border: 1px solid rgba(11, 107, 75, 0.22); border-radius: 999px; background: rgba(255, 255, 255, 0.7); font: 500 13px/1 var(--pd-sans); color: var(--pd-muted); box-shadow: 0 8px 24px -18px rgba(11, 107, 75, 0.6); }
+.pd-eyebrow__k { font: 500 11px/1 var(--pd-mono); color: #fff; background: var(--pd-accent); padding: 6px 9px; border-radius: 999px; letter-spacing: 0.02em; }
+.pd-eyebrow__t { background: linear-gradient(100deg, var(--pd-muted) 0 42%, var(--pd-accent) 50%, var(--pd-muted) 58% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pd-shimmer 2.4s 0.9s var(--pd-ease) both; }
+@keyframes pd-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (max-width: 720px) { .pd-eyebrow { margin: 10px 0 16px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pd-eyebrow__t { animation: none; color: var(--pd-muted); background: none; } }
