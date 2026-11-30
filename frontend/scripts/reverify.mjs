@@ -27,6 +27,9 @@ const v4 = readJson('frontend', 'src', 'data', 'v4.json');
 const RPC = process.env.EVM_RPC_URL ?? 'https://evm-testnet.qore.host';
 const REST = process.env.REST_URL ?? 'https://api-testnet.qore.host';
 const API = process.env.PD_API_URL ?? 'https://pocket-drop-api.vercel.app';
+// Second Diana node (FAQ "Is there a second, independently operated RPC for the testnet?", build.qorechain.io/faq): its own
+// machine, provider region and network path, full history from block 8,790,799; same operator. Set RPC2=off to skip.
+const RPC2 = process.env.RPC2 ?? 'https://evm-testnet-2.qore.host';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function retry(fn, tries = 4) { for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i >= tries) throw e; await sleep(600 * i); } } }
 
@@ -62,8 +65,8 @@ const selector = (sig) => keccak256(new TextEncoder().encode(sig)).slice(0, 10);
 // ---- minimal JSON-RPC ----
 let rid = 0;
 const rpc = (method, params) => retry(() => rpc1(method, params));
-async function rpc1(method, params) {
-  const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'curl/8' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }) });
+async function rpc1(method, params, url = RPC) {
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'curl/8' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }) });
   if (!res.ok) throw new Error(`${method}: HTTP ${res.status}`);
   const j = await res.json(); if (j.error) throw new Error(`${method}: ${j.error.message}`);
   return j.result;
@@ -107,11 +110,13 @@ for (const env of ['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV
 // ---- 4. the v4 live suite ----
 const seenHash = new Set();
 let evmTxs = 0; let cosmosTxs = 0;
+const seenReceipts = new Map();
 async function receiptCheck(hash, want, label) {
   evmTxs++; seenHash.add(hash.toLowerCase());
   try {
     const rc = await rpc('eth_getTransactionReceipt', [hash]);
     const st = rc && (rc.status === '0x1' ? 'success' : 'reverted');
+    if (rc) seenReceipts.set(hash.toLowerCase(), { status: rc.status, block: rc.blockNumber });
     check(!!rc && st === want, `tx ${hash.slice(0, 12)}… is ${st ?? 'missing'} (recorded ${want}): ${label.slice(0, 70)}`);
   } catch { check(false, `tx ${hash.slice(0, 12)}… not found: ${label.slice(0, 70)}`); }
 }
@@ -362,6 +367,25 @@ for (const [name, list] of evidenceSets) {
   await inBatches(fresh.filter(([h]) => isCosmosHash(h)), ([h, l]) => cosmosCheck(h, l));
   console.log(`(${list.length - fresh.length} entries already checked above or not a tx hash)`);
   mark(name.split(' (')[0], b);
+}
+
+// ---- second node: the same answers from a different machine ----
+if (RPC2 !== 'off') {
+  section(`Second Diana node (${RPC2}: separate machine and network path, same operator)`);
+  const rpc2 = (method, params) => retry(() => rpc1(method, params, RPC2));
+  try {
+    check(Number(await rpc2('eth_chainId', [])) === 9800, 'second node answers chain id 9800');
+    for (const env of ['prod', 'lab']) for (const k of ['router', 'factory', 'vaultImpl', 'drop', 'pool']) {
+      const i = v4.instances[env]; const code = await rpc2('eth_getCode', [i[k].address, 'latest']);
+      check(!!code && eq(keccak256(hexToBytes(code)), i[k].codeKeccak), `second node: v5.2 ${env}.${k} runtime keccak256 equals the recorded ${i[k].codeKeccak.slice(0, 12)}…`);
+    }
+    const all = [...seenReceipts.entries()]; const bad = [];
+    await inBatches(all, async ([h, r]) => {
+      const rc = await rpc2('eth_getTransactionReceipt', [h]).catch(() => null);
+      if (!rc || rc.status !== r.status || rc.blockNumber !== r.block) bad.push(h);
+    });
+    check(bad.length === 0, `second node: ${all.length - bad.length} of ${all.length} EVM receipts above have the same status and block on both nodes${bad.length ? ` (differ: ${bad.slice(0, 5).map((h) => h.slice(0, 12)).join(', ')})` : ''}`);
+  } catch (e) { check(false, `second node not readable (${e.message})`); }
 }
 
 console.log('\nper source (unique hashes):');
