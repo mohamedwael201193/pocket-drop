@@ -124,6 +124,11 @@ export function PocketCard({ compact }: { compact?: boolean }) {
         <span className="text-sm text-zinc-600">QOR</span>
         <Pill tone={pv?.deployed ? 'ok' : 'neutral'} testId="pocket-deployed">{pv ? (pv.deployed ? 'deployed' : 'opens on first use') : 'reading…'}</Pill>
       </div>
+      {pv && pv.balance === 0n && !lost && (
+        <p className="text-xs leading-relaxed text-zinc-600" data-testid="pocket-empty-why">
+          0 QOR is expected for a new Pocket: its address is fixed by your key before it exists on chain ({pv.deployed ? 'it is deployed but nothing has been sent to it yet' : 'it is created on its first use'}). Send QOR to the address below, or take a slot of the public pool, and it shows here.
+        </p>
+      )}
       <a href={addrUrl(a.activePocket)} target="_blank" rel="noopener noreferrer" data-testid="pocket-address" data-address={a.activePocket} className="block break-all font-mono text-xs text-zinc-700 underline decoration-zinc-300 underline-offset-2">{a.activePocket}</a>
       {!compact && !lost && <FundOptions target={a.activePocket} label="Fund your Pocket" />}
     </div>
