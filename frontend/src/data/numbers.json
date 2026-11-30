@@ -1,0 +1,7 @@
+{
+  "note": "Single source of truth for the headline numbers in README.md, llms.txt and the landing. test/numbers.test.ts fails CI when any of them drifts. Update here first, then the docs.",
+  "reverify": { "passed": 818, "failed": 0, "evm": 413, "cosmos": 191, "ranOn": "30 Nov 2026", "ranAtUtc": "2026-11-30T18:57:00Z" },
+  "ownAccounts": 437,
+  "externalClaimers": 15,
+  "externalClaimersPool": 5
+}
