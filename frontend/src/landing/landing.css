@@ -472,3 +472,7 @@ html.lenis, html.lenis body { height: auto; }
   .pd-seal__w, .pd-seal__verdict, .pd-seal__verdict i, .pd-seal__txs li { transform: none; opacity: 1; transition: none; }
   .pd-seal__card.is-in .pd-seal__tx.is-reverted .pd-seal__dot { animation: none; }
 }
+
+/* nav: reading progress along the pill, and clearer focus rings on its links */
+.pd-nav__progress { position: absolute; left: 22px; right: 22px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--pd-accent), var(--pd-live)); transform-origin: left; pointer-events: none; }
+.pd-nav__links a:focus-visible, .pd-nav__brand:focus-visible, .pd-nav__menu:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 2px; }
