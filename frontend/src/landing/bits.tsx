@@ -7,16 +7,17 @@ export function Tag({ kind, title }: { kind: 'LIVE' | 'RECORDED' | 'ILLUSTRATION
   return <span className={`pd-tag pd-tag--${kind.toLowerCase()}`} title={title}>{kind === 'LIVE' && <i className="pd-dot" />}{kind === 'SNAPSHOT' ? 'Recorded snapshot' : kind[0] + kind.slice(1).toLowerCase()}</span>;
 }
 
-/** Counts up once when it scrolls into view (inspired by React Bits "CountUp", rewritten). */
+/** Shows the final value at once and counts up its last stretch when it scrolls into view (inspired by React Bits "CountUp", rewritten). */
 export function Count({ to, className, format = (n: number) => Math.round(n).toLocaleString('en-US') }: { to: number; className?: string; format?: (n: number) => string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const still = useReducedMotion();
-  const [v, setV] = useState(still ? to : 0);
+  // The final number is in the first paint (and in the HTML a crawler or a slow phone sees); the count-up only runs the
+  // last stretch, so a reader never sees 0 for a real count.
+  const [v, setV] = useState(to);
   useEffect(() => {
-    if (!seen) return;
-    if (still) { setV(to); return; }
-    const c = animate(0, to, { duration: 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: setV });
+    if (!seen || still || to < 10) { setV(to); return; }
+    const c = animate(Math.floor(to * 0.7), to, { duration: 1.1, ease: [0.16, 1, 0.3, 1], onUpdate: setV });
     return () => c.stop();
   }, [seen, to, still]);
   return <span ref={ref} className={className}>{format(v)}</span>;

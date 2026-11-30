@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Count, Tag } from './bits';
 import { LogoMark } from './Logo';
+import { PUBLIC_POOL } from '../lib/publicPool';
 
 const HEXC = '0123456789abcdef';
 function KeyRain() {
@@ -23,7 +24,7 @@ function Chat() {
       <motion.div className="pd-bub pd-bub--in" {...tick(0.1)}>Did you get set up for the demo?</motion.div>
       <motion.div className="pd-bub pd-bub--out" {...tick(0.35)}>Not yet, I don’t have a wallet</motion.div>
       <motion.div className="pd-bub pd-bub--in pd-bub--link" {...tick(0.7)}>
-        <div className="pd-linkcard"><LogoMark size={22} /><div><b>2.00 QOR for you</b><small>pocket-drop.vercel.app</small></div></div>
+        <div className="pd-linkcard"><LogoMark size={22} /><div><b>{Number(PUBLIC_POOL.perSlotQor).toFixed(2)} QOR for you</b><small>pocket-drop.vercel.app</small></div></div>
         <span>You don’t need one. Tap this.</span>
       </motion.div>
     </div>

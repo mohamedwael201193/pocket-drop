@@ -18,6 +18,14 @@ export interface LiveState {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- API payloads are read defensively field by field */
+/** Every refused attempt /api/qday reports: anyone's on-chain attempts plus the team bot's hourly attacks (both use the
+ *  published classical keys). The API's on-chain scan only looks at the latest router transactions, so the bot rows keep
+ *  the count from shrinking when the router is busy. Deduplicated by hash, newest first. */
+export const refusedRows = (q: any): Row[] => {
+  const all = [...(q?.log?.onChain?.rows ?? []), ...(q?.log?.teamBot?.rows ?? [])].filter((r: Row) => r && r.failed);
+  const seen = new Set<string>();
+  return all.filter((r: Row) => { const k = String(r.tx).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a: Row, b: Row) => b.height - a.height);
+};
 export const derive = (h: any, s: any, q: any, source: LiveState['source'], capturedAt: string): LiveState => {
   const inst = Object.values(s?.v4 ?? {}).filter((x: any) => x && typeof x === 'object' && 'pockets' in x) as Inst[];
   const sum = (f: (i: Inst) => number) => inst.reduce((n, i) => n + (f(i) || 0), 0);
@@ -26,7 +34,7 @@ export const derive = (h: any, s: any, q: any, source: LiveState['source'], capt
     headBlock: h?.headBlock ? Number(h.headBlock) : null,
     relayHybrid: h?.relay?.mode === 'hybrid', classicalOpen: !!h?.relay?.classicalPathOpen,
     pockets: sum((i) => i.pockets), linksClaimed: sum((i) => i.drops?.claimed), slotsClaimed: sum((i) => i.pools?.slotsClaimed), hybridEvents: sum((i) => i.hybridRelayEvents ?? 0),
-    baits: Array.isArray(q?.baits) ? q.baits : [], refused: (q?.log?.onChain?.rows ?? []).filter((r: Row) => r.failed), alarm: !!q?.alarm?.raised,
+    baits: Array.isArray(q?.baits) ? q.baits : [], refused: refusedRows(q), alarm: !!q?.alarm?.raised,
   };
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */

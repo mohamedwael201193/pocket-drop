@@ -1,7 +1,7 @@
 {
- "capturedAt": "2026-11-25T22:12:54.764Z",
+ "capturedAt": "2026-11-30T19:08:07.215Z",
  "health": {
-  "headBlock": "10752321",
+  "headBlock": "11044581",
   "relay": {
    "mode": "hybrid",
    "classicalPathOpen": false
@@ -10,27 +10,111 @@
  "stats": {
   "v4": {
    "prod": {
+    "pockets": 19,
+    "drops": {
+     "created": 14,
+     "bound": 13,
+     "confirmed": 7,
+     "claimed": 11,
+     "cancelled": 2
+    },
+    "pools": {
+     "created": 7,
+     "slotsClaimed": 20
+    },
+    "hybridRelayEvents": 70,
+    "distinctAccounts": {
+     "all": {
+      "own": 24,
+      "external": 18
+     }
+    }
+   },
+   "lab": {
     "pockets": 2,
     "drops": {
-     "created": 2,
-     "bound": 2,
-     "confirmed": 1,
-     "claimed": 2,
+     "created": 0,
+     "bound": 0,
+     "confirmed": 0,
+     "claimed": 0,
      "cancelled": 0
+    },
+    "pools": {
+     "created": 0,
+     "slotsClaimed": 0
+    },
+    "hybridRelayEvents": 1,
+    "distinctAccounts": {
+     "all": {
+      "own": 2,
+      "external": 0
+     }
+    }
+   },
+   "prodV51": {
+    "pockets": 4,
+    "drops": {
+     "created": 3,
+     "bound": 3,
+     "confirmed": 0,
+     "claimed": 2,
+     "cancelled": 1
     },
     "pools": {
      "created": 1,
      "slotsClaimed": 1
     },
-    "hybridRelayEvents": 5,
+    "hybridRelayEvents": 1,
     "distinctAccounts": {
      "all": {
-      "own": 2,
-      "external": 2
+      "own": 5,
+      "external": 0
      }
     }
    },
-   "lab": {
+   "labV51": {
+    "pockets": 0,
+    "drops": {
+     "created": 0,
+     "bound": 0,
+     "confirmed": 0,
+     "claimed": 0,
+     "cancelled": 0
+    },
+    "pools": {
+     "created": 0,
+     "slotsClaimed": 0
+    },
+    "hybridRelayEvents": 0,
+    "distinctAccounts": {
+     "all": {
+      "own": 0,
+      "external": 0
+     }
+    }
+   },
+   "prodV5": {
+    "pockets": 12,
+    "drops": {
+     "created": 11,
+     "bound": 10,
+     "confirmed": 1,
+     "claimed": 8,
+     "cancelled": 1
+    },
+    "pools": {
+     "created": 1,
+     "slotsClaimed": 1
+    },
+    "hybridRelayEvents": 29,
+    "distinctAccounts": {
+     "all": {
+      "own": 12,
+      "external": 0
+     }
+    }
+   },
+   "labV5": {
     "pockets": 0,
     "drops": {
      "created": 0,
@@ -52,7 +136,7 @@
     }
    },
    "prodV4": {
-    "pockets": 54,
+    "pockets": 55,
     "drops": {
      "created": 33,
      "bound": 30,
@@ -67,8 +151,8 @@
     "hybridRelayEvents": 25,
     "distinctAccounts": {
      "all": {
-      "own": 97,
-      "external": 1
+      "own": 99,
+      "external": 0
      }
     }
    },
@@ -131,47 +215,19 @@
    },
    {
     "id": "B5",
-    "description": "Counterfactual: not deployed yet, 0.2 QOR waits at the predicted address; deploying it pins the real registered key",
+    "description": "Plain, deployed last: no guardians, daily limit 0.05 QOR; funded while counterfactual, then deployed through the same router (30 Nov 2026)",
     "pocket": "0xa5BFb1edE77C41d91450a0a918D3d5775a178f24",
     "pocketWei": "200000000000000000",
-    "deployed": false,
+    "deployed": true,
     "alarm": []
    }
   ],
   "alarm": {
-   "raised": false,
-   "reasons": []
+   "raised": false
   },
   "log": {
    "onChain": {
     "rows": [
-     {
-      "tx": "FB826A14E7E1A8A6271E9489E2BA12BF17075CC793479720F981594F758F00D3",
-      "height": 10531327,
-      "bait": "B1",
-      "call": "spend",
-      "failed": true,
-      "lane": "hybrid",
-      "time": "2026-11-22T03:34:46Z"
-     },
-     {
-      "tx": "BB29C5D702311A1666613C66F52F68F3C54DAA454BCDEC5B2D46C92E0340BFED",
-      "height": 10531318,
-      "bait": "B1",
-      "call": "spend",
-      "failed": true,
-      "lane": "hybrid",
-      "time": "2026-11-22T03:34:33Z"
-     },
-     {
-      "tx": "BC011B9E894932C8BCDF97D7AA1DCCAD87EB4D4FD72568741C5E19F3953E2621",
-      "height": 10531305,
-      "bait": "B2",
-      "call": "spend",
-      "failed": true,
-      "lane": "hybrid",
-      "time": "2026-11-22T03:34:14Z"
-     },
      {
       "tx": "0xd0aede1a9056a76ea3b1ea477984646f59c94e8a6ce04dac509a9bc1e5fb7a0a",
       "height": 10414161,
@@ -180,15 +236,82 @@
       "failed": true,
       "lane": "evm",
       "time": "2026-11-20T05:01:21.000Z"
+     }
+    ]
+   },
+   "teamBot": {
+    "rows": [
+     {
+      "tx": "0x3a646b71d493e40717492f2c1db3711d6e0cce5e32234b64dd645e610639f488",
+      "height": 10524585,
+      "bait": "B2",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-22T00:54:24.000Z"
      },
      {
-      "tx": "0xe5f5586b8d75cdd4cef27e99b26cf97605e5dcabb30d4bd16769523f3f1fdec6",
-      "height": 10413190,
-      "bait": "B4",
-      "call": "drop.bind",
-      "failed": false,
+      "tx": "0x65d8ee12d38678ccc276c9dc8e61d52ab1b71ddd5d8d4c8b3dbaa679e7467180",
+      "height": 10509042,
+      "bait": "B1",
+      "call": "spend",
+      "failed": true,
       "lane": "evm",
-      "time": "2026-11-20T04:38:20.000Z"
+      "time": "2026-11-21T18:45:12.000Z"
+     },
+     {
+      "tx": "0x7220ac159093cc6413e5e929a7047b1b5dad662040dbd31678517d4d22f79742",
+      "height": 10493914,
+      "bait": "B5",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-21T12:45:16.000Z"
+     },
+     {
+      "tx": "0xd2d6a52a6a1ebcbf7e23ddedd16614c7525fec16e187d90eeb0e5602b3f3a05d",
+      "height": 10478856,
+      "bait": "B4",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-21T06:46:26.000Z"
+     },
+     {
+      "tx": "0x0745f78f3957f2d3ed6017782803f34bc85d3fb81b329c24a090b1bfd26cb1b6",
+      "height": 10464000,
+      "bait": "B3",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-21T00:52:24.000Z"
+     },
+     {
+      "tx": "0x31a97e56060da237c2017aab5ed26ae2b5ea899fcd3d0b63f46e25ee58f3bff7",
+      "height": 10448596,
+      "bait": "B2",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-20T18:45:11.000Z"
+     },
+     {
+      "tx": "0xe3e8e58418fcfe6e3c448a189e922d6792ff1651c838290cbc0996feb4c3f0fa",
+      "height": 10433518,
+      "bait": "B1",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-20T12:45:44.000Z"
+     },
+     {
+      "tx": "0x800376205765a03f09df79a48eb5d5ba6096abae95a9dd0a66e8b0b7c76b0753",
+      "height": 10418519,
+      "bait": "B5",
+      "call": "spend",
+      "failed": true,
+      "lane": "evm",
+      "time": "2026-11-20T06:47:58.000Z"
      }
     ]
    }
