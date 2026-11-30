@@ -5,12 +5,14 @@ import { Footer } from './sections/Footer';
 import { Judges } from './sections/Judges';
 import { Proof } from './sections/Proof';
 import { Qday } from './sections/Qday';
+import { Seal } from './sections/Seal';
 import { Story } from './sections/Story';
 
 export default function Rest() {
   return (
     <>
       <Story />
+      <Seal />
       <Break />
       <Qday />
       <Proof />
