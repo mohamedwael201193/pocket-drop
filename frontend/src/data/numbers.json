@@ -8,10 +8,10 @@
     "ranOn": "30 Nov 2026",
     "ranAtUtc": "2026-11-30T18:57:00Z"
   },
-  "ownAccounts": 438,
+  "ownAccounts": 440,
   "v52Accounts": {
-    "readAtUtc": "2026-11-30T19:37:12Z",
-    "source": "totals: /api/stats v4.prod.distinctAccounts (own + external); outside: backend/scripts/list-external.ts at head 11,045,920 against backend/config/own-accounts.json",
+    "readAtUtc": "2026-11-30T19:46:11Z",
+    "source": "totals: /api/stats v4.prod.distinctAccounts (own + external); outside: backend/scripts/list-external.ts against backend/config/own-accounts.json. Views show an outside figure only where it is above 0.",
     "all": 43,
     "poolClaimers": 21,
     "dropRecipients": 13,
@@ -19,12 +19,12 @@
     "pocketOwners": 17,
     "poolHosts": 4,
     "outside": {
-      "all": 16,
-      "poolClaimers": 16,
+      "all": 15,
+      "poolClaimers": 15,
       "dropRecipients": 0,
       "dropSenders": 0,
-      "pocketOwners": 1,
-      "poolHosts": 1
+      "pocketOwners": 0,
+      "poolHosts": 0
     }
   },
   "recordedPoolClaims": 15
