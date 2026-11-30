@@ -454,7 +454,8 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
-// 17. outside Confirmed claims on v5.2 (docs/evidence/outside-confirmed-v52.json): every native tx has code 0 and the
+// 17. outside Confirmed claims on v5.2 (docs/evidence/outside-confirmed-v52.json; s20 and s21 from the team, s24 the first
+//     outside-to-outside transfer, also checked to come from the outside sender's Pocket): every native tx has code 0 and the
 //     recorded height; LIVE each link is Claimed (4) and bound to the recorded key hash (the 4 words come from it). The
 //     payTo balance is not re-checked: it is the claimer's money to spend.
 {
@@ -469,6 +470,7 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
         const g = await rpc('eth_call', [{ to: J.drop, data: selector('getLink(uint256)') + BigInt(l.id).toString(16).padStart(64, '0') }, 'latest']);
         check(Number(BigInt('0x' + g.slice(2 + 64 * 2, 2 + 64 * 3))) === 4, `LIVE: link ${l.app} is Claimed`);
         check(g.toLowerCase().includes(l.recipientKeyHash.slice(2).toLowerCase()), `LIVE: link ${l.app} is bound to the recorded key hash ${l.recipientKeyHash.slice(0, 12)}…`);
+        if (l.senderPocket) check(eq(asAddress('0x' + g.slice(2, 66)), l.senderPocket), `LIVE: link ${l.app} was sent by the ${l.sender ?? ''} Pocket ${l.senderPocket.slice(0, 10)}…`);
       } catch (e) { check(false, `link ${l.app} not readable (${e.message})`); }
     }
     mark('outside Confirmed claims', b);
