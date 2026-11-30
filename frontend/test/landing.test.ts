@@ -10,6 +10,8 @@ import { LiveCtx, SNAPSHOT, derive, mergeLive } from '../src/landing/live';
 import { COUNTS, FOUNDRY, REVERIFY, TXS } from '../src/landing/data/recorded';
 import v4 from '../src/data/v4.json';
 import tests from '../src/data/tests.json';
+import numbers from '../src/data/numbers.json';
+import { LiveStrip } from '../src/landing/sections/LiveStrip';
 
 // react-router's Link uses useLayoutEffect, which only warns under renderToString; keep the test output readable.
 const consoleError = console.error.bind(console);
@@ -79,3 +81,15 @@ describe('recorded numbers on the landing match their sources', () => {
     for (const t of TXS) expect(known.toLowerCase(), t.what).toContain(t.hash.toLowerCase());
   });
 });
+
+describe('v5.2 accounts line on the landing', () => {
+  it('shows the numbers.json totals and never a zero role', () => {
+    const a = numbers.v52Accounts;
+    const t = text(html(createElement(LiveCtx.Provider, { value: SNAPSHOT }, createElement(LiveStrip))));
+    expect(t).toContain(`${a.all} distinct accounts on the v5.2 contracts`);
+    if (a.outside.all > 0) expect(t).toContain(`${a.outside.all} outside the team’s accounts`);
+    expect(t).toContain(`${a.poolClaimers} pool claimers`);
+    expect(t).not.toMatch(/\b0 (pool claimers|link recipients|drop senders|Pocket owners|outside)/);
+  });
+});
+
