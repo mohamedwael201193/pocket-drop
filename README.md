@@ -301,6 +301,20 @@ More screens: [Pocket](docs/readme/screens/pocket.png) · [Proof](docs/readme/sc
 
 How it works (the send, bind, confirm and claim steps, the Pocket, the relayer), every proof row with its transaction, running it locally and the repository map are in [docs/MANUAL.md](docs/MANUAL.md): [How it works](docs/MANUAL.md#how-it-works) · [Proof](docs/MANUAL.md#proof-every-claim-with-its-transaction) · [Run it yourself](docs/MANUAL.md#run-it-yourself) · [Repository map](docs/MANUAL.md#repository-map).
 
+### Run it locally
+
+Node 20 or later. No key, no `.env` and no QOR needed: the defaults in [`frontend/src/lib/config.ts`](frontend/src/lib/config.ts) point at the public API and the Diana RPC (scripts from [`frontend/package.json`](frontend/package.json)).
+
+```bash
+git clone https://github.com/mohamedwael201193/pocket-drop.git && cd pocket-drop
+cd frontend && npm ci
+npm run dev          # the app on http://localhost:5173
+npm test             # vitest unit tests (a few read Diana and the public API)
+npm run build        # tsc --noEmit, then vite build
+```
+
+Contract tests need [Foundry](https://book.getfoundry.sh/getting-started/installation): `cd contracts-v4 && forge test`. The real-crypto and live-precompile profiles, the backend tests and deploying your own are in [docs/MANUAL.md](docs/MANUAL.md#run-it-yourself).
+
 ## Contracts on Diana (v5.2)
 
 The current system is v5.2 production, deployed 26 Nov 2026 (RECORDED in [`contracts-v4/deployments/diana.json`](contracts-v4/deployments/diana.json) under `v5_2`; code and wiring re-checked LIVE by `node frontend/scripts/reverify.mjs`). The app and the API use only these for new Pockets, drops and pools. The contracts are frozen: no owner, admin, pause or upgrade.
