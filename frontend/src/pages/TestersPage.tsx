@@ -1,28 +1,81 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Mono, Page, PageTitle, SourceBadge } from '../components/ui';
 import { SOURCE_URL, addrUrl, EXPLORER } from '../lib/config';
+import { fetchQday, intruderFile } from '../lib/qday';
 import testers from '../data/outside-testers.json';
 
-const { pool, claims, call, definition, script } = testers;
+const { pool, claims, call, challenge, account, definition, script } = testers;
+
+function qorFromWei(wei: string): string {
+  const n = Number(wei) / 1e18;
+  if (!Number.isFinite(n)) return wei;
+  return n.toLocaleString('en-US', { maximumFractionDigits: 6 });
+}
+
+function ChallengeLive() {
+  const q = useQuery({ queryKey: ['qday'], queryFn: fetchQday, refetchInterval: 30_000, retry: 1 });
+  if (q.isLoading) return <p className="text-sm text-zinc-600" data-testid="testers-qday-busy">Reading the bait Pockets from the chain…</p>;
+  if (q.error || !q.data) return <p className="text-sm text-zinc-700" data-testid="testers-qday-error">The live bait status could not be read here. Open <Link to="/qday" className="underline">Q-Day Drill</Link>.</p>;
+  const s = q.data;
+  const file = intruderFile(s);
+  const allKeys = s.baits.every((b) => b.keyUnchanged);
+  const anyWindow = s.baits.some((b) => b.windowLive);
+  return (
+    <div className="space-y-3 text-sm text-zinc-700" data-testid="testers-qday-live">
+      <p>
+        Alarm {s.alarm.raised ? <b className="text-red-800">raised</b> : <b className="text-emerald-800">not raised</b>}.
+        Registered ML-DSA-87 keys {allKeys ? 'unchanged on every bait' : <b className="text-red-800">changed on at least one bait</b>}.
+        EVM windows {anyWindow ? <b className="text-red-800">open on at least one bait</b> : 'all closed'}.
+      </p>
+      <ul className="space-y-1 font-mono text-xs text-zinc-800" data-testid="testers-qday-balances">
+        {s.baits.map((b) => (
+          <li key={b.id}>{b.id}: {qorFromWei(b.pocketWei)} QOR{b.deployed ? '' : ' (not deployed yet; funds wait at the predicted address)'}</li>
+        ))}
+      </ul>
+      <p data-testid="testers-qday-attempts">
+        Attack log on this load: <b className="text-emerald-800">{file.refused} refused</b>
+        {' · '}
+        <b className={file.succeeded ? 'text-red-800' : 'text-zinc-900'} data-testid="testers-qday-succeeded">{file.succeeded} succeeded</b>.
+        The full log is on <Link to="/qday" className="underline">Q-Day Drill</Link>.
+      </p>
+    </div>
+  );
+}
 
 export default function TestersPage() {
   return (
     <Page narrow testId="testers-page">
       <PageTitle eyebrow={<>Proof · Outside testers <SourceBadge kind="RECORDED" /></>} title="Outside testers">
-        We made a small public call on X for people to try receiving from the public pool. The {claims.length} claims
-        below are from addresses that are not in the team&apos;s own-accounts list. Anyone can re-verify each
-        transaction.
+        {claims.length} external addresses used the v5.2 public pool. None of them is in the team&apos;s own-accounts list.
+        Anyone can re-verify each transaction.
       </PageTitle>
 
-      <section className="space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-call">
+      <section className="space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-calls">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-2xl text-zinc-900">The public call</h2>
+          <h2 className="font-serif text-2xl text-zinc-900">Public calls on X</h2>
           <SourceBadge kind="RECORDED" />
         </div>
         <p className="text-sm text-zinc-700">
-          A short post asked people to claim one slot of the team-hosted public pool.{' '}
-          <a href={call} target="_blank" rel="noopener noreferrer" className="underline decoration-zinc-300 underline-offset-2" data-testid="testers-x-link">The post on X</a>.
+          Account: <a href={account} target="_blank" rel="noopener noreferrer" className="underline decoration-zinc-300 underline-offset-2" data-testid="testers-x-account">{account}</a>.
         </p>
+        <p className="text-sm text-zinc-700">
+          A public call asked people to try receiving from the public pool. Valid entries are entered into a draw for one winner of 3,500 QOR on mainnet, announced 1 Dec.{' '}
+          <a href={call} target="_blank" rel="noopener noreferrer" className="underline decoration-zinc-300 underline-offset-2" data-testid="testers-x-link">The post</a>.
+        </p>
+        <p className="text-sm text-zinc-700">
+          A break challenge offered 10,000 QOR on mainnet to anyone who moves QOR out of a bait Pocket without its ML-DSA-87 key, or forges a spend, bind or claim. It ends 1 Dec.{' '}
+          <a href={challenge} target="_blank" rel="noopener noreferrer" className="underline decoration-zinc-300 underline-offset-2" data-testid="testers-x-challenge">The post</a>.
+        </p>
+      </section>
+
+      <section className="mt-5 space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-challenge">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-2xl text-zinc-900">Break-challenge result</h2>
+          <SourceBadge kind="LIVE" />
+        </div>
+        <p className="text-sm text-zinc-700">Numbers below are read from the chain and <code className="font-mono">/api/qday</code> when you open this page.</p>
+        <ChallengeLive />
       </section>
 
       <section className="mt-5 space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-pool">
@@ -40,14 +93,15 @@ export default function TestersPage() {
           <dt className="text-zinc-600">Host</dt>
           <dd className="min-w-0 text-zinc-800">{pool.hostLabel} host Pocket <a href={addrUrl(pool.host)} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-zinc-300 underline-offset-2"><Mono>{pool.host}</Mono></a></dd>
         </dl>
-        <p className="text-xs text-zinc-600">{definition} This page is a snapshot; later claims appear in the live counts on <Link to="/radar" className="underline">Radar</Link>.</p>
+        <p className="text-xs text-zinc-600">{definition} This page is a snapshot of external claims; later claims appear in the live counts on <Link to="/radar" className="underline">Radar</Link>.</p>
       </section>
 
       <section className="mt-5 space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-list">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} external claims</h2>
+          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} external pool claimers</h2>
           <SourceBadge kind="RECORDED" />
         </div>
+        <p className="text-sm text-zinc-700">All {claims.length} are v5.2 production pool claimers, each a distinct address. In the same scan, no external address appeared as a Pocket owner, drop sender, drop recipient or pool host.</p>
         <ul className="divide-y divide-zinc-100">
           {claims.map((c, i) => (
             <li key={c.tx} className="space-y-1 py-3" data-testid={`testers-claim-${i}`}>

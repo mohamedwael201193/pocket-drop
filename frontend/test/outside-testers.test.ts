@@ -14,7 +14,10 @@ describe('recorded outside testers', () => {
 
   it('lists only external v5.2 public-pool claims, with full addresses and hashes', () => {
     expect(testers.kind).toBe('RECORDED');
+    expect(testers.account).toBe('https://x.com/PocketDropq');
     expect(testers.call).toBe('https://x.com/PocketDropq/status/2126385715638321258');
+    expect(testers.challenge).toBe('https://x.com/PocketDropq/status/2126719022221713413');
+    expect(testers.claims).toHaveLength(15);
     expect(testers.pool).toMatchObject({
       version: 'v5.2',
       contract: '0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9',
