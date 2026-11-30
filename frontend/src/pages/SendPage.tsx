@@ -108,7 +108,8 @@ export default function SendPage() {
       const linkId = await createdId(r.res, 'drop');
       rememberNonce(a.env, 'drop', linkId, r.nonce);
       setMade({ url: claimUrl4(window.location.origin, a.env, linkId, r.seed), id: linkId4(a.env, linkId), kind: 'drop', amountText: fmtQor(amt), hash: r.res.txHash, amountInput: amount, mode });
-      await qc.invalidateQueries();
+      // refresh balances and lists in the background: the link is ready now, the button should not spin while every query refetches
+      void qc.invalidateQueries();
     } catch (e) { setErr(isCancelled(e) ? null : { where: 'drop', text: explainError(e) }); } finally { setBusy(null); }
   }
   async function makePool() {
@@ -119,7 +120,7 @@ export default function SendPage() {
       const poolId = await createdId(r.res, 'pool');
       rememberNonce(a.env, 'pool', poolId, r.nonce);
       setMade({ url: claimUrl4(window.location.origin, a.env, poolId, r.seed, 'pool'), id: linkId4(a.env, poolId), kind: 'pool', amountText: fmtQor(per), hash: r.res.txHash });
-      await qc.invalidateQueries();
+      void qc.invalidateQueries();
     } catch (e) { setErr(isCancelled(e) ? null : { where: 'pool', text: explainError(e) }); } finally { setBusy(null); }
   }
 
