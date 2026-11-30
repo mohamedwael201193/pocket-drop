@@ -517,3 +517,15 @@ html.lenis, html.lenis body { height: auto; }
 .pd-footer__top:hover { color: var(--pd-accent); border-color: rgba(11, 107, 75, 0.4); }
 .pd-footer__top:hover svg { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .pd-footer__col a::after, .pd-footer__top, .pd-footer__top svg { transition: none; } }
+
+/* ML-DSA-87 grid: a slow light band passes over the 2,592 cells, so the steady key reads as alive next to the leaking one */
+.pd-steady { position: relative; overflow: hidden; }
+.pd-steady::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%); transform: translateX(-100%); animation: pd-band 5.5s 1s ease-in-out infinite; }
+@keyframes pd-band { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
+.pd-break__card { transition: transform 0.5s var(--pd-ease), box-shadow 0.5s var(--pd-ease); }
+.pd-break__card:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -40px rgba(24, 24, 27, 0.45); }
+@media (prefers-reduced-motion: reduce) { .pd-steady::after { animation: none; display: none; } .pd-break__card, .pd-break__card:hover { transition: none; transform: none; } }
+
+/* bait cells: the "untouched" state carries a small live dot */
+.pd-qcell__st::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--pd-mint); animation: pd-ping 2.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .pd-qcell__st::before { animation: none; } }
