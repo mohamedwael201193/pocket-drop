@@ -509,6 +509,22 @@ The full list is [`contracts-v4/KNOWN_ISSUES.md`](contracts-v4/KNOWN_ISSUES.md).
 - **No one-tap move** from v5 or v4 Pockets to v5.2 (see Contracts).
 - **Phones.** Recorded on a real Android phone (Chrome) on 30 Nov 2026: the whole v5.2 flow, from a pool slot to a Confirmed link sent as a real text message, bound, confirmed and claimed, 5 transactions re-checked by `reverify.mjs` ([Real test](#real-test-real-phone-real-sms)). The full app on a real iPhone has no recorded hashes yet. Also recorded: a full send and claim in Playwright on a 390×844 mobile viewport (TEAM-RUN, proof row 9), and the mobile clip in the demo film, recorded at the same viewport. On 19 Nov 2026 a TEAM-RUN of the spike page (not the full app) recorded register, window, an ML-DSA-87 claim and a wrong-signature refusal on a real Android Chrome (twice) and on a BrowserStack iPhone 16 Safari (twice; real device not confirmed), plus a macOS Safari run that is not iOS: [`frontend/evidence/mobile/spike-2026-11-19.json`](frontend/evidence/mobile/spike-2026-11-19.json), e.g. Android claim [`0xf18e1554…`](https://pocket-drop.vercel.app/check/0xf18e1554a9a5a316d381b891075be548276c6f1a91ec0d664509d24de4dcd569) and iPhone claim [`0x87446374…`](https://pocket-drop.vercel.app/check/0x87446374c0ddff9cb354e44fa54db8163e51959c5db707b1f6dbe1ba5e6abf78). The team has also used the full app on a real Android phone (Chrome) and an iPhone (Safari); before 30 Nov those app runs had no recorded hashes, except v3 link #17, which was bound from the owner's phone after it was opened from WhatsApp (bind `0x5fff8605040e5e04d012d82035d29e10bc8b46e37111d943c766903c5f27527e`, block 10,357,718, 19 Nov 2026; the sender confirm was not finished, so that link was not claimed). **Open in QoreX** has not yet been tried on a real phone.
 
+## FAQ
+
+**Does the recipient need a wallet or QOR?** No. Their browser makes the ML-DSA-87 key and the Pocket. The setup fee in the link pays the key registration and the relayer pays the gas ([What a link costs](#what-a-link-costs)). A QoreX wallet works too.
+
+**Can Pocket Drop's servers take the money?** No. The relayer only submits intents that users signed with ML-DSA-87; it can delay or refuse, not forge or redirect ([Trust model](#trust-model-and-custody)). If it is down, "Relay it yourself" sends the same signed call from the user's own account.
+
+**What if someone else opens my link first?** In Confirmed mode they can bind, but their 4 words will not match what your recipient reads you, so you cancel and send a new link. Only the key you confirm can claim ([How a Confirmed link works](#how-a-confirmed-link-works)).
+
+**What if nobody claims it?** After expiry (7 days by default), `refund()` returns the unpaid escrow to the sender. Anyone may call it, so it does not depend on our servers.
+
+**What if I clear my browser?** The key lives in that browser. Save the backup card and add guardians: guardians can freeze the Pocket and, together, recover it to a new key ([Known issues](#known-issues)).
+
+**Why does a stolen classical key not matter?** Every Pocket action needs an ML-DSA-87 signature that the chain checks with `pqcVerify`; the classical key only pays gas. The [`/qday`](https://pocket-drop.vercel.app/qday) page publishes the classical keys of five funded Pockets to show it.
+
+**How do I check the numbers myself?** `node frontend/scripts/reverify.mjs` re-reads every recorded transaction from Diana with no keys and no install ([Verify it yourself](#verify-it-yourself)).
+
 ## Credits
 
 <details>
