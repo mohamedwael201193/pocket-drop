@@ -261,7 +261,7 @@ The result is **LIVE** on [`/qday`](https://pocket-drop.vercel.app/qday) and is 
 
 ## Screens
 
-All screenshots are of the live app, taken on 26 Nov 2026 from a fresh browser with no key (how: [docs/readme/ASSETS.md](docs/readme/ASSETS.md)).
+All screenshots are of the live app, taken on 26 Nov 2026 (the three marked 1 Dec 2026 on that day) from a fresh browser with no key (how: [docs/readme/ASSETS.md](docs/readme/ASSETS.md)).
 
 <table>
   <tr>
@@ -276,6 +276,10 @@ All screenshots are of the live app, taken on 26 Nov 2026 from a fresh browser w
     <td><img src="docs/readme/screens/check.png" alt="Check a transaction: a refused Q-Day attack re-verified in the browser"><br><sub><b>Check a transaction.</b> A refused Q-Day attack, decoded and re-verified in the browser.</sub></td>
     <td><img src="docs/readme/screens/judges-req.png" alt="Judges page: a track requirement with code, live transactions and tests"><br><sub><b>Judges.</b> Each requirement: code, live transactions (refused attacks marked) and tests.</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/readme/screens/confirmed.webp" alt="Landing, Confirmed mode: the friend's 4 words beside the interceptor's, and the drill's five transactions"><br><sub><b>Landing: Confirmed mode</b> (1 Dec 2026). The friend's 4 words beside the words of the key that really bound the link, from the v5.2 intercepted-text drill; the interceptor's claim is refused on chain. Each hash opens the checker (RECORDED).</sub></td>
+    <td><img src="docs/readme/screens/pool-meter-m.webp" alt="Pool card on a phone with one tick per slot" width="60%"><br><sub><b>Pool card</b> (1 Dec 2026). One tick per slot, taken grey and free emerald, read from the chain (LIVE).</sub></td>
+  </tr>
 </table>
 
 <table>
@@ -284,6 +288,9 @@ All screenshots are of the live app, taken on 26 Nov 2026 from a fresh browser w
     <td width="25%"><img src="docs/readme/screens/receive-m.png" alt="Receive on a phone"><br><sub>Receive</sub></td>
     <td width="25%"><img src="docs/readme/screens/pool-m.png" alt="Claim screen on a phone"><br><sub>Claim screen</sub></td>
     <td width="25%"><img src="docs/readme/screens/landing-m.png" alt="Landing on a phone"><br><sub>Landing</sub></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/readme/screens/confirmed-m.webp" alt="The 4-word check on a phone"><br><sub>4-word check (1 Dec)</sub></td>
   </tr>
 </table>
 
