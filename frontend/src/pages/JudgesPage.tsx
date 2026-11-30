@@ -19,6 +19,7 @@ import intercept from '../../evidence/v4/e2e/intercept-confirmed-v5.json';
 import smsDrill from '../../evidence/v4/e2e/intercept-sms-v52.json';
 import realPhone from '../../evidence/v4/e2e/real-phone-sms-v52.json';
 import askRun from '../../evidence/v4/e2e/ask-by-link-v52.json';
+import outsideConfirmed from '../../../docs/evidence/outside-confirmed-v52.json';
 import { AUDIT_MATRIX, QCAI_RUNS } from '../data/auditMatrix';
 import type { Health } from '../lib/api';
 import { COSTS_NOTE, RELAY_COSTS, deliveryCostUqor, deliveryFeeWei } from '../lib/fees';
@@ -207,6 +208,14 @@ export default function JudgesPage() {
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-testid="judges-real-phone-txs">
             {realPhone.rows.map((r) => (
               <li key={r.hash} className="[overflow-wrap:anywhere]">{r.step}: <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${r.hash}`}>{r.hash.slice(0, 12)}…</Link></li>
+            ))}
+          </ul>
+          <p className="mt-3" data-testid="judges-outside-confirmed">Real test: outside Confirmed claims ({new Date(outsideConfirmed.links[0].rows[1].atUtc).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, v5.2 production). {outsideConfirmed.links.length} people outside the team&apos;s accounts each opened a personal Confirmed link on their own phone, read their 4 words back, the sender confirmed and they claimed {outsideConfirmed.links[0].amountQor} QOR. TEAM-RUN sender Pocket and relayer.</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-testid="judges-outside-confirmed-txs">
+            {outsideConfirmed.links.map((l) => (
+              <li key={l.app} className="[overflow-wrap:anywhere]">{l.app} (<span className="font-mono text-xs">{l.words.join(' ')}</span>): {l.rows.filter((r) => /^(sender compares|friend claims)/.test(r.step)).map((r, i) => (
+                <span key={r.hash}>{i ? ', ' : ''}{r.step.startsWith('sender') ? 'confirm' : 'claim'} <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${r.hash}`}>{r.hash.slice(0, 12)}…</Link></span>
+              ))}</li>
             ))}
           </ul>
           <Link className="mt-2 inline-block rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white" to="/lab">Open the lab</Link>
