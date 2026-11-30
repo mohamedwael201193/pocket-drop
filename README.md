@@ -525,6 +525,19 @@ The full list is [`contracts-v4/KNOWN_ISSUES.md`](contracts-v4/KNOWN_ISSUES.md).
 
 **How do I check the numbers myself?** `node frontend/scripts/reverify.mjs` re-reads every recorded transaction from Diana with no keys and no install ([Verify it yourself](#verify-it-yourself)).
 
+## Milestones
+
+| Date (2026) | What shipped |
+|---|---|
+| 19 Nov | First commit with Confirmed mode in the contracts ([`a08689e`](https://github.com/mohamedwael201193/pocket-drop/commit/a08689e)); v4 Pockets (vault, factory, router, drop, pool) on Diana; QCAI Stage 1 |
+| 20 Nov | QCAI Stage 2; the `/qday` drill: five bait Pockets with published classical keys |
+| 22 Nov | The relayer moves to hybrid `MsgCrossVMCall` relays (secp256k1 + ML-DSA-87) and its EVM window is closed |
+| 25 Nov | v5: exact ML-DSA-87 key and signature sizes in `PqcLib`; real-crypto and live-precompile Foundry suites; 43-case precompile conformance; QCAI Stage 3 |
+| 26 Nov | v5.1 and v5.2 deployed (no owner, admin, pause or upgrade); QCAI Stages 4 and 5; the measured delta (5 of 5 link recipients made a first PQ-signed spend, 0 of 5 direct transfers could) |
+| 30 Nov | Intercepted-text drill on v5.2; the real-phone, real-SMS run; QoreScan CBOM re-run with a CI gate; `reverify.mjs` 824 passed, 0 failed |
+
+Every step is in the commit history; the per-generation details are in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
+
 ## Credits
 
 <details>
