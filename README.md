@@ -303,6 +303,16 @@ How it works (the send, bind, confirm and claim steps, the Pocket, the relayer),
 
 The current system is v5.2 production, deployed 26 Nov 2026 (RECORDED in [`contracts-v4/deployments/diana.json`](contracts-v4/deployments/diana.json) under `v5_2`; code and wiring re-checked LIVE by `node frontend/scripts/reverify.mjs`). The app and the API use only these for new Pockets, drops and pools. The contracts are frozen: no owner, admin, pause or upgrade.
 
+Network, as published in the QoreChain docs ([Networks](https://docs.qorechain.io/appendix/networks), [EVM precompiles](https://docs.qorechain.io/developer-guide/evm-precompiles)):
+
+| | Diana testnet |
+|---|---|
+| EVM chain id | 9800 (`0x2648`) |
+| Cosmos chain id | `qorechain-diana` |
+| EVM JSON-RPC | `https://evm-testnet.qore.host` (`reverify.mjs` also re-reads receipts on `https://evm-testnet-2.qore.host`) |
+| Cosmos REST | `https://api-testnet.qore.host` |
+| PQ precompiles | `pqcVerify` `0x0000000000000000000000000000000000000a01`, `pqcKeyStatus` `0x0000000000000000000000000000000000000a02` |
+
 The address links open [`/check`](https://pocket-drop.vercel.app/check), which shows the account (EVM and native form, kind, live balance) read from Diana.
 
 | Contract | Address | Role |
