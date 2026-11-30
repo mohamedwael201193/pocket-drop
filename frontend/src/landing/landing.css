@@ -351,3 +351,13 @@ html.lenis, html.lenis body { height: auto; }
 .pd-rise-accent::after { content: ''; position: absolute; left: 0.02em; right: 0.12em; bottom: 0.02em; height: 0.075em; border-radius: 999px; background: linear-gradient(90deg, var(--pd-accent), var(--pd-live) 70%, var(--pd-mint)); transform: scaleX(0); transform-origin: left; animation: pd-underline 0.9s 0.85s var(--pd-ease) forwards; }
 @keyframes pd-underline { to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .pd-rise-accent::after { animation: none; transform: none; } }
+
+/* primary CTA: a soft emerald glow and one light sweep after the hero settles, again on hover */
+.pd-btn--primary { box-shadow: 0 14px 30px -14px rgba(11, 107, 75, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.pd-btn--primary::after, .pd-btn--light::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: 1; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent); transform: skewX(-18deg); }
+.pd-hero__cta .pd-btn--primary::after { animation: pd-sweep 1.1s 1.6s var(--pd-ease) both; }
+.pd-btn--primary:hover::after, .pd-btn--light:hover::after { animation: pd-sweep 0.9s var(--pd-ease) both; }
+.pd-btn--light::after { background: linear-gradient(100deg, transparent, rgba(11, 107, 75, 0.16), transparent); }
+@keyframes pd-sweep { from { left: -60%; } to { left: 130%; } }
+.pd-btn:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .pd-btn--primary::after, .pd-btn--light::after { display: none; } .pd-btn:active { transform: none; } }
