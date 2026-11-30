@@ -117,6 +117,19 @@ flowchart LR
 
 Conformance: 43 `eth_call` cases on both precompiles, 0 anomalies against FIPS 204 ([docs/PRECOMPILE_CONFORMANCE.md](docs/PRECOMPILE_CONFORMANCE.md)).
 
+## What a link costs
+
+A first link of 0.1 QOR, as the app builds it. Neither side holds QOR for gas: the relayer pays every network fee, and the delivery fee in the link pays it back for the relays the recipient's side needs.
+
+| Part | Confirmed (default) | Open | Paid to, and when | Source |
+|---|---|---|---|---|
+| Gift | 0.1 QOR | 0.1 QOR | the recipient's Pocket, at `claim` | the sender's choice |
+| Receiver setup fee | 0.1 QOR | 0.1 QOR | the recipient account, at the first `bind`; it pays the ML-DSA-87 key registration | `DEFAULTS.drip` in [`frontend/src/lib/v4.ts`](frontend/src/lib/v4.ts) |
+| Delivery fee | 0.38 QOR | 0.26 QOR | the relayer, at the first `bind`: bind, confirm and claim in Confirmed mode (bind and claim in Open), at the highest recorded cost × 1.15, rounded up to 0.01 QOR | [`frontend/src/lib/fees.ts`](frontend/src/lib/fees.ts), [`frontend/src/data/relayCosts.json`](frontend/src/data/relayCosts.json) |
+| **Total from the sender's Pocket** | **0.58 QOR** | **0.46 QOR** | | |
+
+That is why a public-pool slot is 1 QOR: it covers a first Confirmed link of your own, with room left over. A link nobody claims returns its unpaid escrow to the sender after expiry (7 days by default).
+
 ## Real test: real phone, real SMS
 
 An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 2026 21:56-22:01 Cairo (19:56-20:01 UTC). The link went out as a real text message from the phone's own Messages app; it was opened from that message, its 4 words (FILM FATHER GAUGE POTTERY) were checked, the sender confirmed and the QOR was claimed. Every hash opens [`/check`](https://pocket-drop.vercel.app/check); `node frontend/scripts/reverify.mjs` re-checks all five (section "real phone + real SMS", from [`real-phone-sms-v52.json`](frontend/evidence/v4/e2e/real-phone-sms-v52.json)). No link key or phone number appears in any image.
