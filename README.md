@@ -57,9 +57,9 @@ https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
 
 ## Outside testers
 
-We made a small public call on [X](https://x.com/PocketDropq/status/2126385715638321258) to encourage people to try receiving from the public pool.
+**15** distinct external addresses have used the v5.2 production contracts. All 15 are public-pool claimers on pool **s5**. The same scan found no external Pocket owner, drop sender, drop recipient or pool host. An address is **External** when it is not in [`backend/config/own-accounts.json`](backend/config/own-accounts.json) (434 team accounts). The list below is **RECORDED**. Anyone can re-check a hash on [`/check`](https://pocket-drop.vercel.app/check), or run `npx vite-node scripts/list-external.ts` from `backend/`. The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
 
-The seven claims below are **RECORDED**. They are v5.2 production `DropPool` claims on pool **s5** ([`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://explore.qore.network/address/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9)): 20 slots of 0.5 QOR, hosted by a team Pocket (TEAM-RUN host). An address is **External** when it is not in [`backend/config/own-accounts.json`](backend/config/own-accounts.json) (434 team accounts). Anyone can re-check a hash: open it on [`/check`](https://pocket-drop.vercel.app/check), or run `npx vite-node scripts/list-external.ts` from `backend/`. The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
+They are claims on v5.2 production `DropPool` [`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://explore.qore.network/address/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9), pool **s5**: 20 slots of 0.5 QOR, hosted by a team Pocket (TEAM-RUN host). `getPool(5).taken` on Diana was 15, matching these 15 claims. No later pool has been opened (pool count is still 5; s4 is closed with 0 taken).
 
 On the public explorer, pick **Testnet** in the header before opening a hash.
 
@@ -72,7 +72,32 @@ On the public explorer, pick **Testnet** in the header before opening a hash.
 | 5 | `0x2C71b702349554339e4E3Da29066F26A734280a0` | [`19D71CF00AA9C5D3C93B073C4048A635006778E49C8A553C81A7EDFFB9D87FDA`](https://pocket-drop.vercel.app/check/19D71CF00AA9C5D3C93B073C4048A635006778E49C8A553C81A7EDFFB9D87FDA) · [explorer](https://explore.qore.network/tx/19D71CF00AA9C5D3C93B073C4048A635006778E49C8A553C81A7EDFFB9D87FDA) |
 | 6 | `0x9F0c722BaDC1368749D64684c45a3C8c9E949873` | [`CEE9AC24063FE83A88E76EF29E76ADC73654A2BDFF190EDCA989E0A1530B559A`](https://pocket-drop.vercel.app/check/CEE9AC24063FE83A88E76EF29E76ADC73654A2BDFF190EDCA989E0A1530B559A) · [explorer](https://explore.qore.network/tx/CEE9AC24063FE83A88E76EF29E76ADC73654A2BDFF190EDCA989E0A1530B559A) |
 | 7 | `0x76f32cDDc3Ac446133246f4fcB9BaC96782583F3` | [`90C431FC2EBB08783BB2495D0B56773D0D32BBBE5C8FF76C56507B8FC78750CD`](https://pocket-drop.vercel.app/check/90C431FC2EBB08783BB2495D0B56773D0D32BBBE5C8FF76C56507B8FC78750CD) · [explorer](https://explore.qore.network/tx/90C431FC2EBB08783BB2495D0B56773D0D32BBBE5C8FF76C56507B8FC78750CD) |
+| 8 | `0x2f21056e1A3374A55910261b6E6B6233E5994447` | [`08CF61051F085B4AE53C9848FCF2EA3EBDEBF854826E4C94A116EA74C17A6198`](https://pocket-drop.vercel.app/check/08CF61051F085B4AE53C9848FCF2EA3EBDEBF854826E4C94A116EA74C17A6198) · [explorer](https://explore.qore.network/tx/08CF61051F085B4AE53C9848FCF2EA3EBDEBF854826E4C94A116EA74C17A6198) |
+| 9 | `0x8675298e8fb385eC4E37CB1c810f99A964aafcf8` | [`2FA047622A2C932264B18ECA3AF5D3D121F697F5634692DD85BDB73DA40DD0C1`](https://pocket-drop.vercel.app/check/2FA047622A2C932264B18ECA3AF5D3D121F697F5634692DD85BDB73DA40DD0C1) · [explorer](https://explore.qore.network/tx/2FA047622A2C932264B18ECA3AF5D3D121F697F5634692DD85BDB73DA40DD0C1) |
+| 10 | `0x4Ad753b17E90eC66A8279Be439d55caB1e632e39` | [`D80AB736209B4910C9C9D4972FE7D91139DAB0B788B0E4A86E2CFB8DB9F288D7`](https://pocket-drop.vercel.app/check/D80AB736209B4910C9C9D4972FE7D91139DAB0B788B0E4A86E2CFB8DB9F288D7) · [explorer](https://explore.qore.network/tx/D80AB736209B4910C9C9D4972FE7D91139DAB0B788B0E4A86E2CFB8DB9F288D7) |
+| 11 | `0xEb2358EE43Ec1C2E388D4F456e39761dC2b4299D` | [`3866E6C3971979C1B2D4E0EAC9DCEC1BD14EB9CC730096B166B1D6CC75043EEC`](https://pocket-drop.vercel.app/check/3866E6C3971979C1B2D4E0EAC9DCEC1BD14EB9CC730096B166B1D6CC75043EEC) · [explorer](https://explore.qore.network/tx/3866E6C3971979C1B2D4E0EAC9DCEC1BD14EB9CC730096B166B1D6CC75043EEC) |
+| 12 | `0x3840e630897A37f5C391f89D884abe424f69245c` | [`9508F4162604A8A219DFB98AB2B0E158ECF3A6357296D48E1B1E61E9628E950C`](https://pocket-drop.vercel.app/check/9508F4162604A8A219DFB98AB2B0E158ECF3A6357296D48E1B1E61E9628E950C) · [explorer](https://explore.qore.network/tx/9508F4162604A8A219DFB98AB2B0E158ECF3A6357296D48E1B1E61E9628E950C) |
+| 13 | `0x1F2e92BEFc2e3Ae3d3bF05a4eA48002813174270` | [`32FEB15A087C3DB417A6BB074BFB8111155E0467595B54B071953D789EBF00F6`](https://pocket-drop.vercel.app/check/32FEB15A087C3DB417A6BB074BFB8111155E0467595B54B071953D789EBF00F6) · [explorer](https://explore.qore.network/tx/32FEB15A087C3DB417A6BB074BFB8111155E0467595B54B071953D789EBF00F6) |
+| 14 | `0x1F220cac5e73798D9aa831fdf2dae5d1824c3815` | [`36E772E69C146116CBAD2707AC0CFE719DD73784319059CCF98E3D8DE82760D8`](https://pocket-drop.vercel.app/check/36E772E69C146116CBAD2707AC0CFE719DD73784319059CCF98E3D8DE82760D8) · [explorer](https://explore.qore.network/tx/36E772E69C146116CBAD2707AC0CFE719DD73784319059CCF98E3D8DE82760D8) |
+| 15 | `0xd702977249d1e7ff7b442aD7f77Bfa9c0b689a0e` | [`87609288270267148F5ED0495162CFB50BDBC99E9779B4D7981E8D681D3B4E9A`](https://pocket-drop.vercel.app/check/87609288270267148F5ED0495162CFB50BDBC99E9779B4D7981E8D681D3B4E9A) · [explorer](https://explore.qore.network/tx/87609288270267148F5ED0495162CFB50BDBC99E9779B4D7981E8D681D3B4E9A) |
 
+### Public calls on X
+
+Account: [@PocketDropq](https://x.com/PocketDropq).
+
+We made a public call asking people to try receiving from the public pool. Valid entries (a claim, a spend from the new Pocket, and a screenshot of the claim transaction sent to the account) are entered into a draw for one random winner of 3,500 QOR on mainnet, announced 1 Dec: [the post](https://x.com/PocketDropq/status/2126385715638321258).
+
+<p align="center">
+  <a href="https://x.com/PocketDropq/status/2126385715638321258"><img src="docs/readme/x-tester-call.png" alt="X post: try Pocket Drop and one random winner of 3,500 QOR on mainnet, announced 1 Dec." width="100%"></a>
+</p>
+
+A break challenge offered 10,000 QOR on mainnet to anyone who moves QOR out of a bait Pocket without its ML-DSA-87 key, or forges a spend, bind or claim. It ends 1 Dec: [the post](https://x.com/PocketDropq/status/2126719022221713413).
+
+<p align="center">
+  <a href="https://x.com/PocketDropq/status/2126719022221713413"><img src="docs/readme/x-challenge.png" alt="X post: break challenge, 10,000 QOR on mainnet, ends 1 Dec." width="100%"></a>
+</p>
+
+The result is **LIVE** on [`/qday`](https://pocket-drop.vercel.app/qday) and is also shown on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Independently re-read on Diana for this update: each of the five bait Pockets still holds 0.2 QOR, every registered ML-DSA-87 key is unchanged, no bait EVM window is open, and the alarm is not raised. Successful thefts: **0**. The live `/api/qday` log at that check listed 9 refused attempts (8 from our hourly team bot, 1 from a visitor) and 0 successful spends of bait funds. The team-setup bind that prepared bait B4 is not an attack.
 
 ## Screens
 
