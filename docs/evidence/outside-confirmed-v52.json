@@ -1,17 +1,16 @@
 {
  "kind": "RECORDED",
- "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800): two people outside the team each opened a personal Confirmed link on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR.",
- "honesty": "The links were created and confirmed by a TEAM-RUN Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the team deployer key; the relayer paid the network fees from the prepaid 0.38 QOR delivery fee). The recipients are outside the team: their key accounts and Pockets are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside drop recipients. Their Pocket addresses hold the 2 QOR but are not deployed yet, so they are not counted as Pocket owners. Addresses, not people; no names, phone numbers or link keys are recorded.",
+ "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800). s20 and s21: two people outside the team each opened a personal Confirmed link from the team on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR. s24: the first outside-to-outside Confirmed transfer: the s21 recipient sent 0.5 QOR from their own Pocket to a second outside person, compared the words and confirmed with their own ML-DSA-87 key.",
+ "honesty": "s20 and s21 were created and confirmed by a TEAM-RUN Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the team deployer key). s24 was created and confirmed by an outside Pocket (0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4, owner 0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65, the s21 recipient); the team did not sign it. For all three the team relayer submitted the relays and was paid from the prepaid 0.38 QOR delivery fee. The outside accounts are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside. Addresses, not people; no names, phone numbers or link keys are recorded.",
  "date": "2026-12-01",
  "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
  "drop": "0xf0103854937897d6d117f947046d53fbc66a2639",
  "senderPocket": "0x495088C881DFC199193434C7CC3230dc6C31b5Eb",
  "fundTx": "5801AE31E7C7C3450D76F7D18C133755DC80757BD414175AD0A251744634DB62",
  "verifiedLive": {
-  "atUtc": "2026-11-30T23:40:00Z",
+  "atUtc": "2026-11-30T23:52:00Z",
   "linkState": "Claimed",
-  "payToBalanceQor": "2",
-  "note": "getLink(id).state == Claimed (4) and eth_getBalance(payTo) == 2 QOR for both links"
+  "note": "getLink(id).state == Claimed (4) for s20, s21, s24; payTo balances read 2, 2 (s21 Pocket 1.02 after sending s24) and 0.5 QOR"
  },
  "links": [
   {
@@ -79,7 +78,9 @@
      "code": 0,
      "hybridVerify": "verified"
     }
-   ]
+   ],
+   "sender": "team",
+   "senderPocket": "0x495088C881DFC199193434C7CC3230dc6C31b5Eb"
   },
   {
    "app": "s21",
@@ -143,6 +144,79 @@
      "hash": "038933B24E2FD8B9214757CEC3B17ED08642AA6EE4354867D77BE5F8B8D3C596",
      "height": 11055293,
      "atUtc": "2026-11-30T23:28:54Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    }
+   ],
+   "sender": "team",
+   "senderPocket": "0x495088C881DFC199193434C7CC3230dc6C31b5Eb"
+  },
+  {
+   "app": "s24",
+   "id": 24,
+   "amountQor": "0.5",
+   "mode": "Confirmed",
+   "sender": "outside",
+   "senderPocket": "0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4",
+   "senderOwner": "0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65",
+   "note": "First outside-to-outside Confirmed transfer: the s21 recipient deployed their Pocket (it received 2 QOR from s21) and sent 0.5 QOR to a second outside person; the sender compared the words and confirmed with their own key. The team only relayed (gas paid from the prepaid 0.38 QOR delivery fee).",
+   "words": [
+    "MORE",
+    "LIBERTY",
+    "CURRENT",
+    "ZERO"
+   ],
+   "recipientKeyHash": "0x8fd01cd87fdcd1549bb1e9d1ff8d649908c30b28bb4ca2ca3665a01a1c14f4a6",
+   "recipient": "0x0E05F6828E61DfF305dbec513d06e78953e2e340",
+   "payTo": "0xA45d0A2C77a51d4a89ceEb475647a1368b103f52",
+   "rows": [
+    {
+     "step": "outside sender (the s21 recipient) deploys their own Pocket and creates Confirmed link s24, 0.5 QOR, in one relay (their ML-DSA-87 intent; router.deployAndRelay -> vault.createDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "9ABB4F592A24C9FC6B444BFB9F79A6E5C843C5AA52AAB438D7B4F4AC8857C5A7",
+     "height": 11055995,
+     "atUtc": "2026-11-30T23:45:58Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "second outside person opens the link on their own phone: bind (link-key ML-DSA-87 signature; PocketDrop.bind)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "CACFF78AEF95A4FF4E10B6D4760D6D2BC91AA4757C15FE71861E8826B3505B15",
+     "height": 11056067,
+     "atUtc": "2026-11-30T23:47:43Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "second outside person's key account registers its ML-DSA-87 key with proof of possession (MsgRegisterPQCKeyV2, paid from the 0.1 drip)",
+     "lane": "cosmos",
+     "submittedBy": "friend key account",
+     "hash": "12984EA9C5AF291149A1263E4DBA0E784393426A1C9AF7F9DC32C97A3C06AD3D",
+     "height": 11056071,
+     "atUtc": "2026-11-30T23:47:48Z",
+     "code": 0,
+     "hybridVerify": null
+    },
+    {
+     "step": "sender compares the 4 words and confirms with their own ML-DSA-87 intent (outside sender's Pocket; vault.confirmDrop), not the team",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "3AADD0AC89B7771E5AD4CA788F11024F349E04DDAE270BC8A7C8BDAB2952B189",
+     "height": 11056093,
+     "atUtc": "2026-11-30T23:48:20Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend claims into their Pocket address (ML-DSA-87 claim signature; PocketDrop.claim)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "CB688F58D9FDFB740A944B5318EC0108AC6CBC29D74BD13D9D9B9D8DFCEBE121",
+     "height": 11056095,
+     "atUtc": "2026-11-30T23:48:23Z",
      "code": 0,
      "hybridVerify": "verified"
     }
