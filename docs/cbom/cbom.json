@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:afecbe3b-0bc4-58fd-bde1-aa9ac0594f16",
+  "serialNumber": "urn:uuid:cc19ed03-9694-5271-a307-b5b8a066dfe2",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T19:11:32Z",
+    "timestamp": "2026-11-30T21:46:30Z",
     "tools": {
       "components": [
         {
@@ -184,7 +184,7 @@
       },
       {
         "name": "qorescan:chain:protocol-features",
-        "value": "353 enabled at height 11044721 (33 PQC-related listed)"
+        "value": "353 enabled at height 11051078 (33 PQC-related listed)"
       },
       {
         "name": "qorescan:chain:pqc:hybrid-signature-mode",
@@ -244,7 +244,7 @@
       },
       {
         "name": "qorescan:solidity:files",
-        "value": "10"
+        "value": "12"
       },
       {
         "name": "qorescan:solidity:files",
@@ -611,7 +611,7 @@
           {
             "location": "https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/validatorsets/latest?pagination.limit=1000",
             "symbol": "validators[].pub_key",
-            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11044723"
+            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11051079"
           }
         ]
       },
@@ -2287,7 +2287,7 @@
           {
             "location": "https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/validatorsets/latest?pagination.limit=1000",
             "symbol": "validators[].pub_key",
-            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11044723"
+            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11051079"
           }
         ]
       },

@@ -2,7 +2,7 @@
 
 > **Disclaimer.** QoreScan output is an inventory aid. It is not a certification, an audit or a legal opinion, and it does not establish conformity with any regulation or standard. This draft is pre-filled only with facts the scan recorded; the organisation is responsible for completing, checking and adopting it.
 
-Prepared from CBOM `urn:uuid:afecbe3b-0bc4-58fd-bde1-aa9ac0594f16` (2026-11-30T19:11:32Z). Statements are limited to what the scan recorded; everything else is marked to be completed.
+Prepared from CBOM `urn:uuid:cc19ed03-9694-5271-a307-b5b8a066dfe2` (2026-11-30T21:46:30Z). Statements are limited to what the scan recorded; everything else is marked to be completed.
 
 ## 1. Scope
 
@@ -21,7 +21,7 @@ Systems outside this scan: _To be completed._
 | ECDSA secp256k1 | quantum-vulnerable | EVM lane: transactions signed with ECDSA secp256k1 over Keccak-256; ecrecover (0x01), sha256 (0x02) and ripemd160 (0x03) precompiles; classical key of qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus (7 occurrences in the CBOM) |
 | ECDSA with SHA-256 | quantum-vulnerable | presented by the server |
 | ECDSA with SHA-384 | quantum-vulnerable | presented by the server |
-| Ed25519 | quantum-vulnerable | 4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11044723 |
+| Ed25519 | quantum-vulnerable | 4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11051079 |
 | RSA PKCS#1 v1.5 with SHA-256 | quantum-vulnerable | presented by the server (7 occurrences in the CBOM) |
 | RSA-2048 | quantum-vulnerable | presented by the server (4 occurrences in the CBOM) |
 | RSA-4096 | quantum-vulnerable | presented by the server (2 occurrences in the CBOM) |
