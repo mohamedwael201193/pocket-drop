@@ -192,6 +192,13 @@
    "block": "11051484",
    "gasUsed": "150000",
    "valueQor": "0.05"
+  },
+  {
+   "step": "deployer closes its EVM window after the run (hybrid-signed native tx)",
+   "hash": "46826628E84FC2CB7BD656CBC03FC53BF421B5E4EE850B9C4110A99A9C67D9CE",
+   "lane": "native",
+   "status": "success",
+   "outcome": "live after: false"
   }
  ],
  "accounts": {

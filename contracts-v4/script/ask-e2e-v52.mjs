@@ -11,6 +11,7 @@
 //      R5 a request paid after its expiry (PayRefused Expired)
 // Results: frontend/evidence/v4/e2e/ask-by-link-v52.json (hashes, statuses, addresses; no secret) and stdout.
 //   QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<.env> node script/ask-e2e-v52.mjs
+//   then: node script/close-deployer-window.mjs --record ../frontend/evidence/v4/e2e/ask-by-link-v52.json
 import fs from 'node:fs';
 import path from 'node:path';
 import { mldsa } from '@qorechain/pqc';
