@@ -215,3 +215,6 @@ body, .app-bg { background-color: #F7F7F5; }
 .notice-err { animation: noticeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both, noticeNudge 0.42s 0.35s ease-in-out; }
 @keyframes noticeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes noticeNudge { 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
+
+/* .skeleton's shimmer: Tailwind only emits its keyframes when animate-shimmer is used, which it is not, so they live here */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
