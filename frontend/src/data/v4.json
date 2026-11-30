@@ -2035,16 +2035,23 @@
   "stage5Score": "78 / MEDIUM",
   "stage5Findings": "7 findings (1 high, 3 medium, 2 low, 1 info), 0 critical",
   "stage5PublicReport": "https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865",
-  "stage5Triage": "docs/audit/stage5/QCAI_V5_2_TRIAGE.md"
+  "stage5Triage": "docs/audit/stage5/QCAI_V5_2_TRIAGE.md",
+  "stage6": "complete",
+  "stage6Contract": "PocketRequest (Ask by link, additive to v5.2)",
+  "stage6AuditId": null,
+  "stage6Score": "72 / MEDIUM",
+  "stage6Findings": "6 findings (1 high, 3 medium, 2 low), 0 critical",
+  "stage6Report": "docs/audit/stage6/QCAI-stage6-PocketRequest.pdf",
+  "stage6Triage": "docs/audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md"
  },
  "tests": {
-  "total": 241,
-  "unit": 210,
-  "fuzz": 27,
+  "total": 294,
+  "unit": 260,
+  "fuzz": 30,
   "invariantFns": 18,
-  "passed": 241,
+  "passed": 294,
   "failed": 0,
   "coverage": "100% line, statement, branch and function on src/",
-  "verifiedBy": "FOUNDRY_PROFILE=ci forge test: 241 passed, 0 failed (contracts-v4/COVERAGE.md)"
+  "verifiedBy": "FOUNDRY_PROFILE=ci forge test: 294 passed, 0 failed (contracts-v4/COVERAGE.md)"
  }
 }
