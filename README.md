@@ -46,6 +46,16 @@
 | Who has used it? | **48** distinct accounts on the v5.2 production contracts (addresses, not people), **15** of them outside the team's accounts. Per role: 26 pool claimers (15 outside the team's accounts), 14 link recipients, 12 drop senders, 21 Pocket owners, 4 pool hosts. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`). | [Who has used it](#who-has-used-it), [`/radar`](https://pocket-drop.vercel.app/radar) |
 | Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM, every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
 
+### By judging criterion
+
+| Criterion (weight) | Where the evidence is |
+|---|---|
+| It works (25) | [Live app](https://pocket-drop.vercel.app), the [Real test](#real-test-real-phone-real-sms) on a real phone with a real SMS, [Who has used it](#who-has-used-it) (48 accounts on v5.2), [Verify it yourself](#verify-it-yourself) (824 checks, 0 failed) |
+| Technical depth (25) | Five frozen contracts with no admin ([Contracts](#contracts-on-diana-v52)), relayed intents on the hybrid lane, relay it yourself, [Audit](#audit) (5 QCAI runs, every finding triaged), [tests](#tests) |
+| Post-quantum use (20) | [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature): `pqcVerify` 0x0A01 and `pqcKeyStatus` 0x0A02 in every spend, bind, confirm and claim; [`/qday`](https://pocket-drop.vercel.app/qday) baits with published classical keys |
+| Originality (15) | Send by link to someone with no wallet, and a 4-word key check before money moves: [How a Confirmed link works](#how-a-confirmed-link-works) |
+| Clarity (15) | Every number labelled LIVE, RECORDED or TEAM-RUN; [`/judges`](https://pocket-drop.vercel.app/judges) maps each requirement to code, a transaction and a test; [docs/MANUAL.md](docs/MANUAL.md) |
+
 The full manual (how it works, every proof row, running it locally, repository map) is in [docs/MANUAL.md](docs/MANUAL.md).
 
 ## Demo
