@@ -1,0 +1,223 @@
+{
+ "startedAt": "2026-11-30T21:53:53.640Z",
+ "label": "TEAM-RUN",
+ "network": "QoreChain Diana testnet (EVM 9800)",
+ "requestContract": "0x81e0fad0e0799877a695b3c7df35fe164769a284",
+ "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
+ "factory": "0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278",
+ "relayerApi": "https://pocket-drop-api.vercel.app",
+ "rows": [
+  {
+   "step": "team test accounts",
+   "hash": null,
+   "status": "info",
+   "outcome": "asker 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6 (fresh, 0 QOR), asker Pocket 0x5aBd95Adb19764118D866164326C4c3A38693CfB, payer Pocket 0x7B077B57217fc42DAc56db73cC720E849b55920E (owner = team deployer)"
+  },
+  {
+   "step": "A0 fund the fresh asker 0.1 QOR for its key registration (native MsgSend)",
+   "hash": "4CB4D9729038FA3688A6214986ADC6484214487F0CFAF03E2B4380C8B759F97F",
+   "lane": "native",
+   "status": "success"
+  },
+  {
+   "step": "A1 asker registers its ML-DSA-87 key with proof of possession (native tx)",
+   "hash": "B5C6F2F4357C0A5526ADD2EC3F1B6688DED1FF021141B5FFB5E7D8EBBB5A3D2F",
+   "lane": "native",
+   "status": "success",
+   "outcome": "registered=true possessionProven=true registered public-key hash (keccak256) 0xe4546e98738f4fde6467436e83cb8f35710f5b0aefcadf969a1c4e9653d05b5d"
+  },
+  {
+   "step": "A2 asker: Pocket deployed and \"Ask for 0.2 QOR\" in one relay (createDrop mode 0x41, ML-DSA-87 intent of the asker)",
+   "via": "live relayer /api/route",
+   "hash": "B85D653B37E9A53CCACC0617A6AD5EB1F8ABFB988F2DFE8A87F7A687F18C2D95",
+   "lane": "hybrid",
+   "status": "success",
+   "block": "11051398",
+   "hybridVerified": true,
+   "signature": "secp256k1 + ML-DSA-87 (hybrid MsgCrossVMCall)",
+   "result": {
+    "pocket": "0x5aBd95Adb19764118D866164326C4c3A38693CfB",
+    "innerReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "linkId": "1"
+   }
+  },
+  {
+   "step": "request #1 on chain",
+   "hash": null,
+   "status": "info",
+   "outcome": "payee 0x5aBd95Adb19764118D866164326C4c3A38693CfB, owner 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6, amount 0.2 QOR, ownerKeyHash 0xe4546e98738f4fde6467436e83cb8f35710f5b0aefcadf969a1c4e9653d05b5d, noteHash 0x648e5e1d71f40b02f6f3492040185b4151d1b1fd190d05ee1755113aaee00046, expiry 1796680447"
+  },
+  {
+   "step": "R1 an account that is not a Pocket tries to ask: refused on chain (NotPocket())",
+   "via": "deployer EVM account (any submitter)",
+   "hash": "0x182b2e932e692d895f5bf40afd384ef7a5afbd58509558c00739d5b742dadb3a",
+   "url": "https://explore.qore.network/tx/0x182b2e932e692d895f5bf40afd384ef7a5afbd58509558c00739d5b742dadb3a",
+   "lane": "evm",
+   "status": "reverted",
+   "expect": "reverted",
+   "block": "11051402",
+   "gasUsed": "150000",
+   "valueQor": "0"
+  },
+  {
+   "step": "R2 request #1 paid with the wrong amount (0.1 of 0.2 QOR): refused on chain (BadAmount())",
+   "via": "deployer EVM account (any submitter)",
+   "hash": "0x3c678a5f9f7f756c9126aa1d1b9c2f48e287bee6481cde30e69f5f4962170d2b",
+   "url": "https://explore.qore.network/tx/0x3c678a5f9f7f756c9126aa1d1b9c2f48e287bee6481cde30e69f5f4962170d2b",
+   "lane": "evm",
+   "status": "reverted",
+   "expect": "reverted",
+   "block": "11051403",
+   "gasUsed": "150000",
+   "valueQor": "0.1"
+  },
+  {
+   "step": "P0 fund the payer Pocket address before it exists (0.4 QOR)",
+   "via": "deployer EVM account (any submitter)",
+   "hash": "0x9ff9dd8c6eb5a8eeee9ac3e3bab3d79b7d46071737543309284fe33d7c7fd37f",
+   "url": "https://explore.qore.network/tx/0x9ff9dd8c6eb5a8eeee9ac3e3bab3d79b7d46071737543309284fe33d7c7fd37f",
+   "lane": "evm",
+   "status": "success",
+   "expect": "success",
+   "block": "11051404",
+   "gasUsed": "21000",
+   "valueQor": "0.4"
+  },
+  {
+   "step": "P1 \"Pay request #1\": payer Pocket deployed and pays 0.2 QOR in one relay (createDrop mode 0x50; the payer's ML-DSA-87 intent signs the id and the amount)",
+   "via": "live relayer /api/route",
+   "hash": "D3710E87C6E6E2328DE3717F25DD249F299AC54F1EC78978F349CD9A8DFC5EF4",
+   "lane": "hybrid",
+   "status": "success",
+   "block": "11051406",
+   "hybridVerified": true,
+   "signature": "secp256k1 + ML-DSA-87 (hybrid MsgCrossVMCall)",
+   "result": {
+    "pocket": "0x7B077B57217fc42DAc56db73cC720E849b55920E",
+    "innerReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "linkId": "1"
+   }
+  },
+  {
+   "step": "check: request #1 Paid",
+   "hash": null,
+   "status": "info",
+   "outcome": "asker Pocket +0.2 QOR, state Paid, payer 0x7B077B57217fc42DAc56db73cC720E849b55920E"
+  },
+  {
+   "step": "R3 request #1 paid a second time: refused on chain (PayRefused(1, 1))",
+   "via": "deployer EVM account (any submitter)",
+   "hash": "0x474f667b5a396f78bd2425ce33960105c51ebcd8ee39428ed2e55fc58308df4e",
+   "url": "https://explore.qore.network/tx/0x474f667b5a396f78bd2425ce33960105c51ebcd8ee39428ed2e55fc58308df4e",
+   "lane": "evm",
+   "status": "reverted",
+   "expect": "reverted",
+   "block": "11051409",
+   "gasUsed": "150000",
+   "valueQor": "0.2"
+  },
+  {
+   "step": "C1 asker asks again (0.1 QOR, by ML-DSA-87 intent through the live relayer)",
+   "via": "live relayer /api/route",
+   "hash": "07BD7B31984D06C719F4BA6D7DBC69F46F6F286F898686DE61FF037504DDAB41",
+   "lane": "hybrid",
+   "status": "success",
+   "block": "11051410",
+   "hybridVerified": true,
+   "signature": "secp256k1 + ML-DSA-87 (hybrid MsgCrossVMCall)",
+   "result": {
+    "innerReturn": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "linkId": "2"
+   }
+  },
+  {
+   "step": "request #2 on chain",
+   "hash": null,
+   "status": "info",
+   "outcome": "payee 0x5aBd95Adb19764118D866164326C4c3A38693CfB, owner 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6, amount 0.1 QOR, ownerKeyHash 0xe4546e98738f4fde6467436e83cb8f35710f5b0aefcadf969a1c4e9653d05b5d, noteHash 0x1bffa3e753bcf710f8b75bbb578920367c7cebd824264aa6134ebefa4df654a2, expiry 1796162070"
+  },
+  {
+   "step": "C2 asker cancels request #2 (cancelDrop -> cancel, ML-DSA-87 intent)",
+   "via": "live relayer /api/route",
+   "hash": "5D5914C5D1D9C6ECFA722A7756A840A60E800220D8D6B34F46E61D61BC9F910C",
+   "lane": "hybrid",
+   "status": "success",
+   "block": "11051414",
+   "hybridVerified": true,
+   "signature": "secp256k1 + ML-DSA-87 (hybrid MsgCrossVMCall)",
+   "result": {
+    "innerReturn": "0x"
+   }
+  },
+  {
+   "step": "R4 cancelled request #2 paid: refused on chain (PayRefused(2, 1))",
+   "via": "deployer EVM account (any submitter)",
+   "hash": "0x6d9396f38a92d46be1c62a04c55e6d61e511d82c8e15d2575c20af3e1155834c",
+   "url": "https://explore.qore.network/tx/0x6d9396f38a92d46be1c62a04c55e6d61e511d82c8e15d2575c20af3e1155834c",
+   "lane": "evm",
+   "status": "reverted",
+   "expect": "reverted",
+   "block": "11051418",
+   "gasUsed": "150000",
+   "valueQor": "0.1"
+  },
+  {
+   "step": "E1 asker asks with a 90 s expiry (0.05 QOR)",
+   "via": "live relayer /api/route",
+   "hash": "DBD1A3643977F74A1383CAD48E4E2029B348F93CA44F05CE5212DC84CE2DA5AC",
+   "lane": "hybrid",
+   "status": "success",
+   "block": "11051420",
+   "hybridVerified": true,
+   "signature": "secp256k1 + ML-DSA-87 (hybrid MsgCrossVMCall)",
+   "result": {
+    "innerReturn": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "linkId": "3"
+   }
+  },
+  {
+   "step": "request #3 on chain",
+   "hash": null,
+   "status": "info",
+   "outcome": "payee 0x5aBd95Adb19764118D866164326C4c3A38693CfB, owner 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6, amount 0.05 QOR, ownerKeyHash 0xe4546e98738f4fde6467436e83cb8f35710f5b0aefcadf969a1c4e9653d05b5d, noteHash 0x0000000000000000000000000000000000000000000000000000000000000000, expiry 1796075773"
+  },
+  {
+   "step": "R5 request #3 paid after its expiry: refused on chain (PayRefused(3, 2))",
+   "via": "deployer EVM account (any submitter)",
+   "hash": "0x7dc33d486ebf3eeb8d574f1ff1181be1563c0fd9a7f53138588f3dfbc2d55141",
+   "url": "https://explore.qore.network/tx/0x7dc33d486ebf3eeb8d574f1ff1181be1563c0fd9a7f53138588f3dfbc2d55141",
+   "lane": "evm",
+   "status": "reverted",
+   "expect": "reverted",
+   "block": "11051484",
+   "gasUsed": "150000",
+   "valueQor": "0.05"
+  }
+ ],
+ "accounts": {
+  "asker": "0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6",
+  "askerPocket": "0x5aBd95Adb19764118D866164326C4c3A38693CfB",
+  "payerOwner": "0x392f50b1955a827458A320205e19acf7C664f116",
+  "payerPocket": "0x7B077B57217fc42DAc56db73cC720E849b55920E",
+  "submitter": "0x392f50b1955a827458A320205e19acf7C664f116"
+ },
+ "requests": {
+  "paid": {
+   "id": "1",
+   "note": "Ask by link E2E: lunch share"
+  },
+  "cancelled": {
+   "id": "2",
+   "note": "Ask by link E2E: to be cancelled"
+  },
+  "expired": {
+   "id": "3"
+  }
+ },
+ "finishedAt": "2026-11-30T21:56:20.188Z",
+ "live": {
+  "paid": 2,
+  "cancelled": 3,
+  "expiredPayStatus": 2
+ }
+}
