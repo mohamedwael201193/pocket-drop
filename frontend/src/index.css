@@ -205,3 +205,7 @@ body, .app-bg { background-color: #F7F7F5; }
 @keyframes pgBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @keyframes pgRipple { 0%,100% { opacity: .5; transform: scale(1); } 50% { opacity: .2; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .pg-float, .pg-orbit, .pg-drop, .pg-ripple { animation: none !important; } }
+
+/* relayed-action progress: the current phase is a moving emerald band */
+.busy-now { background: linear-gradient(90deg, #0B6B4B 0%, #34D399 50%, #0B6B4B 100%) 0 0 / 200% 100%; animation: busyBand 1.2s linear infinite; }
+@keyframes busyBand { to { background-position: -200% 0; } }
