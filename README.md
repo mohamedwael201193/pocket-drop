@@ -9,7 +9,7 @@
   <a href="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0b6b4b"></a>
   <a href="#tests"><img alt="Tests: 241 Foundry, 26 real ML-DSA-87, 31 live" src="https://img.shields.io/badge/foundry-241%20%C2%B7%2026%20real%20crypto%20%C2%B7%2031%20live-0b6b4b"></a>
-  <a href="#verify-it-yourself"><img alt="reverify: 818 checks, 0 failed" src="https://img.shields.io/badge/reverify-818%20checks%20%C2%B7%200%20failed-0b6b4b"></a>
+  <a href="#verify-it-yourself"><img alt="reverify: 824 checks, 0 failed" src="https://img.shields.io/badge/reverify-824%20checks%20%C2%B7%200%20failed-0b6b4b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Network: QoreChain Diana testnet, EVM 9800" src="https://img.shields.io/badge/QoreChain-Diana%20testnet%20%C2%B7%20EVM%209800-18181b"></a>
 </p>
 
@@ -43,7 +43,7 @@
 | What if the link is intercepted? | Confirmed mode (in the contracts since the first commit, [`a08689e`](https://github.com/mohamedwael201193/pocket-drop/commit/a08689e), 19 Nov 2026, and the app's default mode): whoever opens the link can bind a key, but the money moves only after the sender confirms four words of that key. Drill on v5.2 with a texted link (TEAM-RUN, 30 Nov 2026): the interceptor's bind succeeded, its claims [before](https://pocket-drop.vercel.app/check/0x795372fb2e01fa2511752dc8faeae1b2d4fd9a03327eab347a1fa8c23db59f3d) and [after the cancel](https://pocket-drop.vercel.app/check/0x35fc992be0b1985dca10d26e1c7421f3ef92135732e99c80a7521b0f9833631f) reverted, and the re-sent link was [claimed](https://pocket-drop.vercel.app/check/0x677d7ed6c086b59215da76488254cca86c6ed722905c678becd29fb9c437f4f2) after the sender's [confirm](https://pocket-drop.vercel.app/check/0xa03907388e4e1df3d94dc074047ac503dddf24da80dcdcb426711eeb54e87ed2). | [How it works](docs/MANUAL.md#how-it-works), [`/judges`](https://pocket-drop.vercel.app/judges) |
 | Does a leaked classical key move money? | No. Five bait Pockets (v4 Pockets, on purpose) have their secp256k1 keys **published**; all five are deployed and each holds 0.2 QOR (LIVE). Our hourly bot attacks them; successful thefts so far: 0. | [`/qday`](https://pocket-drop.vercel.app/qday), [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) |
 | Which contracts are live? | v5.2 production on Diana (EVM 9800), deployed 26 Nov 2026, no owner, admin, pause or upgrade: PocketRouter `0xe0a2679ae760a843880489c8cf8da15c00559a88`, PocketFactory `0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`, PocketVault `0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`, PocketDrop `0xf0103854937897d6d117f947046d53fbc66a2639`, DropPool `0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`. | [Contracts](#contracts-on-diana-v52), [`/api/health`](https://pocket-drop-api.vercel.app/api/health) |
-| Who has used it? | **43** distinct accounts on the v5.2 production contracts (addresses, not people), **15** of them outside the team's accounts. Per role: 21 pool claimers (15 outside the team's accounts), 13 link recipients, 8 drop senders, 17 Pocket owners, 4 pool hosts. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`). | [Who has used it](#who-has-used-it), [`/radar`](https://pocket-drop.vercel.app/radar) |
+| Who has used it? | **48** distinct accounts on the v5.2 production contracts (addresses, not people), **15** of them outside the team's accounts. Per role: 26 pool claimers (15 outside the team's accounts), 14 link recipients, 12 drop senders, 21 Pocket owners, 4 pool hosts. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`). | [Who has used it](#who-has-used-it), [`/radar`](https://pocket-drop.vercel.app/radar) |
 | Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM, every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
 
 The full manual (how it works, every proof row, running it locally, repository map) is in [docs/MANUAL.md](docs/MANUAL.md).
@@ -69,16 +69,48 @@ https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
 > [!NOTE]
 > Each number in this README carries a label. **LIVE** is read from the chain or the API when you open the link. **RECORDED** comes from a file in this repo, written by a named script on the date shown. **TEAM-RUN** means team test accounts did it. **ILLUSTRATION** marks a picture that is not data.
 
+## Real test: real phone, real SMS
+
+An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 2026 21:56-22:01 Cairo (19:56-20:01 UTC). The link went out as a real text message from the phone's own Messages app; it was opened from that message, its 4 words (FILM FATHER GAUGE POTTERY) were checked, the sender confirmed and the QOR was claimed. Every hash opens [`/check`](https://pocket-drop.vercel.app/check); `node frontend/scripts/reverify.mjs` re-checks all five (section "real phone + real SMS", from [`real-phone-sms-v52.json`](frontend/evidence/v4/e2e/real-phone-sms-v52.json)). No link key or phone number appears in any image.
+
+<table>
+<tr>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/01-pool.webp" width="200" alt="Open the public pool (s7, 1 QOR a slot)"><br><sub><b>1.</b> Open the public pool (s7, 1 QOR a slot)</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/02-slot.webp" width="200" alt="Take a slot. Claim <a href="https://pocket-drop.vercel.app/check/21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0"><code>21EB5E94…</code></a>"><br><sub><b>2.</b> Take a slot. Claim <a href="https://pocket-drop.vercel.app/check/21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0"><code>21EB5E94…</code></a></sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/03-pass-it-on.webp" width="200" alt="Pass it on: 0.1 QOR as a Confirmed link"><br><sub><b>3.</b> Pass it on: 0.1 QOR as a Confirmed link</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/04-deliver-anywhere.webp" width="200" alt="Deliver anywhere. Link s16 created <a href="https://pocket-drop.vercel.app/check/01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A"><code>01D8E331…</code></a>"><br><sub><b>4.</b> Deliver anywhere. Link s16 created <a href="https://pocket-drop.vercel.app/check/01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A"><code>01D8E331…</code></a></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/05-text-message.webp" width="200" alt="Text message: sent as a real SMS, with an optional check question"><br><sub><b>5.</b> Text message: sent as a real SMS, with an optional check question</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/06-four-words-confirm.webp" width="200" alt="Link opened from the SMS <a href="https://pocket-drop.vercel.app/check/7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638"><code>7CB725ED…</code></a>; the sender sees the 4 words"><br><sub><b>6.</b> Link opened from the SMS <a href="https://pocket-drop.vercel.app/check/7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638"><code>7CB725ED…</code></a>; the sender sees the 4 words</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/07-confirmed.webp" width="200" alt="Words match: confirmed with ML-DSA-87 <a href="https://pocket-drop.vercel.app/check/82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646"><code>82EC6966…</code></a>"><br><sub><b>7.</b> Words match: confirmed with ML-DSA-87 <a href="https://pocket-drop.vercel.app/check/82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646"><code>82EC6966…</code></a></sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/08-claimed.webp" width="200" alt="Claimed: "It is yours" <a href="https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B"><code>AD60AE84…</code></a>"><br><sub><b>8.</b> Claimed: "It is yours" <a href="https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B"><code>AD60AE84…</code></a></sub></td>
+</tr>
+</table>
+
+### Deliver anywhere
+
+One personal link, any channel the sender already uses: Text message (`sms:&body=` on iPhone, `sms:?body=` on Android, no number asked), WhatsApp, Telegram, email, a QR drawn in the browser, the phone's share sheet, or copy. Pocket Drop's servers never receive the link; the channel you pick carries it, which is why Confirmed mode matters: whoever reads the message can bind, but only the key the sender confirms can claim. Headless captures of https://pocket-drop-q.vercel.app on iPhone 13 and Pixel 7 viewports, link key masked.
+
+<table>
+<tr>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/deliver-hub-iphone.webp" width="200" alt="Deliver anywhere on iPhone"><br><sub>Every channel on one card (iPhone)</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/deliver-question-android.webp" width="200" alt="Optional check question"><br><sub>Optional check question, only inside the message (Android)</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/deliver-qr-android.webp" width="200" alt="QR code, blurred here"><br><sub>QR drawn in the browser (blurred here)</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/still-safe-iphone.webp" width="200" alt="Intercepted? Still safe."><br><sub>Intercepted? Still safe: bind, confirm, claim</sub></td>
+</tr>
+</table>
+
 ## Who has used it
 
-**43** distinct accounts have used the v5.2 production contracts, **15** of them outside the team's accounts. One total per role, each address counted once per role (totals LIVE from [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) `v4.prod.distinctAccounts`, read 30 Nov 2026 19:46 UTC / 21:46 Cairo; outside figures from `npx vite-node scripts/list-external.ts` in `backend/`, Diana head 11,046,343):
+**48** distinct accounts have used the v5.2 production contracts, **15** of them outside the team's accounts. One total per role, each address counted once per role (totals LIVE from [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) `v4.prod.distinctAccounts`, read 30 Nov 2026 20:10 UTC / 22:10 Cairo; outside figures from `npx vite-node scripts/list-external.ts` in `backend/`, Diana head 11,047,034):
 
 | Role on v5.2 production | Accounts |
 |---|---|
-| Pool claimers | 21 (15 outside the team's accounts) |
-| Link recipients (personal links) | 13 |
-| Drop senders | 8 |
-| Pocket owners (deployed Pockets) | 17 |
+| Pool claimers | 26 (15 outside the team's accounts) |
+| Link recipients (personal links) | 14 |
+| Drop senders | 12 |
+| Pocket owners (deployed Pockets) | 21 |
 | Pool hosts | 4 |
 
 TEAM-RUN accounts are listed in [`own-accounts.json`](backend/config/own-accounts.json) and are never counted as outside. The 15 outside claims from the public call are listed below (**RECORDED**). Anyone can re-check a hash on [`/check`](https://pocket-drop.vercel.app/check). The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
@@ -244,7 +276,7 @@ The five Q-Day bait Pockets on `/qday` are v4 Pockets on purpose: they show that
 | Number | Label | Source |
 |---|---|---|
 | v5.2 contracts on Diana: the runtime code at the 10 prod and lab addresses equals both the repo build and the build of the audited flattened file (SHA-256 `ec71d762…1b7d`, 2,168 lines), with immutables masked | LIVE | `node contracts-v4/script/flatten-v52.mjs --check` (no keys); `node frontend/scripts/reverify.mjs` also checks each contract's code hash |
-| 818 checks passed, 0 failed: 413 EVM and 191 Cosmos transactions re-checked against Diana (status, contract, decoded error, `pqc_hybrid_verify` for hybrid relays, window scope), plus the code hash of every v5.2, v5.1, v5 and v4 contract and the state of all five bait Pockets. The Q-Day section also checks the attempts in the live `/api/qday` log that are not in the committed snapshot, so the total moves between runs (793 on 26 Nov, 787 on 27 Nov, 781 on 30 Nov). From 30 Nov the run also re-reads every receipt and the v5.2 code hashes on the second Diana node (+12 checks) and the v5.2 intercepted-text drill (+25 checks), hence 818 | RECORDED, re-run 30 Nov 2026 18:57 UTC (20:57 Cairo) | `node frontend/scripts/reverify.mjs` |
+| 824 checks passed, 0 failed: 413 EVM and 196 Cosmos transactions re-checked against Diana (status, contract, decoded error, `pqc_hybrid_verify` for hybrid relays, window scope), plus the code hash of every v5.2, v5.1, v5 and v4 contract and the state of all five bait Pockets. The Q-Day section also checks the attempts in the live `/api/qday` log that are not in the committed snapshot, so the total moves between runs (793 on 26 Nov, 787 on 27 Nov, 781 on 30 Nov). From 30 Nov the run also re-reads every receipt and the v5.2 code hashes on the second Diana node (+12 checks) and the v5.2 intercepted-text drill (+25 checks) and the real phone, real SMS test (+6 checks), hence 824 | RECORDED, re-run 30 Nov 2026 18:57 UTC (20:57 Cairo) | `node frontend/scripts/reverify.mjs` |
 | <a id="tests"></a>Tests: 241 Foundry (unit, fuzz, invariant, v5.1 and v5.2 regressions, QCAI Stage 4 and 5 evidence), 26 real ML-DSA-87 (an accept-all verifier fails 19 of them, as it must), 31 against the live precompiles; 273 frontend and 224 backend unit tests (9 more run only against a deployed API) | RECORDED, 26 Nov 2026 | [`contracts-v4/COVERAGE.md`](contracts-v4/COVERAGE.md), [`frontend/src/data/tests.json`](frontend/src/data/tests.json), CI |
 | Measured delta: 5 of 5 fresh test accounts (0 QOR, no key) that opened a 0.1 QOR link made a first post-quantum signed spend, median 17 s; 0 of 5 fresh test accounts sent the same 0.1 QOR directly could spend it | RECORDED, TEAM-RUN, 26 Nov 2026 | [`docs/DELTA_RUN.md`](docs/DELTA_RUN.md), `node scripts/delta-verify.mjs` |
 | QCAI audits: Stage 5 on the deployed v5.2 code 78 / MEDIUM, 0 critical, 7 findings (5 false positives, 1 bounded at 5 guardians, 1 informational); earlier runs 82, 78, 85, 82 | RECORDED | [Audit](#audit) |

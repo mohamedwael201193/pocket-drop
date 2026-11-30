@@ -1,22 +1,22 @@
 {
   "note": "Single source of truth for the headline numbers in README.md, llms.txt and the landing. test/numbers.test.ts fails CI when any of them drifts. Update here first, then the docs.",
   "reverify": {
-    "passed": 818,
+    "passed": 824,
     "failed": 0,
     "evm": 413,
-    "cosmos": 191,
+    "cosmos": 196,
     "ranOn": "30 Nov 2026",
-    "ranAtUtc": "2026-11-30T18:57:00Z"
+    "ranAtUtc": "2026-11-30T20:12:00Z"
   },
-  "ownAccounts": 440,
+  "ownAccounts": 451,
   "v52Accounts": {
-    "readAtUtc": "2026-11-30T19:46:11Z",
+    "readAtUtc": "2026-11-30T20:10:00Z",
     "source": "totals: /api/stats v4.prod.distinctAccounts (own + external); outside: backend/scripts/list-external.ts against backend/config/own-accounts.json. Views show an outside figure only where it is above 0.",
-    "all": 43,
-    "poolClaimers": 21,
-    "dropRecipients": 13,
-    "dropSenders": 8,
-    "pocketOwners": 17,
+    "all": 48,
+    "poolClaimers": 26,
+    "dropRecipients": 14,
+    "dropSenders": 12,
+    "pocketOwners": 21,
     "poolHosts": 4,
     "outside": {
       "all": 15,
