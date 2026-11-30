@@ -1,0 +1,3 @@
+# Public EVM addresses in the own-accounts lists (not secrets); flagged only because the label contained "key".
+83f651ce5f0e0c33eca430b4131dcacb31cae9ed:backend/config/own-accounts.json:generic-api-key:443
+83f651ce5f0e0c33eca430b4131dcacb31cae9ed:frontend/src/data/own.json:generic-api-key:443
