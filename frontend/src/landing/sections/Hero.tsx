@@ -53,6 +53,11 @@ export function Hero() {
         </motion.div>
         <div className="pd-hero__art">
           <ByteField progress={scrollYProgress} />
+          {/* the link travels into the key: a flowing wire from the link pill to the droplet (desktop only, CSS motion) */}
+          <svg className="pd-hero__wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <path className="pd-hero__wire-base" d="M14 97 C 16 80, 34 76, 50 60" pathLength={100} />
+            <path className="pd-hero__wire-flow" d="M14 97 C 16 80, 34 76, 50 60" pathLength={100} />
+          </svg>
           <LinkPill />
           <p className="pd-hero__src"><Tag kind="RECORDED" /> Each cell is one byte of a real 4,627-byte ML-DSA-87 signature from our test fixtures.</p>
         </div>

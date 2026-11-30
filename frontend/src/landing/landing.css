@@ -369,3 +369,13 @@ html.lenis, html.lenis body { height: auto; }
 .pd-hero__live span + span::before { display: none; }
 .pd-hero__live > span:last-child { color: var(--pd-accent); border-color: rgba(11, 107, 75, 0.25); }
 @media (max-width: 720px) { .pd-hero__live { margin-top: 28px; font-size: 11px; } }
+
+/* hero wire: link pill -> droplet; a short bright dash flows along it after the pill has typed */
+.pd-hero__wire { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; height: auto; pointer-events: none; overflow: visible; }
+.pd-hero__wire path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.pd-hero__wire-base { stroke: rgba(11, 107, 75, 0.28); stroke-width: 1.2; stroke-dasharray: 1.5 2.5; opacity: 0; animation: pd-fadein 0.6s 2.4s forwards; }
+.pd-hero__wire-flow { stroke: var(--pd-live); stroke-width: 2.4; stroke-dasharray: 14 86; stroke-dashoffset: 100; opacity: 0; filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.7)); animation: pd-fadein 0.4s 2.6s forwards, pd-wire 2.8s 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes pd-wire { to { stroke-dashoffset: 0; } }
+@keyframes pd-fadein { to { opacity: 1; } }
+@media (max-width: 720px) { .pd-hero__wire { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pd-hero__wire-flow { display: none; } .pd-hero__wire-base { animation: none; opacity: 1; } }
