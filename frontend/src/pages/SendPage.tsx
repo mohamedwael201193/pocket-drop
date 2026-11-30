@@ -171,7 +171,7 @@ export default function SendPage() {
             <div className="mb-1 font-semibold text-zinc-900">What leaves your Pocket</div>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
               <dt>Gift to your friend</dt><dd className="text-right font-mono">{amt !== null ? fmtQor(amt) : '…'} QOR</dd>
-              <dt>Setup for your friend: pays the one-time registration of their quantum-safe key (about {fmtQor(REGISTRATION_FEE_WEI)} QOR); anything left over is theirs</dt><dd className="text-right font-mono">{fmtQor(DEFAULTS.drip)} QOR</dd>
+              <dt>Setup for your friend: {fmtQor(DEFAULTS.drip)} QOR, of which about {fmtQor(REGISTRATION_FEE_WEI)} QOR registers their quantum-safe key once; the rest stays theirs</dt><dd className="text-right font-mono">{fmtQor(DEFAULTS.drip)} QOR</dd>
               <dt data-testid="delivery-line">Delivery: pays the relayer back for the network fees of the {deliverySteps(mode).length} relays this link needs ({deliverySteps(mode).join(', ')}; measured on Diana, plus 15 %), so your friend needs no QOR</dt><dd className="text-right font-mono" data-testid="delivery-fee">{fmtQor(fee)} QOR</dd>
               <dt className="font-semibold text-zinc-900">Total from your Pocket</dt><dd className="text-right font-mono font-semibold text-zinc-900">{total !== null ? fmtQor(total) : '…'} QOR</dd>
             </dl>
