@@ -41,6 +41,7 @@ export function ConfirmCard({ m, onTx }: { m: MyLink; onTx: OnTx }) {
   return (
     <div className="space-y-3 rounded-3xl border border-amber-300 bg-amber-50/60 p-5 shadow-sm sm:p-6" data-testid={`confirm-panel-${id}`}>
       <p className="text-sm text-zinc-800"><strong>Someone opened link {linkId4(d.env, id)} ({fmtQor(d.amount)} QOR).</strong> Ask them for the 4 words on their screen. Confirm only if they are exactly these:</p>
+      <p className="text-xs text-zinc-700" data-testid={`confirm-channel-${id}`}>Check the words by a call, in person, or in a different app from the one that carried the link: whoever intercepted the message can also answer from it. If you added a check question, check their answer too.</p>
       <Fingerprint words={words} testId={`fp-${id}`} />
       <Button block onClick={() => void run('confirm')} busy={busy === 'confirm'} disabled={!!busy || !actionCtx} data-testid={`confirm-${id}`} className="min-h-[52px] text-base"><Lock className="h-4 w-4" aria-hidden />The words match: Confirm</Button>
       <Button block variant="ghost" onClick={() => void run('cancel')} busy={busy === 'cancel'} disabled={!!busy || !actionCtx} data-testid={`cancel-bound-${id}`}>They differ: cancel and refund me</Button>
