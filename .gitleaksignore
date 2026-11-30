@@ -4,3 +4,4 @@
 # Public on-chain recipient key hashes (getLink(id).recipientKeyHash) in the outside Confirmed claims evidence (not secrets); flagged only because the field name contains "Key".
 ce34b59eccc440ad07ebc90c95ce7daeea8debc1:docs/evidence/outside-confirmed-v52.json:generic-api-key:28
 ce34b59eccc440ad07ebc90c95ce7daeea8debc1:docs/evidence/outside-confirmed-v52.json:generic-api-key:95
+ac144c8764654da749cb570a6826c0bf3ef11c71:docs/evidence/outside-confirmed-v52.json:generic-api-key:169
