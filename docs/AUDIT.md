@@ -1,6 +1,6 @@
-# Pocket Drop - QCAI audit (v4 Stages 1 and 2; v5 Stage 3; v5.1 Stage 4; v5.2 Stage 5)
+# Pocket Drop - QCAI audit (v4 Stages 1 and 2; v5 Stage 3; v5.1 Stage 4; v5.2 Stage 5; PocketRequest Stage 6)
 
-**Summary (one line, reused in the README and the project page):** five QCAI runs across v4, v5, v5.1 and v5.2. Stage 1 (v4) scored 82 on 19 Nov 2026, Stage 2 (v4) 78 on 20 Nov 2026, Stage 3 (v5) 85 on 25 Nov 2026 UTC, Stage 4 (v5.1) 82 on 26 Nov 2026 01:09 UTC (03:09 Cairo), and Stage 5 on the deployed v5.2 code 78 on 26 Nov 2026 03:38 UTC (05:38 Cairo; audit `QCAIA-1795664336974-576A1865`) (MEDIUM, 0 critical, 7 items: 5 false positives, 1 bound at 5 guardians, 1 informational). The last three runs, on v5, v5.1 and v5.2, scored 85, 82 and 78 while the code got stricter; the same titles come back after the checks they ask for exist, and every one has a verdict and named Foundry tests ([Stage 5 triage](audit/stage5/QCAI_V5_2_TRIAGE.md), [Stage 4 triage](audit/stage4/QCAI_V5_1_TRIAGE.md)). No real vulnerability has been found in any run.
+**Summary (one line, reused in the README and the project page):** five QCAI runs across v4, v5, v5.1 and v5.2. Stage 1 (v4) scored 82 on 19 Nov 2026, Stage 2 (v4) 78 on 20 Nov 2026, Stage 3 (v5) 85 on 25 Nov 2026 UTC, Stage 4 (v5.1) 82 on 26 Nov 2026 01:09 UTC (03:09 Cairo), and Stage 5 on the deployed v5.2 code 78 on 26 Nov 2026 03:38 UTC (05:38 Cairo; audit `QCAIA-1795664336974-576A1865`) (MEDIUM, 0 critical, 7 items: 5 false positives, 1 bound at 5 guardians, 1 informational). The last three runs, on v5, v5.1 and v5.2, scored 85, 82 and 78 while the code got stricter; the same titles come back after the checks they ask for exist, and every one has a verdict and named Foundry tests ([Stage 5 triage](audit/stage5/QCAI_V5_2_TRIAGE.md), [Stage 4 triage](audit/stage4/QCAI_V5_1_TRIAGE.md)). No real vulnerability has been found in any run. Stage 6 (1 Dec 2026 00:28 Cairo, 30 Nov 22:28 UTC) audited the new additive contract `PocketRequest` (Ask by link): **72 / MEDIUM**, 6 items (1 high, 3 medium, 2 low): 4 false positives, 1 by design, 1 informational, 0 valid; no code change and no redeploy ([Stage 6 triage](audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md), section 15).
 
 All of this runs on the Diana testnet (chain id 9800); QOR there has no monetary value.
 
@@ -10,7 +10,7 @@ All of this runs on the Diana testnet (chain id 9800); QOR there has no monetary
 
 ## 0. One screen: every run, every finding (RECORDED)
 
-Five automated QCAI runs, all on the "Ethereum (EVM/Solidity)" setting. Public reports: [Stage 1](https://dashboard.qorechain.io/api/proxy/audits/QCAIA-1795130931306-3D8DAA40), [Stage 2](https://dashboard.qorechain.io/api/proxy/audits/QCAIA-1795138339351-F6A93427), [Stage 3](https://dashboard.qorechain.io/audits/QCAIA-1795645590445-DF0CEDA6), [Stage 4](https://dashboard.qorechain.io/audits/QCAIA-1795655356279-BA1C1020), [Stage 5](https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865).
+Six automated QCAI runs, all on the "Ethereum (EVM/Solidity)" setting (Stages 1 to 5 on the Pocket Drop core, Stage 6 on the additive `PocketRequest`). Public reports: [Stage 1](https://dashboard.qorechain.io/api/proxy/audits/QCAIA-1795130931306-3D8DAA40), [Stage 2](https://dashboard.qorechain.io/api/proxy/audits/QCAIA-1795138339351-F6A93427), [Stage 3](https://dashboard.qorechain.io/audits/QCAIA-1795645590445-DF0CEDA6), [Stage 4](https://dashboard.qorechain.io/audits/QCAIA-1795655356279-BA1C1020), [Stage 5](https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865).
 
 | Run | Code | Date (UTC) | Score / risk | Findings (H/M/L/I) |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ Five automated QCAI runs, all on the "Ethereum (EVM/Solidity)" setting. Public r
 | Stage 3 | v5 (exact ML-DSA sizes in `PqcLib`) | 25 Nov 22:26 | 85 / MEDIUM | 5 (1/2/1/1) |
 | Stage 4 | v5.1 (open review items fixed) | 26 Nov 01:09 | 82 / HIGH | 5 (1/2/1/1) |
 | Stage 5 | **v5.2, the deployed code** | 26 Nov 03:38 | 78 / MEDIUM | 7 (1/3/2/1) |
+| Stage 6 | `PocketRequest` (Ask by link, additive to v5.2; the deployed code) | 30 Nov 22:28 | 72 / MEDIUM | 6 (1/3/2/0) |
 
 The same seven finding classes account for all 27 findings. "S1" to "S5" mark the runs that raised each class. Code lines refer to `contracts-v4/src` at v5.2. Tests are in `contracts-v4/test` and pass in CI.
 
@@ -32,7 +33,9 @@ The same seven finding classes account for all 27 findings. "S1" to "S5" mark th
 | Unchecked call results (S5) | Low-level calls without a success check | **False positive:** the vault has one low-level call and it is checked; a refused payout push is deferred on purpose, not lost | [`PocketVault.sol:921`](https://github.com/mohamedwael201193/pocket-drop/blob/main/contracts-v4/src/PocketVault.sol#L921) | `test_qcai52_f4_failed_send_reverts_spend_and_changes_nothing`, `test_qcai52_f4_refused_payout_is_deferred_not_lost`, `test_qcai52_f4_return_bomb_receiver_does_not_affect_the_claim` |
 | ERC-1271 / ERC-165 (S1 to S5, INFO) | Informational: ERC-1271 present (S2 asked for ERC-165) | **Informational.** ERC-1271 is implemented and bound to the owner's tagged approval; ERC-165 is not required by ERC-1271 and nothing calls it | [`PocketVault.sol:289`](https://github.com/mohamedwael201193/pocket-drop/blob/main/contracts-v4/src/PocketVault.sol#L289) | `test_erc1271`, `test_qcai52_f7_erc1271_accepts_only_the_owners_bound_approval` |
 
-**Result:** 0 findings open, 0 real vulnerabilities found by the five runs. Two classes, finalize access and payout reentrancy, were hardened in code anyway, so that the claim cannot be made against v5.2 even in principle. The score moved 82, 78, 85, 82, 78 while the class list stayed the same. Our reading is that the auditor's wording and score vary between runs. It is not a trend in the code. The per-run tables with the exact report text follow in sections 2, 3, 9, 12 and 14.
+Stage 6 findings are on a different contract and are listed in section 15: reentrancy in `_pay`, cancel/pay access, `uint96` amount bounds, the checked payee call, state changes between ask and pay, and storage growth. Tests: `test_qcai1_reentrantPayeeCannotReenterAnyEntryPoint`, `test_qcai2_onlyTheAskingPocketCanCancel`, `test_qcai3_valueAbove2pow96IsNotTruncatedToTheAmount`, `test_qcai4_aPayeeThatRefusesQorRevertsWithSendFailed`, `test_qcai5_aKeyChangeInTheSameBlockBeforeThePayIsRefusedAndThePayerKeepsTheMoney`, `test_qcai6_payCostDoesNotGrowWithTheNumberOfRequests` (in `contracts-v4/test/request/QcaiPocketRequestRegression.t.sol`).
+
+**Result:** 0 findings open, 0 real vulnerabilities found by the six runs. Two classes, finalize access and payout reentrancy, were hardened in code anyway, so that the claim cannot be made against v5.2 even in principle. The score moved 82, 78, 85, 82, 78 while the class list stayed the same. Our reading is that the auditor's wording and score vary between runs. It is not a trend in the code. The per-run tables with the exact report text follow in sections 2, 3, 9, 12 and 14.
 
 ## 1. Reports
 
@@ -50,6 +53,7 @@ Public reports:
 - Stage 3 (v5): https://dashboard.qorechain.io/audits/QCAIA-1795645590445-DF0CEDA6
 - Stage 4 (v5.1): https://dashboard.qorechain.io/audits/QCAIA-1795655356279-BA1C1020
 - Stage 5 (v5.2): https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865
+- Stage 6 (PocketRequest): no report id or public URL was shown for this run; the PDF export, a dashboard screenshot and a structured record are archived in [`audit/stage6/`](audit/stage6/) with [`SHA256SUMS`](audit/stage6/SHA256SUMS)
 
 All five runs use the blockchain setting "Ethereum (EVM/Solidity)". The dashboard showed a cost of 150 QOR (testnet) for each run.
 
@@ -302,3 +306,19 @@ QCAI ran on the v5.2 flattened source (the deployed code, SHA-256 `ec71d762edfc5
 | 7 | INFO | ERC-1271 implementation | **Informational (positive).** | `test_qcai52_f7_erc1271_accepts_only_the_owners_bound_approval` |
 
 Counts: 7 findings (1 high, 3 medium, 2 low, 1 info), 0 critical. 0 valid unmitigated bugs; the deployed v5.2 contracts are unchanged by this triage.
+
+## 15. Stage 6 (PocketRequest, Ask by link): 72 / MEDIUM, 0 valid
+
+QCAI ran on [`audit/stage6/PocketRequest-flattened.sol`](audit/stage6/PocketRequest-flattened.sol) (576 lines, SHA-256 `048af319aafce1046b4717349b448d8a9877c0b7882e8aecfde01cd2886334c6`, equal to `forge flatten contracts-v4/src/PocketRequest.sol` of the deployed source) on 1 Dec 2026 00:28 Cairo (30 Nov 22:28 UTC), name "PocketRequest (Ask by link, v5.2 add-on)", Testnet, 150 QOR. Result: **72/100, risk MEDIUM**, Quantum readiness "Not scored", 6 findings. No report id was shown. Deployed code: prod `0x81e0fad0e0799877a695b3c7df35fe164769a284`, lab `0x1609202ac2be3828244ef4e096cb9d6d7fffb3dc`. The line numbers cited by the report (230 to 274) fall inside `PqcLib` in the submitted file, so each finding is mapped by the function it names. Full reasoning with exact lines: [Stage 6 triage](audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md).
+
+| # | Severity | Finding | Verdict | Tests |
+|---|---|---|---|---|
+| 1 | HIGH | Reentrancy in `_pay` ("lock released before the call") | **False positive.** `nonReentrant` releases the lock after the body, so it is held during the transfer; `create`, `pay` and `cancel` all carry it; state is Paid before the call. | `test_qcai1_reentrantPayeeCannotReenterAnyEntryPoint`, `test_qcai1_aBubblingReentryUndoesTheWholePayment`, `test_qcai1_lockIsBackToFreeAfterEachCall` |
+| 2 | MEDIUM | Missing access control on cancel / pay | **False positive (cancel), by design (pay).** `cancel` is payee-only, the payee is the asking factory Pocket, which calls it only after its owner's ML-DSA-87 intent; anyone may pay, the QOR only reaches the payee. | `test_qcai2_onlyTheAskingPocketCanCancel`, `test_qcai2_anyonePaysButTheMoneyOnlyReachesTheAskingPocket` |
+| 3 | MEDIUM | Overflow, `uint96` amount vs `uint256` bounds | **False positive.** Lossless widening; constructor caps `maxAmount` at `type(uint96).max`; `msg.value` compared in `uint256`. | `test_qcai3_amountBoundsAtTheEdges`, `test_qcai3_maxAmountCannotExceedUint96`, `test_qcai3_valueAbove2pow96IsNotTruncatedToTheAmount`, `testFuzz_qcai3_onlyAmountsInsideTheBoundsAreStored` |
+| 4 | LOW | Unchecked low-level call return | **False positive.** Checked: `if (!ok) revert SendFailed();` the whole payment reverts. | `test_qcai4_aPayeeThatRefusesQorRevertsWithSendFailed` |
+| 5 | MEDIUM | Front-running: Pocket / key-registry state can change between ask and pay | **By design** (the recommended snapshot is stored). The re-check against the snapshot is the feature; a change can only refuse, never redirect, and only the asker's own Pocket can make it. | `test_qcai5_theSnapshotIsStoredAtAskTime`, `test_qcai5_aKeyChangeInTheSameBlockBeforeThePayIsRefusedAndThePayerKeepsTheMoney`, `test_qcai5_aFrontRunningPayerOnlyPaysTheAskerAndTheLatePayerIsRefused` |
+| 6 | LOW | Unbounded storage growth | **Informational.** Mapping by id, no iteration; each ask costs the asker an ML-DSA-87 intent and gas; kept as the on-chain record. | `test_qcai6_payCostDoesNotGrowWithTheNumberOfRequests` |
+
+Counts: 6 findings (1 high, 3 medium, 2 low), 0 critical. 0 valid; `PocketRequest` is unchanged and was not redeployed.
+
