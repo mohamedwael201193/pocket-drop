@@ -27,6 +27,8 @@ const v4 = readJson('frontend', 'src', 'data', 'v4.json');
 const RPC = process.env.EVM_RPC_URL ?? 'https://evm-testnet.qore.host';
 const REST = process.env.REST_URL ?? 'https://api-testnet.qore.host';
 const API = process.env.PD_API_URL ?? 'https://pocket-drop-api.vercel.app';
+//  16. Ask by link (evidence/v4/e2e/ask-by-link-v52.json): PocketRequest runtime + factory, hybrid ask / pay / cancel relays
+//      into the v5.2 router (pqc_hybrid_verify verified), mined refusals sent to PocketRequest, LIVE request states
 // Second Diana node (FAQ "Is there a second, independently operated RPC for the testnet?", build.qorechain.io/faq): its own
 // machine, provider region and network path, full history from block 8,790,799; same operator. Set RPC2=off to skip.
 const RPC2 = process.env.RPC2 ?? 'https://evm-testnet-2.qore.host';
@@ -398,6 +400,57 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
       check(st === 4, `LIVE: link ${J.link.app} is Claimed`);
     } catch (e) { check(false, `link state not readable (${e.message})`); }
     mark('real phone + real SMS', b);
+  }
+}
+
+// 16. Ask by link (evidence/v4/e2e/ask-by-link-v52.json, TEAM-RUN; contracts-v4/deployments/diana.json `ask`): the
+//     PocketRequest contract has the recorded runtime and points at the v5.2 prod factory; every hybrid relay (ask, pay,
+//     cancel) is a MsgCrossVMCall into the v5.2 router with code 0 and pqc_hybrid_verify = verified; every refusal is a
+//     mined EVM tx to PocketRequest with status 0; LIVE request #1 is Paid, #2 Cancelled and #3 refuses payment (Expired).
+{
+  const f = path.join(ev, 'e2e', 'ask-by-link-v52.json');
+  if (fs.existsSync(f)) {
+    section('Ask by link, PocketRequest on v5.2 (ask-by-link-v52.json)');
+    b = { e: evmTxs, c: cosmosTxs };
+    const J = JSON.parse(fs.readFileSync(f, 'utf8'));
+    const D = readJson('contracts-v4', 'deployments', 'diana.json').ask.prod;
+    const code = await rpc('eth_getCode', [D.address, 'latest']);
+    check(!!code && eq(keccak256(hexToBytes(code)), D.runtimeCodeKeccak), `PocketRequest ${D.address.slice(0, 10)}… runtime keccak256 equals the recorded ${D.runtimeCodeKeccak.slice(0, 12)}…`);
+    check(eq(asAddress(await call(D.address, 'factory()')), v4.instances.prod.factory.address), 'PocketRequest.factory() == the v5.2 production factory (additive: no v5.2 contract changed)');
+    const router = String(J.router).toLowerCase();
+    for (const r of J.rows.filter((x) => x.hash)) {
+      if (r.lane === 'evm') {
+        await receiptCheck(r.hash, r.expect ?? r.status, r.step);
+        if (r.expect === 'reverted') {
+          const tx = await rpc('eth_getTransactionByHash', [r.hash]).catch(() => null);
+          check(eq(tx?.to, D.address), `refusal ${r.hash.slice(0, 12)}… was sent to PocketRequest`);
+        }
+      } else if (r.lane === 'hybrid') {
+        cosmosTxs++; seenHash.add(r.hash.toLowerCase());
+        try {
+          const t = (await retry(async () => {
+            const x = await fetch(`${REST}/cosmos/tx/v1beta1/txs/${r.hash}`, { headers: { 'user-agent': 'curl/8' } });
+            if (!x.ok) throw new Error(`REST ${x.status}`);
+            return x.json();
+          })).tx_response;
+          const m = (t.tx?.body?.messages ?? []).find((x) => x['@type'] === '/qorechain.crossvm.v1.MsgCrossVMCall');
+          const hy = (t.events ?? []).filter((e) => e.type === 'pqc_hybrid_verify').flatMap((e) => e.attributes).find((a) => a.key === 'status')?.value;
+          check(t.code === 0 && !!m && String(m.target_contract).toLowerCase() === router && hy === 'verified',
+            `hybrid ${r.hash.slice(0, 12)}… code ${t.code}, ${m ? 'cross-VM call to the v5.2 router' : 'no MsgCrossVMCall'}, pqc_hybrid_verify ${hy ?? 'missing'}: ${r.step.slice(0, 50)}`);
+        } catch (e) { check(false, `hybrid ${r.hash.slice(0, 12)}… not readable (${e.message})`); }
+      } else {
+        await cosmosCheck(r.hash, r.step);
+      }
+    }
+    const word = (hex, i) => BigInt('0x' + hex.slice(2 + 64 * i, 2 + 64 * (i + 1)));
+    const req = async (id) => rpc('eth_call', [{ to: D.address, data: selector('getRequest(uint256)') + BigInt(id).toString(16).padStart(64, '0') }, 'latest']);
+    try {
+      check(Number(word(await req(J.requests.paid.id), 2)) === 2, `LIVE: request #${J.requests.paid.id} is Paid`);
+      check(Number(word(await req(J.requests.cancelled.id), 2)) === 3, `LIVE: request #${J.requests.cancelled.id} is Cancelled`);
+      const ps = await rpc('eth_call', [{ to: D.address, data: selector('payStatus(uint256)') + BigInt(J.requests.expired.id).toString(16).padStart(64, '0') }, 'latest']);
+      check(Number(word(ps, 0)) === 2, `LIVE: request #${J.requests.expired.id} refuses payment (payStatus Expired)`);
+    } catch (e) { check(false, `request state not readable (${e.message})`); }
+    mark('Ask by link', b);
   }
 }
 
