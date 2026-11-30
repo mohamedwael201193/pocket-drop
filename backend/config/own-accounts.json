@@ -452,6 +452,9 @@
     "v52-screens-android-b-owner-68c4d1": "0x68c4d1b5CD51073fb9DF85Afb1d86377928Bb849",
     "v52-screens-android-b-pocket-6404b4": "0x6404b4A499e10bE0024e08960f6FC0B6624a9d82",
     "v52-screens-flow-owner-EEf316": "0xEEf316406A099AEB3F309C00451A05f987a5C6EA",
-    "v52-screens-flow-pocket-672C05": "0x672C0578b9DC746182D796e69c30b435F2B7544e"
+    "v52-screens-flow-pocket-672C05": "0x672C0578b9DC746182D796e69c30b435F2B7544e",
+    "TEAM-RUN ask-by-link E2E asker (fresh key account)": "0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6",
+    "TEAM-RUN ask-by-link E2E asker Pocket": "0x5aBd95Adb19764118D866164326C4c3A38693CfB",
+    "TEAM-RUN ask-by-link E2E payer Pocket (owner the deployer)": "0x7B077B57217fc42DAc56db73cC720E849b55920E"
   }
 }
