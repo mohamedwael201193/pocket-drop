@@ -384,6 +384,23 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
+// 15. real phone + real SMS on v5.2 (evidence/v4/e2e/real-phone-sms-v52.json, TEAM-RUN): every native tx has code 0 and
+//     the recorded height; LIVE link s16 is Claimed (4).
+{
+  const f = path.join(ev, 'e2e', 'real-phone-sms-v52.json');
+  if (fs.existsSync(f)) {
+    section('real phone + real SMS, v5.2 (real-phone-sms-v52.json)');
+    b = { e: evmTxs, c: cosmosTxs };
+    const J = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const r of J.rows) await cosmosCheck(r.hash, r.step, r.height);
+    try {
+      const st = Number(BigInt('0x' + (await rpc('eth_call', [{ to: J.drop, data: selector('getLink(uint256)') + BigInt(J.link.id).toString(16).padStart(64, '0') }, 'latest'])).slice(2 + 64 * 2, 2 + 64 * 3)));
+      check(st === 4, `LIVE: link ${J.link.app} is Claimed`);
+    } catch (e) { check(false, `link state not readable (${e.message})`); }
+    mark('real phone + real SMS', b);
+  }
+}
+
 evidenceSets.push(['spend ledger (evidence/v4/spend.json)', JSON.parse(fs.readFileSync(path.join(ev, 'spend.json'), 'utf8')).entries.map((e) => [e.hash, `spend: ${e.note}`])]);
 for (const [name, list] of evidenceSets) {
   section(name);

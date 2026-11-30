@@ -1,0 +1,66 @@
+{
+  "kind": "RECORDED",
+  "what": "Real phone, real SMS on v5.2 production: an Android phone (Chrome) on https://pocket-drop-q.vercel.app (same code as main). Pool slot, Pass it on, Confirmed link, Deliver anywhere > Text message sent as a real SMS, link opened from the message, 4 words checked, sender confirmed, claimed.",
+  "honesty": "The link was opened from the text message in the same browser, so the bound key is the sender key account and the claim paid into the same Pocket (bind args: recipient 0xaC9D909702F1d356BF79c33B0cE79d9A1f258D9f, payTo 0xa3446848a6c66e36409d070c7FB6F4f5A408aeF4). Both are listed in backend/config/own-accounts.json. No phone number and no link key are recorded here or in the screenshots.",
+  "date": "2026-11-30",
+  "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
+  "drop": "0xf0103854937897d6d117f947046d53fbc66a2639",
+  "pool": "0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9",
+  "ownerAccount": "0xaC9D909702F1d356BF79c33B0cE79d9A1f258D9f",
+  "pocket": "0xa3446848a6c66e36409d070c7FB6F4f5A408aeF4",
+  "link": {
+    "app": "s16",
+    "id": 16,
+    "amountQor": "0.1",
+    "mode": "Confirmed",
+    "words": [
+      "FILM",
+      "FATHER",
+      "GAUGE",
+      "POTTERY"
+    ]
+  },
+  "rows": [
+    {
+      "step": "take a slot on public pool s7 (DropPool.claim, sponsored key setup)",
+      "lane": "cosmos",
+      "hash": "21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0",
+      "height": 11046544,
+      "atUtc": "2026-11-30T19:56:09Z"
+    },
+    {
+      "step": "Pass it on: deploy the Pocket and create Confirmed link s16, 0.1 QOR (router.deployAndRelay)",
+      "lane": "cosmos",
+      "hash": "01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A",
+      "height": 11046628,
+      "atUtc": "2026-11-30T19:58:13Z"
+    },
+    {
+      "step": "link opened from the SMS: bind s16 (PocketDrop.bind)",
+      "lane": "cosmos",
+      "hash": "7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638",
+      "height": 11046679,
+      "atUtc": "2026-11-30T19:59:28Z"
+    },
+    {
+      "step": "sender checks the 4 words and confirms (Pocket intent, ML-DSA-87)",
+      "lane": "cosmos",
+      "hash": "82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646",
+      "height": 11046763,
+      "atUtc": "2026-11-30T20:01:32Z"
+    },
+    {
+      "step": "claim s16 (PocketDrop.claim)",
+      "lane": "cosmos",
+      "hash": "AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B",
+      "height": 11046773,
+      "atUtc": "2026-11-30T20:01:47Z"
+    }
+  ],
+  "screenshots": [
+    "docs/readme/screens/real-test/06-four-words-confirm.webp",
+    "docs/readme/screens/real-test/07-confirmed.webp",
+    "docs/readme/screens/real-test/08-claimed.webp"
+  ],
+  "source": "hashes and heights from https://api-testnet.qore.host/cosmos/tx/v1beta1/txs (crossvm_request.target_contract = the v5.2 router); calls decoded with contracts-v4/abi"
+}
