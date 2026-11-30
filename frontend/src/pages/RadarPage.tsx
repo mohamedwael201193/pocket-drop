@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Notice, SourceBadge, TxLink, cx } from '../components/ui';
 import { Dash, Reveal } from '../components/bits';
@@ -14,6 +15,28 @@ import { PHONE } from '../data/proofs';
 const card = 'rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm';
 const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-6)}`;
 const ago = (t: number) => { const s = Math.max(0, Math.floor(Date.now() / 1000) - t); return s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; };
+
+/** True once `ms` have passed while `waiting` stays true (for a "still reading" note instead of an endless spinner). */
+function useSlow(waiting: boolean, ms = 12_000) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { if (!waiting) { setSlow(false); return; } const t = setTimeout(() => setSlow(true), ms); return () => clearTimeout(t); }, [waiting, ms]);
+  return slow;
+}
+
+/** Placeholder with the card's shape while an instance's logs are read; says so when the RPC is slow, and why when it fails. */
+function EnvSkeleton({ env, error }: { env: Env; error: unknown }) {
+  const slow = useSlow(!error);
+  return (
+    <div className={card} data-testid={`radar-${env}-loading`} aria-busy={!error}>
+      <div className="h-6 w-2/3 animate-pulse rounded-lg bg-stoneCard motion-reduce:animate-none" />
+      <p className="mt-2 text-xs text-zinc-600">{isProdLike(env) ? 'Production' : 'Lab'} · {genOf(env)}: reading contract events from Diana…</p>
+      <div className="mt-4 grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-[74px] animate-pulse rounded-2xl bg-stoneCard motion-reduce:animate-none" />)}</div>
+      <div className="mt-5 space-y-3">{[90, 70, 50, 60].map((w) => <div key={w} className="h-2.5 animate-pulse rounded-full bg-stoneCard motion-reduce:animate-none" style={{ width: `${w}%` }} />)}</div>
+      {error ? <div className="mt-4"><Notice tone="error">Could not read the logs: {(error as Error).message}</Notice></div>
+        : slow && <p className="mt-4 text-xs text-amber-800" data-testid={`radar-${env}-slow`}>Still reading: the public RPC is slow right now. The same counts are on <a className="underline" href={`${API_BASE}/api/stats`} target="_blank" rel="noopener noreferrer">/api/stats</a>.</p>}
+    </div>
+  );
+}
 
 function Bar({ label, value, max, tone = 'bg-zinc-900' }: { label: string; value: number; max: number; tone?: string }) {
   const pct = max > 0 ? Math.max(value > 0 ? 4 : 0, Math.round((value / max) * 100)) : 0;
@@ -118,29 +141,29 @@ export default function RadarPage() {
       <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Accounts that belong to the Pocket Drop team and its test setup are counted as <b>own</b>; everyone else is <b>external</b>. Nothing is added by hand.</Stage>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Reveal>{prod.data ? <EnvCard s={prod.data} /> : <div className={card}><Dash />{prod.error && <Notice tone="error">Could not read the logs: {(prod.error as Error).message}</Notice>}</div>}</Reveal>
-        <Reveal delay={0.08}>{lab.data ? <EnvCard s={lab.data} /> : <div className={card}><Dash />{lab.error && <Notice tone="error">Could not read the logs: {(lab.error as Error).message}</Notice>}</div>}</Reveal>
+        <Reveal>{prod.data ? <EnvCard s={prod.data} /> : <EnvSkeleton env="prod" error={prod.error} />}</Reveal>
+        <Reveal delay={0.08}>{lab.data ? <EnvCard s={lab.data} /> : <EnvSkeleton env="lab" error={lab.error} />}</Reveal>
       </div>
       <h2 className="mt-8 font-serif text-xl text-zinc-900" data-testid="radar-previous">Previous contracts (v5.1, v5 and v4)</h2>
       <p className="mt-1 text-sm text-zinc-600">Everything made before the v5.2 deploy on 26 Nov 2026 stays on the contracts it was made on (v5.1, v5, or v4 before 25 Nov) and keeps working. Counted here separately, never added into the v5.2 numbers above.</p>
       <div className="mt-3 grid gap-5 lg:grid-cols-2">
-        <Reveal>{prodV51.data ? <EnvCard s={prodV51.data} /> : <div className={card}><Dash />{prodV51.error && <Notice tone="error">Could not read the logs: {(prodV51.error as Error).message}</Notice>}</div>}</Reveal>
-        <Reveal delay={0.08}>{labV51.data ? <EnvCard s={labV51.data} /> : <div className={card}><Dash />{labV51.error && <Notice tone="error">Could not read the logs: {(labV51.error as Error).message}</Notice>}</div>}</Reveal>
+        <Reveal>{prodV51.data ? <EnvCard s={prodV51.data} /> : <EnvSkeleton env="prodV51" error={prodV51.error} />}</Reveal>
+        <Reveal delay={0.08}>{labV51.data ? <EnvCard s={labV51.data} /> : <EnvSkeleton env="labV51" error={labV51.error} />}</Reveal>
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Reveal>{prodV5.data ? <EnvCard s={prodV5.data} /> : <div className={card}><Dash />{prodV5.error && <Notice tone="error">Could not read the logs: {(prodV5.error as Error).message}</Notice>}</div>}</Reveal>
-        <Reveal delay={0.08}>{labV5.data ? <EnvCard s={labV5.data} /> : <div className={card}><Dash />{labV5.error && <Notice tone="error">Could not read the logs: {(labV5.error as Error).message}</Notice>}</div>}</Reveal>
+        <Reveal>{prodV5.data ? <EnvCard s={prodV5.data} /> : <EnvSkeleton env="prodV5" error={prodV5.error} />}</Reveal>
+        <Reveal delay={0.08}>{labV5.data ? <EnvCard s={labV5.data} /> : <EnvSkeleton env="labV5" error={labV5.error} />}</Reveal>
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Reveal>{prodV4.data ? <EnvCard s={prodV4.data} /> : <div className={card}><Dash />{prodV4.error && <Notice tone="error">Could not read the logs: {(prodV4.error as Error).message}</Notice>}</div>}</Reveal>
-        <Reveal delay={0.08}>{labV4.data ? <EnvCard s={labV4.data} /> : <div className={card}><Dash />{labV4.error && <Notice tone="error">Could not read the logs: {(labV4.error as Error).message}</Notice>}</div>}</Reveal>
+        <Reveal>{prodV4.data ? <EnvCard s={prodV4.data} /> : <EnvSkeleton env="prodV4" error={prodV4.error} />}</Reveal>
+        <Reveal delay={0.08}>{labV4.data ? <EnvCard s={labV4.data} /> : <EnvSkeleton env="labV4" error={labV4.error} />}</Reveal>
       </div>
 
       <Reveal>
         <div className={cx(card, 'mt-5')} data-testid="external-usage">
           <h2 className="font-serif text-2xl text-zinc-900">Outside use</h2>
-          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="external-distinct">{allIn ? extDistinct : '…'}</span> distinct external accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once.</p>
-          <p className="mt-1 text-xs text-zinc-600"><span className="font-mono" data-testid="external-total">{allIn ? extTotal : '…'}</span> external account roles in total (the same account counted once per role: Pocket owner, drop sender, drop recipient, pool host, pool claimer).{api.data && typeof (api.data as { distinctAccounts?: unknown }).distinctAccounts !== 'undefined' && <> The API&apos;s own count is in <a className="underline" href={`${API_BASE}/api/stats`} target="_blank" rel="noopener noreferrer">/api/stats</a> (<code className="font-mono">distinctAccounts</code>).</>}</p>
+          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="external-distinct">{allIn ? extDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct external accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once.</p>
+          <p className="mt-1 text-xs text-zinc-600"><span className="font-mono" data-testid="external-total">{allIn ? extTotal : <span className="inline-block h-3 w-6 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> external account roles in total (the same account counted once per role: Pocket owner, drop sender, drop recipient, pool host, pool claimer).{api.data && typeof (api.data as { distinctAccounts?: unknown }).distinctAccounts !== 'undefined' && <> The API&apos;s own count is in <a className="underline" href={`${API_BASE}/api/stats`} target="_blank" rel="noopener noreferrer">/api/stats</a> (<code className="font-mono">distinctAccounts</code>).</>}</p>
           {allIn && extDistinct === 0 && <p className="mt-2 text-sm text-zinc-700">No outside account has used Pocket Drop yet. The team accounts are the only users so far, and this page says so on purpose.</p>}
         </div>
       </Reveal>
