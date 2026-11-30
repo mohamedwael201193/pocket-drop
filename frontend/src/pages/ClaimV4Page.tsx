@@ -273,7 +273,7 @@ function StepRow({ id, n, step }: { id: StepId; n: number; step: Step }) {
     error: <TriangleAlert className="h-4 w-4 text-red-700" />, skipped: <Check className="h-4 w-4 text-zinc-400" />,
   }[step.status];
   return (
-    <li data-testid={`step-${id}`} data-status={step.status} className={cx('rounded-xl border border-zinc-200 p-3', step.status === 'idle' ? 'bg-white/60 opacity-75' : 'bg-white')}>
+    <li data-testid={`step-${id}`} data-status={step.status} className={cx('tx-row rounded-xl border p-3 transition-[background-color,border-color,opacity] duration-300', step.status === 'idle' ? 'border-zinc-200 bg-white/60 opacity-75' : 'bg-white', step.status === 'running' && 'tx-running border-emerald-300', step.status === 'done' && 'tx-done border-emerald-200', step.status === 'error' && 'notice-err border-red-300 bg-red-50/60', step.status === 'skipped' && 'border-zinc-200')}>
       <div className="flex items-center justify-between gap-2"><span className="font-medium">{n}. {title}</span><span className="flex shrink-0 items-center gap-1 font-mono text-xs text-zinc-600">{badge}{icon}</span></div>
       <div className="mt-1 text-xs leading-snug text-zinc-500">{step.note ?? sub}</div>
       {step.hash && <div className="mt-0.5"><TxLink hash={step.hash} testId={`tx-${id}`} check /></div>}
