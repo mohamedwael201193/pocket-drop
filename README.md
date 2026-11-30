@@ -9,7 +9,7 @@
   <a href="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0b6b4b"></a>
   <a href="#tests"><img alt="Tests: 241 Foundry, 26 real ML-DSA-87, 31 live" src="https://img.shields.io/badge/foundry-241%20%C2%B7%2026%20real%20crypto%20%C2%B7%2031%20live-0b6b4b"></a>
-  <a href="#verify-it-yourself"><img alt="reverify: 793 checks, 0 failed" src="https://img.shields.io/badge/reverify-793%20checks%20%C2%B7%200%20failed-0b6b4b"></a>
+  <a href="#verify-it-yourself"><img alt="reverify: 781 checks, 0 failed" src="https://img.shields.io/badge/reverify-781%20checks%20%C2%B7%200%20failed-0b6b4b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Network: QoreChain Diana testnet, EVM 9800" src="https://img.shields.io/badge/QoreChain-Diana%20testnet%20%C2%B7%20EVM%209800-18181b"></a>
 </p>
 
@@ -121,7 +121,7 @@ A break challenge offered 10,000 QOR on mainnet to anyone who moves QOR out of a
   <a href="https://x.com/PocketDropq/status/2126719022221713413"><img src="docs/readme/x-challenge.png" alt="X post: break challenge, 10,000 QOR on mainnet, ends 1 Dec." width="100%"></a>
 </p>
 
-The result is **LIVE** on [`/qday`](https://pocket-drop.vercel.app/qday) and is also shown on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Independently re-read on Diana for this update: each of the five bait Pockets still holds 0.2 QOR, every registered ML-DSA-87 key is unchanged, no bait EVM window is open, and the alarm is not raised. Successful thefts: **0**. The live `/api/qday` log at that check listed 9 refused attempts (8 from our hourly team bot, 1 from a visitor) and 0 successful spends of bait funds. The team-setup bind that prepared bait B4 is not an attack.
+The result is **LIVE** on [`/qday`](https://pocket-drop.vercel.app/qday) and is also shown on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Independently re-read on Diana for this update (30 Nov 2026): all five bait Pockets are deployed (B5, funded while counterfactual, was deployed through the same router in [`0x79e998ec…`](https://pocket-drop.vercel.app/check/0x79e998ecc8df58af84f5c2d2ad3ecac62cbe2c64d53163b9b3e5e4680b9875a0)), each still holds 0.2 QOR, every registered ML-DSA-87 key is unchanged, no bait EVM window is open, and the alarm is not raised. Successful thefts: **0**. The live `/api/qday` log at that check listed 9 refused attempts (8 from our hourly team bot, 1 from a visitor) and 0 successful spends of bait funds. The team-setup bind that prepared bait B4 is not an attack.
 
 ## Screens
 
@@ -368,7 +368,7 @@ The rest of the recorded hashes (402 EVM and 202 Cosmos transactions) are in [`c
 | Number | Label | Source |
 |---|---|---|
 | v5.2 contracts on Diana: the runtime code at the 10 prod and lab addresses equals both the repo build and the build of the audited flattened file (SHA-256 `ec71d762…1b7d`, 2,168 lines), with immutables masked | LIVE | `node contracts-v4/script/flatten-v52.mjs --check` (no keys); `node frontend/scripts/reverify.mjs` also checks each contract's code hash |
-| 793 checks passed, 0 failed: 402 EVM and 202 Cosmos transactions re-checked against Diana (status, contract, decoded error, `pqc_hybrid_verify` for hybrid relays, window scope), plus the code hash of every v5.2, v5.1, v5 and v4 contract. The Q-Day section also checks the attempts in the live `/api/qday` log that are not in the committed snapshot, so the total moves between runs: a re-run on 27 Nov 2026 gave 787 passed, 0 failed (402 EVM, 196 Cosmos) | RECORDED, 26 Nov 2026; re-run 27 Nov 2026 | `node frontend/scripts/reverify.mjs` |
+| 781 checks passed, 0 failed: 403 EVM and 188 Cosmos transactions re-checked against Diana (status, contract, decoded error, `pqc_hybrid_verify` for hybrid relays, window scope), plus the code hash of every v5.2, v5.1, v5 and v4 contract and the state of all five bait Pockets. The Q-Day section also checks the attempts in the live `/api/qday` log that are not in the committed snapshot, so the total moves between runs (793 on 26 Nov, 787 on 27 Nov) | RECORDED, re-run 30 Nov 2026 18:27 UTC (20:27 Cairo) | `node frontend/scripts/reverify.mjs` |
 | <a id="tests"></a>Tests: 241 Foundry (unit, fuzz, invariant, v5.1 and v5.2 regressions, QCAI Stage 4 and 5 evidence), 26 real ML-DSA-87 (an accept-all verifier fails 19 of them, as it must), 31 against the live precompiles; 273 frontend and 224 backend unit tests (9 more run only against a deployed API) | RECORDED, 26 Nov 2026 | [`contracts-v4/COVERAGE.md`](contracts-v4/COVERAGE.md), [`frontend/src/data/tests.json`](frontend/src/data/tests.json), CI |
 | Measured delta: 5 of 5 fresh test accounts (0 QOR, no key) that opened a 0.1 QOR link made a first post-quantum signed spend, median 17 s; 0 of 5 fresh test accounts sent the same 0.1 QOR directly could spend it | RECORDED, TEAM-RUN, 26 Nov 2026 | [`docs/DELTA_RUN.md`](docs/DELTA_RUN.md), `node scripts/delta-verify.mjs` |
 | QCAI audits: Stage 5 on the deployed v5.2 code 78 / MEDIUM, 0 critical, 7 findings (5 false positives, 1 bounded at 5 guardians, 1 informational); earlier runs 82, 78, 85, 82 | RECORDED | [Audit](#audit) |
