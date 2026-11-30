@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Count, Tag } from './bits';
 import { LogoMark } from './Logo';
@@ -61,15 +61,18 @@ function Pocket() {
 const SCREENS = [Chat, Keygen, Pocket];
 export function Phone({ step }: { step: number }) {
   const S = SCREENS[step];
+  const still = useReducedMotion();
+  // The phone turns a few degrees as each step lands, so the three screens read as a sequence.
   return (
-    <div className="pd-phone" data-cursor>
+    <motion.div className="pd-phone" data-cursor style={{ transformPerspective: 1200 }} animate={still ? undefined : { rotateY: [-7, 0, 7][step], rotateX: 3 }} transition={{ type: 'spring', stiffness: 90, damping: 18 }}>
       <div className="pd-phone__notch" />
       <AnimatePresence mode="wait">
         <motion.div key={step} className="pd-phone__screen" initial={{ opacity: 0, y: 30, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -30, filter: 'blur(6px)' }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
           <S />
         </motion.div>
       </AnimatePresence>
+      <div className="pd-phone__dots" aria-hidden>{SCREENS.map((_, i) => <i key={i} className={i === step ? 'is-on' : i < step ? 'is-done' : ''} />)}</div>
       <div className="pd-phone__tag"><Tag kind="ILLUSTRATION" /></div>
-    </div>
+    </motion.div>
   );
 }

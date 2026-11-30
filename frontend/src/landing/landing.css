@@ -410,3 +410,11 @@ html.lenis, html.lenis body { height: auto; }
 .pd-story__step h3 { padding-top: 3px; }
 @media (max-width: 720px) { .pd-story__track { padding-left: 40px; } .pd-story__n { left: -40px; top: 12px; } }
 @media (prefers-reduced-motion: reduce) { .pd-story__n { transition: none; } .pd-story__step.is-on .pd-story__n { transform: none; } }
+
+/* phone: a wider emerald glow and three step dots on the bottom bezel */
+.pd-phone { box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.25), 0 60px 80px -50px rgba(10, 78, 54, 0.55), 0 30px 120px -30px rgba(16, 185, 129, 0.35), inset 0 0 0 2px #2a2f2c; }
+.pd-phone__dots { position: absolute; left: 50%; bottom: 3px; translate: -50% 0; display: flex; gap: 6px; z-index: 3; }
+.pd-phone__dots i { width: 5px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); transition: width 0.4s var(--pd-ease), background 0.4s; }
+.pd-phone__dots i.is-done { background: rgba(110, 231, 183, 0.6); }
+.pd-phone__dots i.is-on { width: 20px; background: var(--pd-mint); }
+@media (max-width: 720px) { .pd-phone__dots { bottom: 2px; } .pd-phone__dots i { height: 4px; width: 4px; } .pd-phone__dots i.is-on { width: 14px; } }
