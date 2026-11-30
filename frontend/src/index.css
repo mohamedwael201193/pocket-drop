@@ -209,3 +209,9 @@ body, .app-bg { background-color: #F7F7F5; }
 /* relayed-action progress: the current phase is a moving emerald band */
 .busy-now { background: linear-gradient(90deg, #0B6B4B 0%, #34D399 50%, #0B6B4B 100%) 0 0 / 200% 100%; animation: busyBand 1.2s linear infinite; }
 @keyframes busyBand { to { background-position: -200% 0; } }
+
+/* notices: arrive with a short slide; errors nudge once */
+.notice-in { animation: noticeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.notice-err { animation: noticeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both, noticeNudge 0.42s 0.35s ease-in-out; }
+@keyframes noticeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes noticeNudge { 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }

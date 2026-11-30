@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useMagnetic } from './alive';
 import { Stage } from './stage';
-import { Check, Copy, ExternalLink, Loader2 } from './icons';
+import { Check, CheckCircle2, Copy, ExternalLink, Info, Loader2, TriangleAlert, XCircle } from './icons';
 import { txUrl } from '../lib/config';
 import { shortHash } from '../lib/protocol';
 
@@ -100,7 +100,14 @@ export function Skeleton({ className }: { className?: string }) { return <div cl
 
 export function Notice({ tone = 'info', children, testId }: { tone?: 'info' | 'warn' | 'error' | 'ok'; children: ReactNode; testId?: string }) {
   const t = { info: 'border-zinc-200 bg-stoneCard text-zinc-800', warn: 'border-amber-300 bg-amber-50 text-amber-950', error: 'border-red-300 bg-red-50 text-red-900', ok: 'border-emerald-300 bg-emerald-50 text-emerald-950' }[tone];
-  return <div data-testid={testId} role={tone === 'error' ? 'alert' : undefined} className={cx('break-words rounded-xl border px-3.5 py-3 text-sm leading-relaxed [overflow-wrap:anywhere]', t)}>{children}</div>;
+  // Each tone carries its own icon and arrives with a short slide; an error also nudges once, so a new failure is noticed.
+  const [Icon, ic] = ({ info: [Info, 'text-zinc-500'], warn: [TriangleAlert, 'text-amber-600'], error: [XCircle, 'text-red-600'], ok: [CheckCircle2, 'text-emerald-600'] } as const)[tone];
+  return (
+    <div data-testid={testId} role={tone === 'error' ? 'alert' : undefined} className={cx('notice-in flex gap-2.5 break-words rounded-xl border px-3.5 py-3 text-sm leading-relaxed [overflow-wrap:anywhere]', tone === 'error' && 'notice-err', t)}>
+      <Icon className={cx('mt-[3px] h-4 w-4 shrink-0', ic)} aria-hidden />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
 }
 
 export function Fingerprint({ words, testId }: { words: string[]; testId?: string }) {
