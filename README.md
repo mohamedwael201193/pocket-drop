@@ -69,6 +69,32 @@ https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
 > [!NOTE]
 > Each number in this README carries a label. **LIVE** is read from the chain or the API when you open the link. **RECORDED** comes from a file in this repo, written by a named script on the date shown. **TEAM-RUN** means team test accounts did it. **ILLUSTRATION** marks a picture that is not data.
 
+## How a Confirmed link works
+
+Confirmed is the app's default mode. Every arrow into `PocketDrop` is a transaction on Diana; the code is in [`contracts-v4/src/PocketDrop.sol`](contracts-v4/src/PocketDrop.sol) (`bind`, `confirmRecipient`, `claim`, `refund`).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor S as Sender (Pocket)
+    participant C as Any channel<br/>(SMS, WhatsApp, QR...)
+    actor R as Recipient browser
+    participant D as PocketDrop (v5.2)
+    S->>D: create link: amount + setup fee + delivery fee in escrow
+    S-->>C: personal link (the link key never reaches our servers)
+    C-->>R: opens the link, no wallet needed
+    R->>R: makes an ML-DSA-87 key and a Pocket
+    R->>D: bind: link-key signature names the recipient key and Pocket
+    D-->>R: first bind pays the setup fee (key registration)
+    R-->>S: reads 4 words of its key fingerprint
+    S->>D: confirmRecipient(key hash), signed by the sender's ML-DSA-87 key
+    R->>D: claim, signed by the recipient's ML-DSA-87 key
+    D-->>R: escrow paid into the recipient's Pocket
+    Note over S,D: Not claimed before expiry (7 days by default)? refund() returns the unpaid escrow to the sender.
+```
+
+An interceptor who reads the message can bind, but its 4 words will not match, so the sender cancels and sends again; `claim` only pays the key the sender confirmed.
+
 ## Real test: real phone, real SMS
 
 An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 2026 21:56-22:01 Cairo (19:56-20:01 UTC). The link went out as a real text message from the phone's own Messages app; it was opened from that message, its 4 words (FILM FATHER GAUGE POTTERY) were checked, the sender confirmed and the QOR was claimed. Every hash opens [`/check`](https://pocket-drop.vercel.app/check); `node frontend/scripts/reverify.mjs` re-checks all five (section "real phone + real SMS", from [`real-phone-sms-v52.json`](frontend/evidence/v4/e2e/real-phone-sms-v52.json)). No link key or phone number appears in any image.
