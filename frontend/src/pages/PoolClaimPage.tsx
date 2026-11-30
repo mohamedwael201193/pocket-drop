@@ -114,7 +114,11 @@ export default function PoolClaimPage() {
             <p className="mt-3 text-sm text-zinc-800" data-testid="pool-backup-cta"><b>Back up your key.</b> It lives in this browser only (in a private window it is gone when you close it). Save the backup key on the Pocket page.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link to="/pocket" className="inline-flex min-h-[44px] items-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-stone-50">Open my Pocket and back up</Link>
-              <Link to="/send" data-testid="pool-next-send" className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-300 bg-white px-5 text-sm font-medium text-zinc-900 hover:border-zinc-400">Next: send some to a friend</Link>
+            </div>
+            <div className="mt-4 rounded-2xl border border-emerald-200 bg-white p-4" data-testid="pool-pass-on">
+              <h2 className="font-serif text-xl text-zinc-900">Pass it on</h2>
+              <p className="mt-1 text-sm text-zinc-700">Send 0.1 QOR of it to one person with a personal link. You pick how it travels: text message, WhatsApp, Telegram, email or QR. Only the person you confirm can claim it.</p>
+              <Link to="/send?from=pool" data-testid="pool-next-send" className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-sm font-medium text-stone-50 hover:bg-accentHover">Pass it on to a friend</Link>
             </div>
           </div>
         )}

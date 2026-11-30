@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Gift, ShieldCheck, Users } from '../components/icons';
 import { Button, Mono, Notice, Page, PageTitle, Pill, SourceBadge, StepCard, TxLink, cx } from '../components/ui';
@@ -45,7 +45,10 @@ export default function SendPage() {
   const { links } = useMyLinks();
   const inst = INST[a.env];
   const [mode, setMode] = useState<'Confirmed' | 'Open'>('Confirmed');
-  const [amount, setAmount] = useState('0.3');
+  // ?from=pool: a pool claimer passing it on. The smallest gift (0.1) keeps a first Confirmed link inside one 1 QOR slot.
+  const [params] = useSearchParams();
+  const passOn = params.get('from') === 'pool';
+  const [amount, setAmount] = useState(passOn ? '0.1' : '0.3');
   // the prefilled amount was not typed by the sender: a problem with it is a grey hint until they edit it, not a red alert
   const [amountEdited, setAmountEdited] = useState(false);
   const [amountFocused, setAmountFocused] = useState(false);
@@ -126,6 +129,9 @@ export default function SendPage() {
       <PageTitle eyebrow="Send" title="Send QOR from your Pocket">Your friend opens the link and the QOR lands in a Pocket made for them. They need no wallet, and you need nothing but this page.</PageTitle>
       <details className="-mt-4 mb-6 text-xs text-zinc-600" data-testid="send-tech"><summary className="cursor-pointer">Technical details</summary><p className="mt-2 leading-relaxed">Each drop is an intent signed in this browser with your ML-DSA-87 key; the chain checks the signature with its post-quantum precompile. A relayer submits it and pays the gas, so there is no EVM window or activation step for you.</p></details>
       <SendTabs />
+      {passOn && !made && (
+        <div className="mb-5"><Notice tone="info" testId="send-pass-on"><b>Pass it on.</b> You just got QOR from the public pool. Send 0.1 of it to one person as a Confirmed link, then deliver it by text message, WhatsApp, Telegram, email or QR. Only the person you confirm can claim it, even if someone else sees the link first.</Notice></div>
+      )}
       {made && <Celebrate once={`made-${made.kind}-${made.id}`} />}
       <div className="space-y-5">
         <StepCard n={1} title="Your Pocket" done={ready && !!pv && pv.balance > 0n} testId="step-account">
