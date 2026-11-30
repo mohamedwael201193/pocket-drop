@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, CopyButton, Fingerprint, Mono, Notice, SourceBadge, TxLink } from './ui';
+import { BusySteps } from './busySteps';
 import { useAccount, useKeyAccount, usePocketView } from '../lib/account';
 import { ASK_LIMITS, askAddress, askFor, askUrl, myAsks, rememberAsk } from '../lib/ask';
 import { chainTimestamp } from '../lib/v4';
@@ -70,13 +71,14 @@ export function AskCard() {
           {amt && !amountOk && <p className="text-xs text-red-700 sm:col-span-2">Ask for {fmtQor(ASK_LIMITS.min)} to {fmtQor(ASK_LIMITS.max)} QOR.</p>}
           <div className="sm:col-span-2">
             <Button data-testid="ask-create" busy={busy} disabled={!canAct} onClick={go}>Sign the request and make the link</Button>
+            <BusySteps active={busy} testId="ask-create-progress" />
             {!key.ready && <p className="mt-2 text-xs text-zinc-500">Activate your quantum-safe key first (above).</p>}
           </div>
         </div>
       )}
       {err && <div className="mt-3"><Notice tone="error" testId="ask-error">{err}</Notice></div>}
       {made && (
-        <div data-testid="ask-made" className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+        <div data-testid="ask-made" role="status" className="notice-in step-done mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
           <p className="text-sm text-emerald-900">Request {made.id !== null ? `#${made.id}` : ''} is on chain: <TxLink hash={made.res.txHash} check testId="ask-tx" /></p>
           {made.url ? (
             <div className="mt-2 flex flex-wrap items-center gap-2"><Mono className="break-all text-xs">{made.url}</Mono><CopyButton text={made.url} label="Copy link" testId="ask-copy" /></div>
