@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
@@ -68,9 +68,10 @@ describe('recorded numbers on the landing match their sources', () => {
   });
   it('real-crypto and live-precompile counts match the test files', () => {
     const count = (f: string) => (readFileSync(resolve(__dirname, '../../contracts-v4', f), 'utf8').match(/function test/g) ?? []).length;
-    const real = count('test-real/RealCrypto.t.sol');
-    expect(COUNTS.realCrypto).toBe(real);
-    expect(COUNTS.livePrecompile).toBe(real + count('test-live/LiveDiana.t.sol'));
+    const dir = (d: string) => readdirSync(resolve(__dirname, '../../contracts-v4', d)).filter((f) => f.endsWith('.t.sol')).map((f) => `${d}/${f}`);
+    // the real-crypto profile runs every test-real suite; the live profile runs test-live, whose LiveDiana inherits RealCrypto
+    expect(COUNTS.realCrypto).toBe(dir('test-real').reduce((n, f) => n + count(f), 0));
+    expect(COUNTS.livePrecompile).toBe(count('test-real/RealCrypto.t.sol') + dir('test-live').reduce((n, f) => n + count(f), 0));
   });
   it('the reverify receipt adds up', () => {
     expect(REVERIFY.failed).toBe(0);
