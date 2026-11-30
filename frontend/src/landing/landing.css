@@ -379,3 +379,8 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes pd-fadein { to { opacity: 1; } }
 @media (max-width: 720px) { .pd-hero__wire { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pd-hero__wire-flow { display: none; } .pd-hero__wire-base { animation: none; opacity: 1; } }
+
+/* link pill: room for the whole pool path (pool id and the first key characters), key elided */
+.pd-hero__pill { max-width: 108%; }
+.pd-hero__pill-url { font-size: 12px; text-overflow: clip; }
+@media (min-width: 1001px) and (max-width: 1180px) { .pd-hero__pill { left: -6%; } }
