@@ -50,14 +50,14 @@
 | Does a leaked classical key move money? | No. Five bait Pockets (v4 Pockets, on purpose) have their secp256k1 keys **published**; all five are deployed and each holds 0.2 QOR (LIVE). Our hourly bot attacks them; successful thefts so far: 0. | [`/qday`](https://pocket-drop.vercel.app/qday), [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) |
 | Which contracts are live? | v5.2 production on Diana (EVM 9800), deployed 26 Nov 2026, no owner, admin, pause or upgrade: PocketRouter `0xe0a2679ae760a843880489c8cf8da15c00559a88`, PocketFactory `0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`, PocketVault `0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`, PocketDrop `0xf0103854937897d6d117f947046d53fbc66a2639`, DropPool `0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`. | [Contracts](#contracts-on-diana-v52), [`/api/health`](https://pocket-drop-api.vercel.app/api/health) |
 | Who has used it? | **48** distinct accounts on the v5.2 production contracts (addresses, not people), **15** of them outside the team's accounts. Per role: 26 pool claimers (15 outside the team's accounts), 14 link recipients, 12 drop senders, 21 Pocket owners, 4 pool hosts. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`). | [Who has used it](#who-has-used-it), [`/radar`](https://pocket-drop.vercel.app/radar) |
-| Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM, every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
+| Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM; Stage 6 on the new `PocketRequest`: 72 / MEDIUM, 0 valid; every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
 
 ### By judging criterion
 
 | Criterion (weight) | Where the evidence is |
 |---|---|
 | It works (25) | [Live app](https://pocket-drop.vercel.app), the [Real test](#real-test-real-phone-real-sms) on a real phone with a real SMS, [Who has used it](#who-has-used-it) (48 accounts on v5.2), [Verify it yourself](#verify-it-yourself) (848 checks, 0 failed) |
-| Technical depth (25) | Five frozen contracts with no admin ([Contracts](#contracts-on-diana-v52)), relayed intents on the hybrid lane, relay it yourself, [Audit](#audit) (5 QCAI runs, every finding triaged), [tests](#tests) |
+| Technical depth (25) | Five frozen contracts with no admin ([Contracts](#contracts-on-diana-v52)), relayed intents on the hybrid lane, relay it yourself, [Audit](#audit) (6 QCAI runs, every finding triaged), [tests](#tests) |
 | Post-quantum use (20) | [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature): `pqcVerify` 0x0A01 and `pqcKeyStatus` 0x0A02 in every spend, bind, confirm and claim; [`/qday`](https://pocket-drop.vercel.app/qday) baits with published classical keys |
 | Originality (15) | Send by link to someone with no wallet, and a 4-word key check before money moves: [How a Confirmed link works](#how-a-confirmed-link-works); ask by link, a payment request bound to a post-quantum key: [Ask by link](#ask-by-link-new-30-nov-2026) |
 | Clarity (15) | Every number labelled LIVE, RECORDED or TEAM-RUN; [`/judges`](https://pocket-drop.vercel.app/judges) maps each requirement to code, a transaction and a test; [docs/MANUAL.md](docs/MANUAL.md) |
@@ -147,7 +147,7 @@ What is new compared with an ordinary wallet payment request (an address and an 
 |---|---|
 | Contract (production) | `PocketRequest` `0x81e0fad0e0799877a695b3c7df35fe164769a284` (lab: `0x1609202ac2be3828244ef4e096cb9d6d7fffb3dc`), no owner, admin or upgrade |
 | Live run (TEAM-RUN, through the live relayer) | [ask #1](https://pocket-drop.vercel.app/check/B85D653B37E9A53CCACC0617A6AD5EB1F8ABFB988F2DFE8A87F7A687F18C2D95), [Pay request #1](https://pocket-drop.vercel.app/check/D3710E87C6E6E2328DE3717F25DD249F299AC54F1EC78978F349CD9A8DFC5EF4), [cancel #2](https://pocket-drop.vercel.app/check/5D5914C5D1D9C6ECFA722A7756A840A60E800220D8D6B34F46E61D61BC9F910C), refused on chain: [double pay](https://pocket-drop.vercel.app/check/0x474f667b5a396f78bd2425ce33960105c51ebcd8ee39428ed2e55fc58308df4e), [after cancel](https://pocket-drop.vercel.app/check/0x6d9396f38a92d46be1c62a04c55e6d61e511d82c8e15d2575c20af3e1155834c), [after expiry](https://pocket-drop.vercel.app/check/0x7dc33d486ebf3eeb8d574f1ff1181be1563c0fd9a7f53138588f3dfbc2d55141) |
-| Tests | 39 unit, 4 with real ML-DSA-87 signatures, 6 on a fork of Diana through the live v5.2 factory and router; `reverify.mjs` section 16 |
+| Tests and audit | 53 unit (39 + 14 QCAI regressions), 4 with real ML-DSA-87 signatures, 6 on a fork of Diana through the live v5.2 factory and router; `reverify.mjs` section 16. QCAI Stage 6: 72 / MEDIUM, 0 valid ([triage](docs/audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md)) |
 | Details | [docs/ASK.md](docs/ASK.md) (design, pay-time checks, threats), [`contracts-v4/src/PocketRequest.sol`](contracts-v4/src/PocketRequest.sol), evidence [`frontend/evidence/v4/e2e/ask-by-link-v52.json`](frontend/evidence/v4/e2e/ask-by-link-v52.json) |
 
 ## What a link costs
@@ -454,7 +454,7 @@ The five Q-Day bait Pockets on `/qday` are v4 Pockets on purpose: they show that
 
 ## Audit
 
-Five QCAI runs (QoreChain's AI audit) on four contract generations. None of the runs found a real vulnerability. The last three runs, on v5, v5.1 and v5.2, scored 85, 82 and 78 while the code got stricter: the same finding titles return after the checks they ask for exist (for example `_pay` now reverts `PayoutOutsideLock` outside the lock, and the old owner is refused on the unanimous finalize path). Every finding is mapped to a verdict, a code line and named Foundry tests that run against the deployed source.
+Six QCAI runs (QoreChain's AI audit): five on four generations of the core contracts, and Stage 6 on the new Ask by link contract `PocketRequest`. None of the runs found a real vulnerability. The last three runs, on v5, v5.1 and v5.2, scored 85, 82 and 78 while the code got stricter: the same finding titles return after the checks they ask for exist (for example `_pay` now reverts `PayoutOutsideLock` outside the lock, and the old owner is refused on the unanimous finalize path). Every finding is mapped to a verdict, a code line and named Foundry tests that run against the deployed source.
 
 | Run | Code | Date (UTC) | Score / risk | Findings (H/M/L/I) | Report |
 |---|---|---|---|---|---|
@@ -463,6 +463,7 @@ Five QCAI runs (QoreChain's AI audit) on four contract generations. None of the 
 | Stage 3 | v5 (exact ML-DSA sizes in `PqcLib`) | 25 Nov 22:26 | 85 / MEDIUM | 5 (1/2/1/1) | [PDF](docs/audit/stage3/QCAI-stage3-v5.pdf) |
 | Stage 4 | v5.1 (open review items fixed) | 26 Nov 01:09 | 82 / HIGH | 5 (1/2/1/1) | [public report](https://dashboard.qorechain.io/audits/QCAIA-1795655356279-BA1C1020), [PDF](docs/audit/stage4/QCAI-stage4-v5.1.pdf), [triage](docs/audit/stage4/QCAI_V5_1_TRIAGE.md) |
 | Stage 5 | **v5.2, the deployed code** | 26 Nov 03:38 | 78 / MEDIUM | 7 (1/3/2/1) | [public report](https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865), [PDF](docs/audit/stage5/QCAI-stage5-v5.2.pdf), [triage](docs/audit/stage5/QCAI_V5_2_TRIAGE.md) |
+| Stage 6 | **`PocketRequest`** (Ask by link, additive to v5.2; the deployed code) | 30 Nov 22:28 | 72 / MEDIUM | 6 (1/3/2/0): 4 false positives, 1 by design, 1 informational, 0 valid | [PDF](docs/audit/stage6/QCAI-stage6-PocketRequest.pdf), [triage](docs/audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md) (no public report id was shown) |
 
 <details>
 <summary><b>The seven finding classes across the five runs, and their status on v5.2</b></summary>
@@ -479,6 +480,8 @@ Five QCAI runs (QoreChain's AI audit) on four contract generations. None of the 
 | ERC-1271 (S1 to S5, INFO) | Informational | ERC-1271 is implemented and bound to the owner's tagged approval | `test_erc1271`, `test_qcai52_f7_*` |
 
 Code lines for each class, every finding ID with its resolution, and the audited flattened sources with their SHA-256: [docs/AUDIT.md](docs/AUDIT.md) (section 0 is the one-screen version). The Stage 5 flattened source is [`docs/audit/stage5/PocketDrop-v5.2-flattened.sol`](docs/audit/stage5/PocketDrop-v5.2-flattened.sol) (2,168 lines, SHA-256 `ec71d762edfc5343d867a7c674a05ff06b5796ec85c4576f79067f8d2fa81b7d`). The Stage 5 report page title shows "Unknown contract"; the PDF names it "PocketDrop v5.2".
+
+Stage 6 audited [`docs/audit/stage6/PocketRequest-flattened.sol`](docs/audit/stage6/PocketRequest-flattened.sol) (576 lines, SHA-256 `048af319aafce1046b4717349b448d8a9877c0b7882e8aecfde01cd2886334c6`, equal to `forge flatten` of the deployed source). Its six findings and verdicts: reentrancy in `_pay` (false positive: the lock is held during the transfer and the request is already Paid), cancel/pay access (false positive: cancel is payee-only and the payee Pocket acts only on its owner's ML-DSA-87 intent; anyone may pay, by design), `uint96` amount bounds (false positive), unchecked call (false positive: it reverts `SendFailed`), state changes between ask and pay (by design: the re-check against the ask-time snapshot is the feature, and it can only refuse), storage growth (informational). 14 regression tests in [`QcaiPocketRequestRegression.t.sol`](contracts-v4/test/request/QcaiPocketRequestRegression.t.sol); `PocketRequest` was not changed or redeployed.
 
 </details>
 
