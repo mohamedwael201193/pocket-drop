@@ -1,5 +1,5 @@
 import {
-  createPublicClient, createWalletClient, defineChain, http,
+  createPublicClient, createWalletClient, defineChain, fallback, http,
   type Address, type Hex, type PublicClient, type WalletClient,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -43,8 +43,17 @@ export const evmToQor = (addr: string): string => bech32.encode('qor', bech32.to
 export const dianaChain = (rpc: string) =>
   defineChain({ id: EVM_CHAIN_ID, name: 'QoreChain Diana', nativeCurrency: { name: 'QOR', symbol: 'QOR', decimals: 18 }, rpcUrls: { default: { http: [rpc] } } });
 
+/** The second Diana node from the QoreChain FAQ ("Is there a second, independently operated RPC for the testnet?"):
+ *  own machine, provider region and network path, same chain id and operator. */
+export const EVM_RPC_2 = 'https://evm-testnet-2.qore.host';
+
+/** Read RPCs in order: the configured node, then the second Diana node. Reads (simulate, estimate, receipts) move to node 2
+ *  only on a transport error or timeout; a revert is thrown at once and never retried elsewhere (viem `fallback`). */
+export const readRpcs = (evmRpc: string): string[] => (evmRpc === EVM_RPC_2 ? [evmRpc] : [evmRpc, EVM_RPC_2]);
+
 export function makePublicClient(cfg: Pick<Config, 'evmRpc'>): PublicClient {
-  return createPublicClient({ chain: dianaChain(cfg.evmRpc), transport: http(cfg.evmRpc, { timeout: 15_000 }) }) as PublicClient;
+  const transport = fallback(readRpcs(cfg.evmRpc).map((url) => http(url, { timeout: 15_000 })), { retryCount: 1 });
+  return createPublicClient({ chain: dianaChain(cfg.evmRpc), transport }) as PublicClient;
 }
 
 export interface RelayerClients { pub: PublicClient; wallet: WalletClient }
