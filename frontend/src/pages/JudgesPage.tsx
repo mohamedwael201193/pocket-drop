@@ -18,6 +18,7 @@ import delta from '../../evidence/v4/e2e/delta-run-2026-11-26.json';
 import intercept from '../../evidence/v4/e2e/intercept-confirmed-v5.json';
 import smsDrill from '../../evidence/v4/e2e/intercept-sms-v52.json';
 import realPhone from '../../evidence/v4/e2e/real-phone-sms-v52.json';
+import askRun from '../../evidence/v4/e2e/ask-by-link-v52.json';
 import { AUDIT_MATRIX, QCAI_RUNS } from '../data/auditMatrix';
 import type { Health } from '../lib/api';
 import { COSTS_NOTE, RELAY_COSTS, deliveryCostUqor, deliveryFeeWei } from '../lib/fees';
@@ -315,7 +316,18 @@ export default function JudgesPage() {
           <SamplePoolCard compact />
         </Item>
 
-        <Item n={12} title="What it does not do">
+        <Item n={12} title="New: Ask by link, a payment request bound to a post-quantum key" action={<SourceBadge kind="RECORDED" />}>
+          <p data-testid="judges-ask">A Pocket asks for QOR with a link (<code>/ask/&lt;id&gt;</code>). The request is created by the asker&apos;s ML-DSA-87 intent through a new contract, <code>PocketRequest</code> (<a className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" href={addrUrl(askRun.requestContract)} target="_blank" rel="noreferrer">{askRun.requestContract.slice(0, 10)}…</a>), that plugs into the unchanged v5.2 Pockets. Unlike an ordinary wallet request, the link has no address to swap, the money can only reach the Pocket that asked, and the contract refuses payment if that Pocket has since moved to another key, lost its registered key, or is frozen by its guardians. Paying from a Pocket is its own ML-DSA-87 intent that signs the request id and the amount (&quot;Pay request #id&quot;). The pay page shows the asker&apos;s 4 words, which only help if the payer hears them from the asker on a call or in person.</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm" data-testid="judges-ask-txs">
+            {askRun.rows.filter((r) => r.hash && /^(A2|P1|C1|C2|E1|R[1-5]) /.test(r.step)).map((r) => (
+              <li key={r.hash as string} className="[overflow-wrap:anywhere]">{r.step.replace(/ \(.*$/, '')}: <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${r.hash as string}`}>{(r.hash as string).slice(0, 12)}…</Link> <span className="text-zinc-500">{r.status === 'reverted' ? 'refused on chain' : 'mined'}</span></li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm">Open the paid request live: <Link className="underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/ask/${askRun.requests.paid.id}?n=${encodeURIComponent(askRun.requests.paid.note)}`} data-testid="judges-ask-live">/ask/{askRun.requests.paid.id}</Link>.</p>
+          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">TEAM-RUN test accounts on Diana testnet, through the live relayer (hybrid lane). Tests: 39 unit, 4 with real ML-DSA-87 signatures, 6 on a fork of Diana through the live v5.2 factory and router. Re-checked by <code>reverify.mjs</code> section 16. Design and threat table: <a className="underline decoration-zinc-300 underline-offset-2 hover:text-black" href={blob('docs/ASK.md')} target="_blank" rel="noopener noreferrer">docs/ASK.md</a>.</p>
+        </Item>
+
+        <Item n={13} title="What it does not do">
           <ul className="space-y-1.5">
             {[
               `No human audit. Automated QCAI audits: Stage 1 (v4) ${q.score ?? ''}, Stage 2 (v4) ${q.stage2Score ?? 'not run'}, Stage 3 (v5) ${q.stage3Score ?? 'not run'}, Stage 4 (v5.1) ${q.stage4Score ?? 'not run'}, Stage 5 (v5.2) ${q.stage5Score ?? 'not run'} (findings and triage in docs/AUDIT.md). Testnet only.`,
@@ -324,6 +336,7 @@ export default function JudgesPage() {
               'The sender can still lose a link: whoever opens it first becomes the recipient (Confirmed mode adds a 4-word check).',
               'The browser key lives in the browser. Back it up and add guardians. QoreX can fund a Pocket, and one real QoreX signature has spent a Pocket through the router (TEAM-RUN), but the default flow signs with the browser key.',
               'The drip and relayer fee are paid at first open and cannot be recovered by the sender.',
+              'Ask by link: the 4 words identify the key that asked, not the person. They protect a payer only when the asker reads them out on a call or in person.',
             ].map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" aria-hidden /><span>{l}</span></li>)}
           </ul>
           <Notice tone="warn">Testnet only. QOR on Diana has no monetary value. <a className="underline decoration-zinc-300 underline-offset-2 hover:text-black" href={blob('contracts-v4/KNOWN_ISSUES.md')} target="_blank" rel="noopener noreferrer">KNOWN_ISSUES.md</a></Notice>
