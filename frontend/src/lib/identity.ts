@@ -75,7 +75,8 @@ const cache = new Map<string, Promise<KeyAccount>>();
 /** Derive the secp + ML-DSA account from a root (loads the QoreChain SDK on first use). */
 export function deriveAccount(root: string): Promise<KeyAccount> {
   let p = cache.get(root);
-  if (!p) { p = import('./recipient').then((m) => m.deriveFromRoot(root)); cache.set(root, p); }
+  // A failed load (stale chunk, offline) must not stay cached, or every later try would hang on the same rejection.
+  if (!p) { p = import('./recipient').then((m) => m.deriveFromRoot(root)); cache.set(root, p); p.catch(() => cache.delete(root)); }
   return p;
 }
 

@@ -116,12 +116,12 @@ function BlockHeight() {
 }
 
 function PocketChip() {
-  const { activePocket, root } = useAccount();
+  const { activePocket, root, keyError } = useAccount();
   return (
     <Link to="/pocket" data-testid="side-pocket" title={activePocket ?? 'No Pocket in this browser yet'}
       className="mt-2.5 flex min-h-[40px] items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-800 transition-colors hover:border-emerald-300">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-accent"><Wallet className="h-3.5 w-3.5" /></span>
-      <span className="truncate font-mono">{activePocket ? shortAddr(activePocket) : root ? 'Deriving…' : 'No Pocket yet'}</span>
+      <span className="truncate font-mono">{activePocket ? shortAddr(activePocket) : root ? (keyError ? 'Key not ready' : 'Making your key…') : 'No Pocket yet'}</span>
     </Link>
   );
 }

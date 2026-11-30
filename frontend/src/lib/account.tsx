@@ -7,6 +7,7 @@ import { useBalance } from './queries';
 import { defaultCfg, loadEnv, predictPocket, readPocket, saveEnv, type Env, type PocketCfg, type PocketView } from './v4';
 import { keyStatus, type KeyStatus } from './claim4';
 import type { Ctx as ActionCtx } from './actions';
+import { isChunkLoadError, reloadOnce } from './chunkReload';
 
 type QorexState = 'checking' | 'missing' | 'ready' | 'connecting' | 'connected';
 interface Ctx {
@@ -15,6 +16,9 @@ interface Ctx {
   /** The browser key (root). */
   root: string | null;
   acct: KeyAccount | null;
+  /** Why the key could not be derived (null while working or once ready). */
+  keyError: string | null;
+  retryKey: () => void;
   createKey: () => void;
   /** Replaces the key only with `replace: true` (the UI asks first when the current key may own funds). */
   restoreKey: (hex: string, opts?: { replace?: boolean }) => void;
@@ -49,6 +53,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [env, setEnvState] = useState<Env>(() => loadEnv());
   const [root, setRoot] = useState<string | null>(() => loadRoot());
   const [acct, setAcct] = useState<KeyAccount | null>(null);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [keyTry, setKeyTry] = useState(0);
   const [pocket, setPocket] = useState<Hex | null>(null);
   const [adopted, setAdopted] = useState<Hex[]>(() => loadAdopted());
   const [active, setActiveState] = useState<Hex | null>(() => loadActive());
@@ -72,9 +78,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let live = true;
     setAcct(null);
-    if (root) void deriveAccount(root).then((a) => { if (live) setAcct(a); }).catch(() => undefined);
+    setKeyError(null);
+    if (root) void deriveAccount(root).then((a) => { if (live) setAcct(a); }).catch((e) => {
+      if (!live) return;
+      if (isChunkLoadError(e) && reloadOnce()) return;
+      setKeyError(isChunkLoadError(e) ? 'A part of the app did not load (the site was just updated). Reload the page.' : String((e as Error)?.message ?? e).slice(0, 160));
+    });
     return () => { live = false; };
-  }, [root]);
+  }, [root, keyTry]);
 
   useEffect(() => {
     let live = true;
@@ -106,7 +117,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const activePocket = active && (active === pocket || adopted.includes(active)) ? active : pocket;
     return {
       env, setEnv: (e) => { saveEnv(e); setEnvState(e); setActive(null); },
-      root, acct,
+      root, acct, keyError, retryKey: () => setKeyTry((n) => n + 1),
       createKey: () => setRoot(createRoot()),
       ensureKey,
       restoreKey: (h, o) => setRoot(importRoot(h, o)),
@@ -119,7 +130,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       identity, qorexState, qorexError, connect,
       disconnect: () => { forgetQorex(); setIdentity(null); setQ('ready'); },
     };
-  }, [env, root, acct, cfg, pocket, adopted, active, identity, qorexState, qorexError, connect, setActive, ensureKey]);
+  }, [env, root, acct, keyError, cfg, pocket, adopted, active, identity, qorexState, qorexError, connect, setActive, ensureKey]);
   return <AccountCtx.Provider value={value}>{children}</AccountCtx.Provider>;
 }
 

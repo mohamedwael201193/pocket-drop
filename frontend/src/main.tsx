@@ -5,6 +5,9 @@ import App from './App';
 import './fonts.css';
 import './index.css';
 import { isNetworkFailure } from './lib/netfail';
+import { installChunkReload } from './lib/chunkReload';
+
+installChunkReload();
 
 // A background RPC read that failed at the network level (Safari reports these as CORS failures) is retried by the next poll;
 // do not let it surface as an uncaught page error (B-08). Every other rejection still reaches the console as before.

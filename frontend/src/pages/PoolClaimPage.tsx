@@ -94,6 +94,8 @@ export default function PoolClaimPage() {
         {a.root && open && !took && !tx && (
           <div className="space-y-4 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6">
             <h1 className="font-serif text-3xl text-zinc-900">Take a slot</h1>
+            {!a.acct && !a.keyError && <p className="text-sm text-zinc-600" role="status" data-testid="pool-key-progress">Making your quantum-safe key in this browser (ML-DSA-87, a few seconds on a phone)…</p>}
+            {a.keyError && <Notice tone="error" testId="pool-key-error">{a.keyError} <button type="button" className="ml-1 font-medium underline" onClick={() => { a.retryKey(); }}>Try again</button></Notice>}
             <ActivationCard pool={{ env, id: pid, seed: seed!, payTo: pocket }} />
             {key.ready && <Button block busy={busy} disabled={!pocket} onClick={() => void claim()} data-testid="pool-claim" className="min-h-[52px] text-base">Take my slot ({pool ? fmtQor(pool.perSlot) : ''} QOR)</Button>}
             {err && <Notice tone="error" testId="pool-claim-error">{err}</Notice>}
