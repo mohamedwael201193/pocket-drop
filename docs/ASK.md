@@ -7,7 +7,7 @@ A Pocket owner asks for QOR with a link (`/ask/<id>`). The request lives on chai
 intent, and the money can only land in the Pocket whose post-quantum key the asker had when asking. The payer sees the
 asker's 4 words (fingerprint of that key) before paying, exactly the 4-word seal of Confirmed drops, in reverse.
 
-## 3. How it plugs into v5.2 without touching it
+## 2. How it plugs into v5.2 without touching it
 `PocketVault.createDrop(drop, linkKeyHash, mode, expiry, drip, relayerFee, value, deadline, sig)` calls
 `IPocketDropSender(drop).create{value}(...)` on ANY contract target (`_requireTarget` only asks for code), after the owner's
 ML-DSA-87 intent is checked by `pqcVerify` + `pqcKeyStatus`. `cancelDrop` calls `cancel(id)`. `PocketRequest` implements the
@@ -22,7 +22,7 @@ Pocket calls through PocketRouter; the router forwards to the Pocket, the Pocket
 - CANCEL = Pocket `cancelDrop(PocketRequest, id)` -> `cancel(id)`, only the payee Pocket.
 - `confirmRecipient` reverts `Unsupported` (no confirm step for asks).
 
-## 4. Pay-time checks (all must hold, else revert; mined refusals are the drill)
+## 3. Pay-time checks (all must hold, else revert; mined refusals are the drill)
 1. state Open, not expired, exact amount (no over/under pay), payer != payee.
 2. payee Pocket still owned by the snapshot owner AND still pins the snapshot `ownerKeyHash` (a recovery since the ask
    voids it: money never follows a key the asker did not have).
@@ -32,10 +32,10 @@ Effects before the transfer (state Paid, payer, paidAt), reentrancy lock, then t
 `payStatus(id)` returns the first failing reason for the UI (Ok / NotOpen / Expired / OwnerChanged / KeyChanged /
 KeyNotUsable / Frozen).
 
-## 5. Bounds / params
+## 4. Bounds / params
 minAmount 0.01 QOR, maxAmount 50 QOR, maxExpiry 30 days. No admin, no owner, no upgrade, holds no funds between txs.
 
-## 6. Threats and what answers them
+## 5. Threats and what answers them
 | Threat | Answer |
 |---|---|
 | Link edited to another id | Payer sees amount, payee and the asker's 4 words read from chain; the note text in the link is checked against the on-chain noteHash |
