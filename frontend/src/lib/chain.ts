@@ -1,9 +1,11 @@
-import { createPublicClient, formatEther, http, parseEther, type Hex } from 'viem';
+import { createPublicClient, formatEther, parseEther, type Hex } from 'viem';
 import { bech32 } from '@scure/base';
-import { dianaChain, EVM_RPC } from './config';
+import { dianaChain } from './config';
+import { evmReadTransport } from './rpc';
 
 // Safari reports a dropped or rate-limited RPC response as a CORS failure ("access control checks"); retry those reads (B-08)
-export const pub = createPublicClient({ chain: dianaChain, transport: http(EVM_RPC, { retryCount: 4, retryDelay: 400, timeout: 20_000 }) });
+// Main node first, the FAQ's second Diana node if it fails (lib/rpc.ts).
+export const pub = createPublicClient({ chain: dianaChain, transport: evmReadTransport(20_000) });
 
 export { isNetworkFailure } from './netfail';
 

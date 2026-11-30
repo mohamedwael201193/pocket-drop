@@ -1,8 +1,9 @@
 // Live v4 statistics straight from chain logs (no backend): Pockets deployed, drops and pools, own vs external accounts,
 // and a live pqcKeyStatus sample of recent senders on Diana.
-import { createPublicClient, getAbiItem, http, type Hex } from 'viem';
+import { createPublicClient, getAbiItem, type Hex } from 'viem';
 import { dropAbi, factoryAbi, poolAbi } from './abi4';
-import { dianaChain, EVM_RPC } from './config';
+import { dianaChain } from './config';
+import { evmReadTransport } from './rpc';
 import { keyStatus } from './claim4';
 import { INST, LINK_PREFIX, type Env } from './v4';
 import own from '../data/own.json';
@@ -14,7 +15,7 @@ const CHUNK = 9000n;
 // Radar reads many log ranges (the RPC caps a getLogs range at 10,000 blocks). One call per range and contract asks for all
 // of that contract's events at once, and up to 8 ranges run at the same time (JSON-RPC batches are slower on this node:
 // measured 6.4 s for a batch of 16 against 1.9 s for 16 parallel calls).
-const pub = createPublicClient({ chain: dianaChain, transport: http(EVM_RPC, { retryCount: 4, retryDelay: 400, timeout: 30_000 }) });
+const pub = createPublicClient({ chain: dianaChain, transport: evmReadTransport(30_000) });
 
 let active = 0; const waiting: (() => void)[] = [];
 async function limited<T>(f: () => Promise<T>): Promise<T> {
