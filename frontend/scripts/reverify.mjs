@@ -454,6 +454,27 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
+// 17. outside Confirmed claims on v5.2 (docs/evidence/outside-confirmed-v52.json): every native tx has code 0 and the
+//     recorded height; LIVE each link is Claimed (4) and bound to the recorded key hash (the 4 words come from it). The
+//     payTo balance is not re-checked: it is the claimer's money to spend.
+{
+  const f = path.join(repo, 'docs', 'evidence', 'outside-confirmed-v52.json');
+  if (fs.existsSync(f)) {
+    section('outside Confirmed claims, v5.2 (docs/evidence/outside-confirmed-v52.json)');
+    b = { e: evmTxs, c: cosmosTxs };
+    const J = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const l of J.links) {
+      for (const r of l.rows) { seenHash.add(r.hash.toLowerCase()); await cosmosCheck(r.hash, `${l.app}: ${r.step}`, r.height); }
+      try {
+        const g = await rpc('eth_call', [{ to: J.drop, data: selector('getLink(uint256)') + BigInt(l.id).toString(16).padStart(64, '0') }, 'latest']);
+        check(Number(BigInt('0x' + g.slice(2 + 64 * 2, 2 + 64 * 3))) === 4, `LIVE: link ${l.app} is Claimed`);
+        check(g.toLowerCase().includes(l.recipientKeyHash.slice(2).toLowerCase()), `LIVE: link ${l.app} is bound to the recorded key hash ${l.recipientKeyHash.slice(0, 12)}…`);
+      } catch (e) { check(false, `link ${l.app} not readable (${e.message})`); }
+    }
+    mark('outside Confirmed claims', b);
+  }
+}
+
 evidenceSets.push(['spend ledger (evidence/v4/spend.json)', JSON.parse(fs.readFileSync(path.join(ev, 'spend.json'), 'utf8')).entries.map((e) => [e.hash, `spend: ${e.note}`])]);
 for (const [name, list] of evidenceSets) {
   section(name);
