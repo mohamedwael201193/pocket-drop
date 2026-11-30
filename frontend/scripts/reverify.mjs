@@ -481,11 +481,16 @@ if (RPC2 !== 'off') {
       if (!rc || rc.status !== r.status || rc.blockNumber !== r.block) bad.push(h);
     });
     // a busy public node can drop a few of ~400 parallel reads: ask again one at a time before calling a receipt different
+    // (CI runners get throttled by the public node: back off 1, 2, 4 s per receipt; a real mismatch stays a mismatch)
     for (const h of bad.splice(0)) {
-      await new Promise((res) => setTimeout(res, 400));
       const r = seenReceipts.get(h);
-      const rc = await rpc2('eth_getTransactionReceipt', [h]).catch(() => null);
-      if (!rc || rc.status !== r.status || rc.blockNumber !== r.block) bad.push(h);
+      let same = false;
+      for (let k = 0; k < 4 && !same; k++) {
+        await new Promise((res) => setTimeout(res, 1000 * 2 ** Math.min(k, 2)));
+        const rc = await rpc2('eth_getTransactionReceipt', [h]).catch(() => null);
+        same = !!rc && rc.status === r.status && rc.blockNumber === r.block;
+      }
+      if (!same) bad.push(h);
     }
     check(bad.length === 0, `second node: ${all.length - bad.length} of ${all.length} EVM receipts above have the same status and block on both nodes${bad.length ? ` (differ: ${bad.slice(0, 5).map((h) => h.slice(0, 12)).join(', ')})` : ''}`);
   } catch (e) { check(false, `second node not readable (${e.message})`); }
