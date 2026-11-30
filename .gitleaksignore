@@ -1,3 +1,6 @@
 # Public EVM addresses in the own-accounts lists (not secrets); flagged only because the label contained "key".
 83f651ce5f0e0c33eca430b4131dcacb31cae9ed:backend/config/own-accounts.json:generic-api-key:443
 83f651ce5f0e0c33eca430b4131dcacb31cae9ed:frontend/src/data/own.json:generic-api-key:443
+# Public on-chain recipient key hashes (getLink(id).recipientKeyHash) in the outside Confirmed claims evidence (not secrets); flagged only because the field name contains "Key".
+ce34b59eccc440ad07ebc90c95ce7daeea8debc1:docs/evidence/outside-confirmed-v52.json:generic-api-key:28
+ce34b59eccc440ad07ebc90c95ce7daeea8debc1:docs/evidence/outside-confirmed-v52.json:generic-api-key:95
