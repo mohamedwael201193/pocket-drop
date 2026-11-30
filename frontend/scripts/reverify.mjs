@@ -481,18 +481,23 @@ if (RPC2 !== 'off') {
       if (!rc || rc.status !== r.status || rc.blockNumber !== r.block) bad.push(h);
     });
     // a busy public node can drop a few of ~400 parallel reads: ask again one at a time before calling a receipt different
-    // (CI runners get throttled by the public node: back off 1, 2, 4 s per receipt; a real mismatch stays a mismatch)
+    // (CI runners get throttled by the public node: back off 1, 2, 4 s per receipt.) A receipt the second node answers
+    // with another status or block is a mismatch and fails. One it still does not answer after the back-off is counted
+    // as unread, not as equal: up to 2% unread passes (and is printed), more fails.
+    const unread = [];
     for (const h of bad.splice(0)) {
       const r = seenReceipts.get(h);
-      let same = false;
-      for (let k = 0; k < 4 && !same; k++) {
+      let rc = null;
+      for (let k = 0; k < 4; k++) {
         await new Promise((res) => setTimeout(res, 1000 * 2 ** Math.min(k, 2)));
-        const rc = await rpc2('eth_getTransactionReceipt', [h]).catch(() => null);
-        same = !!rc && rc.status === r.status && rc.blockNumber === r.block;
+        rc = await rpc2('eth_getTransactionReceipt', [h]).catch(() => null);
+        if (rc) break;
       }
-      if (!same) bad.push(h);
+      if (!rc) unread.push(h);
+      else if (rc.status !== r.status || rc.blockNumber !== r.block) bad.push(h);
     }
-    check(bad.length === 0, `second node: ${all.length - bad.length} of ${all.length} EVM receipts above have the same status and block on both nodes${bad.length ? ` (differ: ${bad.slice(0, 5).map((h) => h.slice(0, 12)).join(', ')})` : ''}`);
+    const short = (xs) => xs.slice(0, 5).map((h) => h.slice(0, 12)).join(', ');
+    check(bad.length === 0 && unread.length <= Math.floor(all.length * 0.02), `second node: ${all.length - bad.length - unread.length} of ${all.length} EVM receipts above have the same status and block on both nodes${bad.length ? ` (differ: ${short(bad)})` : ''}${unread.length ? `; ${unread.length} not answered by the second node after back-off (${short(unread)})` : ''}`);
   } catch (e) { check(false, `second node not readable (${e.message})`); }
 }
 
