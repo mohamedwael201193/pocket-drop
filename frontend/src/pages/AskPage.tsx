@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Fingerprint, Mono, Notice, Page, PageTitle, Pill, SourceBadge, TxLink } from '../components/ui';
+import { Button, Fingerprint, Mono, Notice, Page, PageTitle, Pill, Skel, SourceBadge, TxLink } from '../components/ui';
+import { BusySteps } from '../components/busySteps';
 import { ConnectChoices } from '../components/account';
 import { useAccount, useKeyAccount, usePocketView } from '../lib/account';
 import { PAY_STATUS_TEXT, cancelRequest, noteHashOf, payRequest, readRequest, ZERO32 } from '../lib/ask';
@@ -54,7 +55,14 @@ export default function AskPage() {
         Someone asked you for QOR from their Pocket. This page reads the request from the chain; the link only carries its number.
       </PageTitle>
       {id === null && <Notice tone="error" testId="ask-bad">This link has no valid request number.</Notice>}
-      {isLoading && <p className="text-sm text-zinc-500">Reading request #{raw} from Diana…</p>}
+      {isLoading && (
+        // Same shape as the request card, so nothing jumps when the chain answers.
+        <section className="rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="ask-loading">
+          <div className="flex items-baseline justify-between gap-2"><Skel w="9rem" h="2.25rem" label={`Reading request #${raw} from Diana`} /><Skel w="4rem" h="1.25rem" /></div>
+          <div className="mt-5 space-y-2"><Skel w="100%" h="0.9rem" /><Skel w="70%" h="0.9rem" /><Skel w="55%" h="0.9rem" /></div>
+          <p className="mt-4 text-sm text-zinc-500">Reading request #{raw} from Diana…</p>
+        </section>
+      )}
       {error && <Notice tone="error">{explainError(error)}</Notice>}
       {id !== null && !isLoading && !error && !r && <Notice tone="warn" testId="ask-missing">There is no request #{String(id)} on {env === 'lab' ? 'the lab contracts' : 'Pocket Drop'}.</Notice>}
       {r && (
@@ -105,7 +113,7 @@ export default function AskPage() {
                     <input type="checkbox" data-testid="ask-heard" checked={heard} onChange={(e) => setHeard(e.target.checked)} className="mt-1" />
                     The person read me these 4 words on a call or in person.
                   </label>
-                  <div className="mt-3"><Button data-testid="ask-pay" busy={busy === 'pay'} disabled={!canPay} onClick={() => act('pay', () => payRequest(ctx!, r.id, r.amount))}>Pay request #{String(r.id)} ({fmtQor(r.amount)} QOR)</Button></div>
+                  <div className="mt-3"><Button data-testid="ask-pay" busy={busy === 'pay'} disabled={!canPay} onClick={() => act('pay', () => payRequest(ctx!, r.id, r.amount))}>Pay request #{String(r.id)} ({fmtQor(r.amount)} QOR)</Button><BusySteps active={busy === 'pay'} testId="ask-pay-progress" /></div>
                 </>
               )}
             </section>
@@ -114,11 +122,11 @@ export default function AskPage() {
             <section className="rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="ask-own-box">
               <h2 className="font-serif text-xl text-zinc-900">This is your request</h2>
               <p className="mt-1 text-sm text-zinc-600">Share this page's link. You can cancel it while nobody has paid.</p>
-              <div className="mt-3"><Button variant="secondary" data-testid="ask-cancel" busy={busy === 'cancel'} disabled={!ctx || !owned || !key.ready || !!busy || !sameEnv} onClick={() => act('cancel', () => cancelRequest(ctx!, r.id))}>Cancel request #{String(r.id)}</Button></div>
+              <div className="mt-3"><Button variant="secondary" data-testid="ask-cancel" busy={busy === 'cancel'} disabled={!ctx || !owned || !key.ready || !!busy || !sameEnv} onClick={() => act('cancel', () => cancelRequest(ctx!, r.id))}>Cancel request #{String(r.id)}</Button><BusySteps active={busy === 'cancel'} testId="ask-cancel-progress" /></div>
             </section>
           )}
           {err && <Notice tone="error" testId="ask-act-error">{err}</Notice>}
-          {tx && <p className="font-mono text-xs text-zinc-600" data-testid="ask-act-done">{tx.what === 'pay' ? `Pay request #${String(r.id)}` : `Cancel request #${String(r.id)}`} mined: <TxLink hash={tx.res.txHash} check testId="ask-act-tx" /> <SourceBadge kind="LIVE" /></p>}
+          {tx && <p className="notice-in step-done rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-3 font-mono text-xs text-emerald-950" role="status" data-testid="ask-act-done">{tx.what === 'pay' ? `Pay request #${String(r.id)}` : `Cancel request #${String(r.id)}`} mined: <TxLink hash={tx.res.txHash} check testId="ask-act-tx" /> <SourceBadge kind="LIVE" /></p>}
         </div>
       )}
     </Page>
