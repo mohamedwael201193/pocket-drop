@@ -297,7 +297,7 @@ More screens: [Pocket](docs/readme/screens/pocket.png) · [Proof](docs/readme/sc
 
 **What Pocket Drop does.** A sender funds a one-time link. The person who opens it gets a key and a Pocket in their browser, binds the link to that key on chain, and claims into their Pocket. The link's drip pays for their key registration, and the relayer pays EVM gas, so they need no QOR to start. In Confirmed mode, the default, the sender checks 4 words of the recipient's key before any money moves.
 
-**How we show it holds.** We published the classical keys of five bait Pockets on [`/qday`](https://pocket-drop.vercel.app/qday) and attack them every hour. The money is still there.
+**How we show it holds.** We published the classical keys of five bait Pockets on [`/qday`](https://pocket-drop.vercel.app/qday) and attack them every hour. The money is still there. We sent a Confirmed link from a real phone as a real text message and claimed it on v5.2 ([Real test](#real-test-real-phone-real-sms)), ran the same link through an interceptor and watched the chain refuse its claim ([For judges](#for-judges-in-60-seconds)), and anyone can re-read every recorded transaction from Diana with one command ([Verify it yourself](#verify-it-yourself)).
 
 ## Manual
 
