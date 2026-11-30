@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import LandingPage from '../src/landing/LandingPage';
 import Rest from '../src/landing/Rest';
-import { LiveCtx, SNAPSHOT, derive } from '../src/landing/live';
+import { LiveCtx, SNAPSHOT, derive, mergeLive } from '../src/landing/live';
 import { COUNTS, FOUNDRY, REVERIFY, TXS } from '../src/landing/data/recorded';
 import v4 from '../src/data/v4.json';
 import tests from '../src/data/tests.json';
@@ -41,6 +41,13 @@ describe('landing renders with the API down', () => {
     expect(text(h)).toContain('loads from the API');
     const src = readFileSync(resolve(__dirname, '../src/landing/sections/Break.tsx'), 'utf8');
     expect(src).not.toMatch(/[0-9a-f]{64}/i);
+  });
+  it('health and qday alone make the page live; the counts keep their snapshot label until /api/stats answers', () => {
+    const h = { ok: true, headBlock: '9', time: 't', relay: { mode: 'hybrid', classicalPathOpen: false } };
+    const a = mergeLive(SNAPSHOT, h, { baits: [] }, null);
+    expect(a).toMatchObject({ source: 'live', countsSource: 'snapshot', headBlock: 9, pockets: SNAPSHOT.pockets });
+    const b = mergeLive(a, h, { baits: [] }, { ok: true, v4: { prod: { pockets: 7, drops: { claimed: 2, created: 3 }, pools: { created: 1, slotsClaimed: 5 } } } });
+    expect(b).toMatchObject({ source: 'live', countsSource: 'live', pockets: 7, linksClaimed: 2, slotsClaimed: 5 });
   });
   it('a live API answer switches the source to live', () => {
     const live = derive({ ok: true, headBlock: '123', relay: { mode: 'hybrid', classicalPathOpen: false } }, { v4: { prod: { pockets: 2, drops: { claimed: 1, created: 3 }, pools: { created: 1, slotsClaimed: 4 } } } }, { baits: [] }, 'live', 'now');

@@ -16,7 +16,7 @@ export function LiveStrip() {
           <div className="pd-strip__item pd-strip__item--q"><span className="pd-num">{intact}<small>/{l.baits.length || 5}</small></span><span>bait Pockets untouched</span></div>
         </div>
         <p className="pd-strip__note">
-          <Tag kind={l.source === 'live' ? 'LIVE' : 'SNAPSHOT'} /> From the v5 and v4 contracts on Diana testnet. Most accounts are ours or test runs; <Link to="/radar">Radar lists every one</Link>.
+          <Tag kind={l.countsSource === 'live' ? 'LIVE' : 'SNAPSHOT'} /> From the v5 and v4 contracts on Diana testnet. Most accounts are ours or test runs; <Link to="/radar">Radar lists every one</Link>.
         </p>
       </div>
     </section>
