@@ -11,6 +11,7 @@ import { PowerMap, pocketEnv } from '../components/powers';
 import { useQuery } from '@tanstack/react-query';
 import type { Hex } from 'viem';
 import { envLabel, isProdLike, RELAYER_ADDRESS } from '../lib/v4';
+import { accountFacts, cosmosAddressOf } from '../lib/chain';
 
 const isAddr = (s: string) => /^0x[0-9a-fA-F]{40}$/.test(s.trim());
 
@@ -18,8 +19,30 @@ function PocketView({ address }: { address: Hex }) {
   const q = useQuery({ queryKey: ['pocket-env', address], queryFn: () => pocketEnv(address) });
   if (q.isLoading) return <p className="text-sm text-zinc-600" data-testid="check-busy">Looking the address up in both Pocket factories…</p>;
   if (q.error) return <Notice tone="error" testId="check-error">{(q.error as Error).message}</Notice>;
-  if (!q.data) return <Notice tone="info" testId="check-not-pocket">Neither Pocket factory deployed this address, so it is not a Pocket (or not deployed yet: a Pocket is deployed by its first drop or spend).</Notice>;
-  return <PowerMap env={q.data} address={address} />;
+  if (!q.data) return (
+    <div className="space-y-3">
+      <Notice tone="info" testId="check-not-pocket">Neither Pocket factory deployed this address, so it is not a Pocket (or not deployed yet: a Pocket is deployed by its first drop or spend).</Notice>
+      <AccountView address={address} />
+    </div>
+  );
+  return <><PowerMap env={q.data} address={address} /><AccountView address={address} /></>;
+}
+
+/** Plain account facts read from Diana in this browser: the qor1 form, contract code or not, balance. Public explorers open on
+ *  mainnet and take no network parameter (docs.qorechain.io/dashboard/explorer), so the app shows these itself. */
+function AccountView({ address }: { address: Hex }) {
+  const q = useQuery({ queryKey: ['account-facts', address], queryFn: () => accountFacts(address) });
+  return (
+    <section className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5" data-testid="check-account">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold text-zinc-900">Account on Diana testnet</h2><SourceBadge kind="LIVE" title="Read from the chain on this visit" /></div>
+      <dl className="mt-2 divide-y divide-zinc-100">
+        <Row k="EVM address"><Mono className="text-xs">{address}</Mono> <CopyButton text={address} /></Row>
+        <Row k="Native address"><Mono className="text-xs">{cosmosAddressOf(address)}</Mono></Row>
+        <Row k="Kind">{q.data ? (q.data.contract ? `contract (${q.data.codeBytes.toLocaleString('en-US')} bytes of code)` : 'account (no contract code)') : q.error ? 'could not read' : '…'}</Row>
+        <Row k="Balance">{q.data ? `${q.data.balance} QOR` : q.error ? 'could not read' : '…'}</Row>
+      </dl>
+    </section>
+  );
 }
 
 const WHO: Record<SigCheck['who'], string> = {

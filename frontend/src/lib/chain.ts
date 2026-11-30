@@ -27,3 +27,10 @@ export async function chainNow(): Promise<number> {
   try { return Number((await pub.getBlock()).timestamp); } catch { return Math.floor(Date.now() / 1000); }
 }
 export const getBalance = (address: Hex) => pub.getBalance({ address });
+
+/** Code size and balance of any address (contract or account), for the /check address view. */
+export async function accountFacts(address: Hex): Promise<{ contract: boolean; codeBytes: number; balance: string }> {
+  const [code, bal] = await Promise.all([pub.getCode({ address }), pub.getBalance({ address })]);
+  const codeBytes = code && code !== '0x' ? (code.length - 2) / 2 : 0;
+  return { contract: codeBytes > 0, codeBytes, balance: formatEther(bal) };
+}
