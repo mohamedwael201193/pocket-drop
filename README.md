@@ -71,7 +71,17 @@ https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
 
 ## Outside testers
 
-**15** distinct external addresses have used the v5.2 production contracts. All 15 are public-pool claimers on pool **s5**. The same scan found no external Pocket owner, drop sender, drop recipient or pool host. An address is **External** when it is not in [`backend/config/own-accounts.json`](backend/config/own-accounts.json) (434 team accounts). The list below is **RECORDED**. Anyone can re-check a hash on [`/check`](https://pocket-drop.vercel.app/check), or run `npx vite-node scripts/list-external.ts` from `backend/`. The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
+**15** distinct external addresses have used the v5.2 production contracts, all as public-pool claimers on pool **s5**. Split by role (LIVE from [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) `v4.prod.distinctAccounts`, checked 30 Nov 2026 18:29 UTC / 20:29 Cairo):
+
+| Role on v5.2 production | External | Team (TEAM-RUN) |
+|---|---|---|
+| Pool claimers | 15 | 4 |
+| Link recipients (personal links) | 0 | 11 |
+| Drop senders | 0 | 7 |
+| Pocket owners (deployed Pockets) | 0 | 15 |
+| Pool hosts | 0 | 3 |
+
+So far no one outside the team has sent or received a personal link. An address is **External** when it is not in [`backend/config/own-accounts.json`](backend/config/own-accounts.json) (434 team accounts). The list below is **RECORDED**. Anyone can re-check a hash on [`/check`](https://pocket-drop.vercel.app/check), or run `npx vite-node scripts/list-external.ts` from `backend/`. The same list is in [`frontend/evidence/outside-testers.json`](frontend/evidence/outside-testers.json) and on [`/proof/testers`](https://pocket-drop.vercel.app/proof/testers). Live counts, including later claims, are on [`/radar`](https://pocket-drop.vercel.app/radar).
 
 They are claims on v5.2 production `DropPool` [`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://explore.qore.network/address/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9), pool **s5**: 20 slots of 0.5 QOR, hosted by a team Pocket (TEAM-RUN host). `getPool(5).taken` on Diana was 15, matching these 15 claims. No later pool has been opened (pool count is still 5; s4 is closed with 0 taken).
 
