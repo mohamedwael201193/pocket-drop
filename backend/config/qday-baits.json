@@ -93,11 +93,11 @@
     },
     {
       "id": "B5",
-      "description": "Counterfactual: not deployed yet, 0.2 QOR waits at the predicted address; deploying it pins the real registered key",
+      "description": "Plain, deployed last: no guardians, daily limit 0.05 QOR; funded while counterfactual, then deployed through the same router (30 Nov 2026)",
       "keyAccount": "0xaD127D5b5e7013038428ccdB4c5Dc1C6eDeB8464",
       "keyAccountCosmos": "qor145f86k67wqfs8ppgend5chwpcmk7hpryjm8qqr",
       "pocket": "0xa5BFb1edE77C41d91450a0a918D3d5775a178f24",
-      "deployed": false,
+      "deployed": true,
       "config": {
         "owner": "0xaD127D5b5e7013038428ccdB4c5Dc1C6eDeB8464",
         "guardians": [],
@@ -181,6 +181,10 @@
     {
       "hash": "0x78be4db118a0b0bb6eed9c31a3cc50f159a4bcaaabd9929320cf3b0847f11671",
       "step": "B4 setup: sender Pocket S confirms B4's key for drop p23"
+    },
+    {
+      "hash": "0x79e998ecc8df58af84f5c2d2ad3ecac62cbe2c64d53163b9b3e5e4680b9875a0",
+      "step": "B5 Pocket deployed through the prod router (submitter X)"
     }
   ],
   "before": {
