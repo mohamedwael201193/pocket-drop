@@ -5,6 +5,7 @@
 // cannot drift apart: `describeIntent(...).digest` is what gets signed.
 import { decodeAbiParameters, formatEther, type Hex } from 'viem';
 import { ACT, CHAIN_ID, intentDigest, pqMessageText } from './intents';
+import askData from '../data/ask.json';
 
 export interface ClearLine { k: string; v: string }
 export interface ClearIntent { title: string; lines: ClearLine[]; digest: Hex; signedText: string }
@@ -13,6 +14,11 @@ const NAMES: Record<string, string> = Object.fromEntries(Object.entries(ACT).map
 const qor = (wei: bigint) => `${formatEther(wei)} QOR (${wei} wei)`;
 const when = (s: bigint) => (s > 0n && s < 10n ** 11n ? `${new Date(Number(s) * 1000).toISOString().replace('.000Z', 'Z')} (unix ${s})` : `unix ${s}`);
 const dec = (types: string[], data: Hex) => decodeAbiParameters(types.map((type) => ({ type })) as never, data) as readonly unknown[];
+
+/** Ask by link: PocketRequest addresses. A createDrop / cancelDrop aimed at one of them is an ask, a payment of a
+ *  request or a request cancel, and is shown as that, never as "create a drop". */
+const ASK_CONTRACTS = new Set(Object.values(askData.instances).map((i) => i.address.toLowerCase()));
+const isAskContract = (a: string) => ASK_CONTRACTS.has(a.toLowerCase());
 
 /** Decode one owner intent into readable lines. Throws on an unknown action or params that do not decode. */
 export function describeIntent(a: { action: Hex; vault: Hex; nonce: bigint; deadline: bigint; params: Hex; chainId?: bigint }): ClearIntent {
@@ -30,6 +36,19 @@ export function describeIntent(a: { action: Hex; vault: Hex; nonce: bigint; dead
     case 'VETO_RECOVERY': title = 'Stop a pending guardian recovery'; break;
     case 'CREATE_DROP': {
       const [drop, lk, mode, expiry, drip, fee, value] = dec(['address', 'bytes32', 'uint8', 'uint64', 'uint96', 'uint96', 'uint256'], a.params) as [Hex, Hex, number, bigint, bigint, bigint, bigint];
+      if (isAskContract(drop) && mode === 0x41) {
+        title = 'Ask for QOR by link';
+        lines.push({ k: 'Request contract (PocketRequest)', v: drop }, { k: 'Amount you ask for', v: qor(drip) }, { k: 'Leaving your Pocket now', v: qor(value) },
+          { k: 'Request expires', v: when(expiry) }, { k: 'Note hash (keccak256 of your note)', v: lk },
+          { k: 'Rule', v: 'payments land only in this Pocket, and only while it keeps your current post-quantum key' });
+        break;
+      }
+      if (isAskContract(drop) && mode === 0x50) {
+        title = `Pay request #${BigInt(lk)}`;
+        lines.push({ k: 'Request contract (PocketRequest)', v: drop }, { k: 'Request id', v: String(BigInt(lk)) }, { k: 'Amount you pay', v: qor(value) },
+          { k: 'Amount the request must ask for', v: qor(drip) }, { k: 'Goes to', v: 'the Pocket that made request #' + String(BigInt(lk)) + ' (fixed on chain)' });
+        break;
+      }
       title = 'Create a payment link';
       lines.push({ k: 'Drop contract', v: drop }, { k: 'Mode', v: mode === 0 ? 'Confirmed (you approve the recipient key)' : 'Open (first valid claimer)' },
         { k: 'Link amount', v: qor(value - drip - fee) }, { k: 'Starter gas for recipient', v: qor(drip) }, { k: 'Delivery fee', v: qor(fee) },
@@ -37,7 +56,7 @@ export function describeIntent(a: { action: Hex; vault: Hex; nonce: bigint; dead
       break;
     }
     case 'CONFIRM_DROP': { const [drop, id, kh] = dec(['address', 'uint256', 'bytes32'], a.params) as [Hex, bigint, Hex]; title = 'Confirm who receives a link'; lines.push({ k: 'Drop contract', v: drop }, { k: 'Link id', v: String(id) }, { k: 'Recipient key hash', v: kh }); break; }
-    case 'CANCEL_DROP': { const [drop, id] = dec(['address', 'uint256'], a.params) as [Hex, bigint]; title = 'Cancel a link and take the money back'; lines.push({ k: 'Drop contract', v: drop }, { k: 'Link id', v: String(id) }); break; }
+    case 'CANCEL_DROP': { const [drop, id] = dec(['address', 'uint256'], a.params) as [Hex, bigint]; if (isAskContract(drop)) { title = `Cancel your request #${id}`; lines.push({ k: 'Request contract (PocketRequest)', v: drop }, { k: 'Request id', v: String(id) }); break; } title = 'Cancel a link and take the money back'; lines.push({ k: 'Drop contract', v: drop }, { k: 'Link id', v: String(id) }); break; }
     case 'CREATE_POOL': {
       const [pool, lk, slots, per, expiry] = dec(['address', 'bytes32', 'uint32', 'uint96', 'uint64'], a.params) as [Hex, Hex, number, bigint, bigint];
       title = 'Create a shared pool link';
