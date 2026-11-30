@@ -1,12 +1,12 @@
 {
   "note": "Single source of truth for the headline numbers in README.md, llms.txt and the landing. test/numbers.test.ts fails CI when any of them drifts. Update here first, then the docs.",
   "reverify": {
-    "passed": 848,
+    "passed": 862,
     "failed": 0,
     "evm": 419,
-    "cosmos": 204,
+    "cosmos": 214,
     "ranOn": "30 Nov 2026",
-    "ranAtUtc": "2026-11-30T21:59:00Z"
+    "ranAtUtc": "2026-11-30T23:37:00Z"
   },
   "ownAccounts": 454,
   "v52Accounts": {
