@@ -38,7 +38,7 @@
 
 **Everything below is on the QoreChain Diana testnet** (EVM chain id 9800, Cosmos chain id `qorechain-diana`). The QOR there has no monetary value. Track: Post-Quantum dApp.
 
-**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [Ask by link (new, 30 Nov 2026)](#ask-by-link-new-30-nov-2026) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
+**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [Ask by link (new, 30 Nov 2026)](#ask-by-link-new-30-nov-2026) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Real test: outside Confirmed claims](#real-test-outside-confirmed-claims) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
 
 ## For judges in 60 seconds
 
@@ -191,6 +191,25 @@ An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 202
 | 5 | Claim s16 | 11,046,773 | 20:01:47 / 22:01:47 | [`AD60AE84…`](https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B) |
 
 From slot to claim: 5 min 38 s. The relayer paid every network fee; the phone never needed QOR for gas.
+
+### Real test: outside Confirmed claims
+
+**2** people outside the team's accounts each claimed a personal Confirmed link on v5.2 production from their own phone, 1 Dec 2026 01:16-01:29 Cairo (30 Nov 23:16-23:29 UTC). Each one opened the link, read their 4 words back to the sender, the sender compared them with the key bound on chain and confirmed by ML-DSA-87 intent, and the 2 QOR was claimed into their Pocket address. TEAM-RUN: the sender Pocket `0x495088C8…b5Eb` is the team's (owned by the team deployer key) and the relayer submitted the bind, confirm and claim; the recipients' accounts are not in [`own-accounts.json`](backend/config/own-accounts.json). Recorded in [`docs/evidence/outside-confirmed-v52.json`](docs/evidence/outside-confirmed-v52.json) (no link keys); `node frontend/scripts/reverify.mjs` re-checks every hash and reads both links LIVE as Claimed (section "outside Confirmed claims").
+
+| Link | 4 words | Step | Diana height | Time (UTC / Cairo) | Transaction |
+|---|---|---|---|---|---|
+| s20 | SOFT KIT WINDOW SUCH | Link created by the team Pocket, 2 QOR | 11,054,571 | 23:11:23 / 01:11:23 | [`2D057547…`](https://pocket-drop.vercel.app/check/2D05754737E0A6884C69EF79A7712A7E42B91B7B4F7B0D8C3841354725468FAB) |
+| s20 | | Opened on the recipient's phone: bind | 11,054,775 | 23:16:20 / 01:16:20 | [`A919AA6B…`](https://pocket-drop.vercel.app/check/A919AA6B9674F25ABD87E71560CD141714FE55F2FDC0BB7860E34C52CD0DAA68) |
+| s20 | | Recipient's ML-DSA-87 key registered | 11,054,778 | 23:16:25 / 01:16:25 | [`1CD08AC9…`](https://pocket-drop.vercel.app/check/1CD08AC9D930B297C0C8255C4342E391F47B65B060BCD8826A9A8B06A7F947BA) |
+| s20 | | Words match: sender confirms | 11,054,837 | 23:17:51 / 01:17:51 | [`152B4199…`](https://pocket-drop.vercel.app/check/152B41997B71AFEDA1968868241F9434BF9C1B92AB6E1FD945A108352B7C6735) |
+| s20 | | Claimed: 2 QOR to `0x5E116886…fF63` | 11,054,841 | 23:17:57 / 01:17:57 | [`40A0FDFF…`](https://pocket-drop.vercel.app/check/40A0FDFFABB5306E6953F41F113AFF4D95BDD760507B3653067619C35F60AD04) |
+| s21 | FURY SPEND WELCOME CIVIL | Link created by the team Pocket, 2 QOR | 11,054,575 | 23:11:29 / 01:11:29 | [`59ECB817…`](https://pocket-drop.vercel.app/check/59ECB817C7E14A417D0135AC612F6C5519C6966BE270385890048BD5120914E1) |
+| s21 | | Opened on the recipient's phone: bind | 11,055,248 | 23:27:49 / 01:27:49 | [`4D59BE2B…`](https://pocket-drop.vercel.app/check/4D59BE2BD578AC0D5C50AA570FCA42A141C31B1D114142737528B50EC43746FD) |
+| s21 | | Recipient's ML-DSA-87 key registered | 11,055,251 | 23:27:53 / 01:27:53 | [`58D3FCFE…`](https://pocket-drop.vercel.app/check/58D3FCFEED9A1D560B069DB26A622CFD6E26599A6300A4DFEB19DA77BEDF340D) |
+| s21 | | Words match: sender confirms | 11,055,290 | 23:28:50 / 01:28:50 | [`8F80C9FF…`](https://pocket-drop.vercel.app/check/8F80C9FF151FCC0690D25C626BBCF03591DB7FD3CBB397B55FDE8C563384B2E3) |
+| s21 | | Claimed: 2 QOR to `0xC1cdAE3A…7ed4` | 11,055,293 | 23:28:54 / 01:28:54 | [`038933B2…`](https://pocket-drop.vercel.app/check/038933B24E2FD8B9214757CEC3B17ED08642AA6EE4354867D77BE5F8B8D3C596) |
+
+From bind to claim: 1 min 37 s (s20) and 1 min 5 s (s21). The recipients never needed QOR for gas: the sender prepaid the delivery fee (0.38 QOR) and the 0.1 QOR key setup in each link.
 
 ### Deliver anywhere
 
