@@ -72,6 +72,8 @@ export interface EnvStats {
   /** Every distinct address that used this instance in any role (lowercase), and the distinct count per role. Any test that happened counts. */
   accounts: string[];
   roles: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
+  /** Of `roles`, the accounts outside the team's list (not in own-accounts.json). TEAM-RUN accounts are never counted as outside. */
+  rolesOutside: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
 }
 
 /** Distinct external accounts across several instances: the union of their `externalAccounts`. */
@@ -175,6 +177,7 @@ export async function envStats(env: Env): Promise<EnvStats> {
   const eras = await keyEras(deployed, (a) => pub.getBalance({ address: a }));
   return {
     keyEras: eras, externalAccounts: [...ext].sort(), accounts: [...everyone].sort(),
+    rolesOutside: Object.fromEntries(Object.entries(roleSets).map(([k, v]) => [k, [...v].filter((x) => !isOwnAddress(x)).length])) as EnvStats['rolesOutside'],
     roles: { pocketOwners: roleSets.pocketOwners.size, dropSenders: roleSets.dropSenders.size, dropRecipients: roleSets.dropRecipients.size, poolHosts: roleSets.poolHosts.size, poolClaimers: roleSets.poolClaimers.size },
     env, pockets: deployed.length, pocketsOwn,
     drops: { created: created.length, bound: bound.length, confirmed: confirmed.length, claimed: claimed.length, cancelled: cancelled.length },

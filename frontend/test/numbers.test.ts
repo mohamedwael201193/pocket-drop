@@ -28,15 +28,24 @@ describe('numbers drift (src/data/numbers.json is the source)', () => {
     const own = JSON.parse(read('backend/config/own-accounts.json')) as { accounts: Record<string, unknown> };
     expect(Object.keys(own.accounts).length).toBe(numbers.ownAccounts);
   });
-  it('accounts per role: one total per role in README and llms.txt, no team/external split', () => {
-    const a = numbers.v52Accounts;
-    for (const [label, n] of [['Pool claimers', a.poolClaimers], ['Link recipients (personal links)', a.dropRecipients], ['Drop senders', a.dropSenders], ['Pocket owners (deployed Pockets)', a.pocketOwners], ['Pool hosts', a.poolHosts]] as const) {
-      expect(README).toContain(`| ${label} | ${n} |`);
+  it('accounts per role: one total per role plus the "outside the team" column, in README and llms.txt', () => {
+    const a = numbers.v52Accounts; const o = a.outside;
+    expect(README).toContain("| Role on v5.2 production | Accounts | of which outside the team's accounts |");
+    for (const [label, n, out] of [['Pool claimers', a.poolClaimers, o.poolClaimers], ['Link recipients (personal links)', a.dropRecipients, o.dropRecipients], ['Drop senders', a.dropSenders, o.dropSenders], ['Pocket owners (deployed Pockets)', a.pocketOwners, o.pocketOwners], ['Pool hosts', a.poolHosts, o.poolHosts]] as const) {
+      expect(README).toContain(`| ${label} | ${n} | ${out} |`);
+      expect(out).toBeLessThanOrEqual(n);
     }
-    expect(README).toContain(`**${a.all}** distinct accounts have used the v5.2 production contracts`);
-    expect(LLMS).toContain(`${a.all} in total; ${a.poolClaimers} pool claimers, ${a.dropRecipients} link recipients, ${a.dropSenders} drop senders, ${a.pocketOwners} Pocket owners, ${a.poolHosts} pool hosts`);
-    expect(README).not.toMatch(/\| External \||Team \(TEAM-RUN\)|distinct external/);
-    expect(LLMS).not.toMatch(/external addresses/);
+    expect(README).toContain(`**${a.all}** distinct accounts have used the v5.2 production contracts, **${o.all}** of them outside the team's accounts`);
+    expect(LLMS).toContain(`${a.all} in total, ${o.all} outside the team's accounts; ${a.poolClaimers} pool claimers (${o.poolClaimers} outside), ${a.dropRecipients} link recipients (${o.dropRecipients} outside), ${a.dropSenders} drop senders (${o.dropSenders} outside), ${a.pocketOwners} Pocket owners (${o.pocketOwners} outside), ${a.poolHosts} pool hosts (${o.poolHosts} outside)`);
+  });
+  it('the honest lines stay: no outside personal links yet (while the counts say so), TEAM-RUN never counted as outside', () => {
+    const o = numbers.v52Accounts.outside;
+    if (o.dropSenders === 0 && o.dropRecipients === 0) {
+      for (const doc of [README, LLMS]) expect(doc).toContain('No one outside the team has sent or received a personal link yet.');
+    }
+    expect(README).toMatch(/TEAM-RUN accounts are listed there and are never counted as outside/);
+    expect(LLMS).toContain('TEAM-RUN accounts are never counted as outside');
+    expect(README).toContain(`(${numbers.ownAccounts} team and test accounts)`);
   });
   it('the recorded public-pool claims list matches numbers.json', () => {
     const t = JSON.parse(read('frontend/src/data/outside-testers.json')) as { claims: unknown[] };

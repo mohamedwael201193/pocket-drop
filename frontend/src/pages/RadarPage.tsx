@@ -5,7 +5,7 @@ import { Notice, SourceBadge, TxLink, cx } from '../components/ui';
 import { Dash, Reveal } from '../components/bits';
 import { Stage } from '../components/stage';
 import { CountUp } from '../components/alive';
-import { compareWithApi, distinctAccounts, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats } from '../lib/radar';
+import { compareWithApi, distinctAccounts, distinctExternal, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats } from '../lib/radar';
 import { API_BASE, addrUrl } from '../lib/config';
 import { CURRENT_VERSION, INST, genOf, isProdLike, type Env } from '../lib/v4';
 import { useHealth } from '../lib/queries';
@@ -48,10 +48,11 @@ function Bar({ label, value, max, tone = 'bg-zinc-900' }: { label: string; value
   );
 }
 
-const RoleRow = ({ label, n }: { label: string; n: number }) => (
-  <div className="flex items-center justify-between gap-3 border-b border-zinc-100 py-2 text-sm last:border-0" data-testid="role-row">
+const RoleRow = ({ label, n, out }: { label: string; n: number; out: number }) => (
+  <div className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-zinc-100 py-2 text-sm last:border-0" data-testid="role-row">
     <span className="text-zinc-700">{label}</span>
-    <span className="font-mono text-sm text-zinc-900">{n}</span>
+    <span className="w-14 text-right font-mono text-sm text-zinc-900">{n}</span>
+    <span className="w-20 text-right font-mono text-sm text-emerald-800" title="Not in backend/config/own-accounts.json">{out}</span>
   </div>
 );
 
@@ -79,11 +80,12 @@ function EnvCard({ s }: { s: EnvStats }) {
       </div>
       <div className="mt-5" data-testid={`${s.env}-roles`}>
         <h3 className="mb-1 text-sm font-semibold text-zinc-900">Accounts per role (each address once per role)</h3>
-        <RoleRow label="Pocket owners" n={s.roles.pocketOwners} />
-        <RoleRow label="Drop senders" n={s.roles.dropSenders} />
-        <RoleRow label="Drop recipients" n={s.roles.dropRecipients} />
-        <RoleRow label="Pool hosts" n={s.roles.poolHosts} />
-        <RoleRow label="Pool claimers" n={s.roles.poolClaimers} />
+        <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-zinc-200 pb-1 text-[11px] text-zinc-500"><span>Role</span><span className="w-14 text-right">Accounts</span><span className="w-20 text-right">of which outside the team&apos;s accounts</span></div>
+        <RoleRow label="Pocket owners" n={s.roles.pocketOwners} out={s.rolesOutside.pocketOwners} />
+        <RoleRow label="Drop senders" n={s.roles.dropSenders} out={s.rolesOutside.dropSenders} />
+        <RoleRow label="Drop recipients" n={s.roles.dropRecipients} out={s.rolesOutside.dropRecipients} />
+        <RoleRow label="Pool hosts" n={s.roles.poolHosts} out={s.rolesOutside.poolHosts} />
+        <RoleRow label="Pool claimers" n={s.roles.poolClaimers} out={s.rolesOutside.poolClaimers} />
       </div>
       {s.recent.length > 0 && (
         <div className="mt-5">
@@ -130,6 +132,7 @@ export default function RadarPage() {
   const roleSum = (s?: EnvStats) => (s ? Object.values(s.roles).reduce((a, b) => a + b, 0) : 0);
   const roleTotal = all.reduce((n, x) => n + roleSum(x.data), 0);
   const accDistinct = distinctAccounts(all.map((x) => x.data));
+  const outDistinct = distinctExternal(all.map((x) => x.data));
   const api = useQuery({ queryKey: ['api-stats'], queryFn: fetchStats, refetchInterval: 120_000, retry: 1 });
   const apiV4 = api.data?.v4 as Record<string, Parameters<typeof compareWithApi>[1]> | undefined;
   const diffs = allIn && apiV4 ? (['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as const).flatMap((e, i) => compareWithApi(all[i].data!, apiV4[e]).map((d) => `${e} ${d}`)) : null;
@@ -138,7 +141,7 @@ export default function RadarPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8" data-testid="radar">
-      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Every account that used a contract counts, whoever ran it. Nothing is added by hand.</Stage>
+      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Every account that used a contract counts in the totals; accounts listed in the team&apos;s own-accounts file (TEAM-RUN) are never counted as outside. Nothing is added by hand.</Stage>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Reveal>{prod.data ? <EnvCard s={prod.data} /> : <EnvSkeleton env="prod" error={prod.error} />}</Reveal>
@@ -162,7 +165,7 @@ export default function RadarPage() {
       <Reveal>
         <div className={cx(card, 'mt-5')} data-testid="usage">
           <h2 className="font-serif text-2xl text-zinc-900">Accounts that used it</h2>
-          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="accounts-distinct">{allIn ? accDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once. Addresses, not people.</p>
+          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="accounts-distinct">{allIn ? accDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once. Addresses, not people. Of them, <span className="font-mono" data-testid="accounts-outside">{allIn ? outDistinct : '…'}</span> are outside the team&apos;s accounts (not in <code className="font-mono">backend/config/own-accounts.json</code>; TEAM-RUN accounts are never counted as outside).</p>
           <p className="mt-1 text-xs text-zinc-600"><span className="font-mono" data-testid="accounts-roles-total">{allIn ? roleTotal : <span className="inline-block h-3 w-6 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> account roles in total (an account counted once per role: Pocket owner, drop sender, drop recipient, pool host, pool claimer).</p>
         </div>
       </Reveal>

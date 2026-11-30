@@ -47,7 +47,7 @@ export default function TestersPage() {
   return (
     <Page narrow testId="testers-page">
       <PageTitle eyebrow={<>Proof · Public pool testers <SourceBadge kind="RECORDED" /></>} title="Public pool testers">
-        {claims.length} addresses claimed from the v5.2 public pool after the public call on X.
+        {claims.length} addresses outside the team&apos;s accounts claimed from the v5.2 public pool. None of them is in the team&apos;s own-accounts list; TEAM-RUN accounts are never counted as outside.
         Anyone can re-verify each transaction.
       </PageTitle>
 
@@ -98,10 +98,10 @@ export default function TestersPage() {
 
       <section className="mt-5 space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-list">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} pool claimers</h2>
+          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} pool claimers outside the team&apos;s accounts</h2>
           <SourceBadge kind="RECORDED" />
         </div>
-        <p className="text-sm text-zinc-700">All {claims.length} are v5.2 production pool claimers, each a distinct address. Totals per role, over every account, are live on Radar.</p>
+        <p className="text-sm text-zinc-700">All {claims.length} are v5.2 production pool claimers, each a distinct address. No one outside the team has sent or received a personal link yet. Totals per role, with the outside column, are live on Radar.</p>
         <ul className="divide-y divide-zinc-100">
           {claims.map((c, i) => (
             <li key={c.tx} className="space-y-1 py-3" data-testid={`testers-claim-${i}`}>
