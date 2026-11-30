@@ -27,6 +27,35 @@ Pocket Drop was built by its human team (the repository owner) working with an A
 | Documentation | Drafted the README, AUDIT, THREAT_MODEL, KNOWN_ISSUES and this file. | Reviewed by the team; every number links to its source |
 | Audit triage | Read the QCAI reports and proposed a verdict and tests for each finding. | Each verdict names tests that exist and pass |
 
+## Workflow
+
+The work ran as a loop between the owner and AI coding agents, with the owner deciding and the agents building and checking.
+
+1. **Brief.** The owner writes the goal, the rules (testnet only, frozen contracts, labels on every number, no fake users) and what needs approval.
+2. **Plan from evidence.** An agent reads the repo, the live app, the chain and the official QoreChain docs and workshop, then writes an ordered plan with effort, risk and a cut line for each item. Separate agents act as independent reviewers: they score the project on the published rubric, red-team the threat model and look for broken pages. Their reports go to the owner, not into the product.
+3. **Build in small commits.** One agent at a time changes the code, in small commits on `main`, each with its tests.
+4. **Verify before reporting.** No agent's report is accepted without a check: tests run locally and in CI, transaction hashes re-read on Diana (`eth_getTransactionReceipt` status 1, or Cosmos REST code 0 for native txs), live pages and API answers fetched after each deploy, `reverify.mjs` re-run, and a secret scan before every push.
+5. **Hand off.** Every finished item gets a dated entry (time in Cairo, UTC+2) in a private hand-off log: what changed, commits, hashes, test counts, what is left. The next agent starts from that log, not from memory.
+
+## Verification gates
+
+| Gate | What it catches |
+|---|---|
+| CI on every push (contracts, real-crypto ML-DSA-87, live precompiles, frontend, backend, reverify) | regressions, a verifier that accepts everything (mutation check), drift between recorded hashes and the chain |
+| `node frontend/scripts/reverify.mjs` | any recorded transaction that is missing, failed, or not what the docs say |
+| Scheduled jobs (`warm-stats`, `qday-bot`, `refill-relayer`, `renew-window`) | a slow or broken endpoint, an empty relayer, a closed relay window; `warm-stats` fails the run on any non-200 answer |
+| Pre-push secret scan | a key or token in a commit |
+| Pre-send checks in live scripts (for example `PocketFactory.predict`, code and key-hash checks before a deploy) | a wrong parameter that would send funds to the wrong address |
+
+## Examples from the history
+
+- **A silent outage, found and fixed.** A review on 30 Nov 2026 found that `/api/stats` had been timing out (504) since about 28 Nov while the warm-up job still showed green, so the landing page never left its labelled snapshot. Fix: v4 logs up to a recent block are read from a committed snapshot (`backend/config/v4-log-snapshot.json`, written by `backend/scripts/snapshot-v4-logs.ts`) and only newer blocks are scanned; the result was checked to be identical to a full scan (about 0.4 s instead of about 53 s), and the warm-up job now fails on any non-200 answer.
+- **A promised step, delivered with checks.** Bait B5 had been funded at its predicted address but not deployed. `contracts-v4/script/qday/deploy-b5.mjs` checks the predicted address, that no code exists yet and that the registered key hash matches before it sends anything, then re-reads owner, key hash and balance after the deploy.
+
+## What the human contribution is
+
+The owner decided what Pocket Drop is and what it is not, set every rule above, approved every deployment, spend and public message, held every key, and accepted or rejected each result. Agents never posted publicly, never contacted anyone and never touched mainnet.
+
 ## AI inside the product
 
 The app itself has no AI features. The only AI service involved is the organisers' QCAI contract audit, which is required by the track.
