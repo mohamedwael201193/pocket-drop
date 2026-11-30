@@ -34,6 +34,20 @@
 
 **Everything below is on the QoreChain Diana testnet** (EVM chain id 9800, Cosmos chain id `qorechain-diana`). The QOR there has no monetary value. Track: Post-Quantum dApp.
 
+## For judges in 60 seconds
+
+| Question | Answer | Check it |
+|---|---|---|
+| What is it? | Send testnet QOR by link to someone with no wallet. Their browser makes an ML-DSA-87 key and a Pocket (smart account) that only that key can move. | [Live app](https://pocket-drop.vercel.app) |
+| Who checks the post-quantum signature? | The chain. Every spend is an ML-DSA-87 intent verified by the contracts through `pqcVerify` (0x0A01) and `pqcKeyStatus` (0x0A02). No server, verifier or attestation sits in the claim path; the relayer only pays gas and cannot forge an intent. | [`/check`](https://pocket-drop.vercel.app/check) re-runs each signature check in your browser |
+| What if the link is intercepted? | Confirmed mode (in the contracts since the first commit, [`a08689e`](https://github.com/mohamedwael201193/pocket-drop/commit/a08689e), 19 Nov 2026, and the app's default mode): whoever opens the link can bind a key, but the money moves only after the sender confirms four words of that key. | [How it works](docs/MANUAL.md#how-it-works) |
+| Does a leaked classical key move money? | No. Five bait Pockets have their secp256k1 keys **published**; all five are deployed and each holds 0.2 QOR (LIVE). Our hourly bot attacks them; successful thefts so far: 0. | [`/qday`](https://pocket-drop.vercel.app/qday), [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) |
+| Which contracts are live? | v5.2 production on Diana (EVM 9800), deployed 26 Nov 2026, no owner, admin, pause or upgrade: PocketRouter `0xe0a2679ae760a843880489c8cf8da15c00559a88`, PocketFactory `0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`, PocketVault `0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`, PocketDrop `0xf0103854937897d6d117f947046d53fbc66a2639`, DropPool `0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`. | [Contracts](#contracts-on-diana-v52), [`/api/health`](https://pocket-drop-api.vercel.app/api/health) |
+| Who has used it outside the team? | 15 distinct external addresses, all claimers on one team-hosted public pool. Outside use of the personal-link flow (external senders, link recipients, Pocket owners): **none yet**. | [Outside testers](#outside-testers), [`/radar`](https://pocket-drop.vercel.app/radar) |
+| Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM, every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
+
+The full manual (how it works, every proof row, running it locally, repository map) is in [docs/MANUAL.md](docs/MANUAL.md).
+
 ## Demo
 
 https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
