@@ -505,3 +505,15 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes pd-drift-b { to { transform: translate(-20%, -14%) scale(0.9); } }
 .pd-final__h { text-shadow: 0 10px 40px rgba(0, 0, 0, 0.18); }
 @media (prefers-reduced-motion: reduce) { .pd-final__aurora i { animation: none; } }
+
+/* footer: links underline from the left on hover, a back-to-top pill, and an emerald hairline on top */
+.pd-footer { border-top: 1px solid transparent; background-image: linear-gradient(90deg, transparent, rgba(11, 107, 75, 0.35), transparent); background-size: 100% 1px; background-repeat: no-repeat; background-color: var(--pd-paper); }
+.pd-footer__col a { position: relative; width: fit-content; transition: color 0.2s; }
+.pd-footer__col a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--pd-ease); }
+.pd-footer__col a:hover::after, .pd-footer__col a:focus-visible::after { transform: scaleX(1); }
+.pd-footer a:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 3px; border-radius: 4px; }
+.pd-footer__top { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px; border: 1px solid var(--pd-line); border-radius: 999px; font-size: 13px; color: var(--pd-muted); background: #fff; transition: color 0.25s, border-color 0.25s, transform 0.3s var(--pd-ease); }
+.pd-footer__top svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--pd-ease); }
+.pd-footer__top:hover { color: var(--pd-accent); border-color: rgba(11, 107, 75, 0.4); }
+.pd-footer__top:hover svg { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .pd-footer__col a::after, .pd-footer__top, .pd-footer__top svg { transition: none; } }

@@ -14,6 +14,7 @@ export function Footer() {
         <div className="pd-footer__brand">
           <a href="#top" className="pd-nav__brand"><LogoMark size={30} /><span>Pocket Drop</span></a>
           <p>Send QOR by link. The receiver gets a Pocket only an ML-DSA-87 key can move.</p>
+          <a href="#top" className="pd-footer__top" data-testid="landing-top"><svg viewBox="0 0 16 16" aria-hidden><path d="M8 13V3M4.5 6.5 8 3l3.5 3.5" /></svg>Back to top</a>
         </div>
         {COLS.map(([h, ls]) => (
           <div key={h} className="pd-footer__col"><h4>{h}</h4>{ls.map(([l, u]) => <Go key={l} to={u}>{l}</Go>)}</div>
