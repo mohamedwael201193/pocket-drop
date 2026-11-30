@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?:about|app|c|check|claim|dashboard|judges|lab|overview|pocket|pool|proof|qday|radar|receive|send|stats)(?:/.*)?)",
       "destination": "/index.html"
     }
   ],
