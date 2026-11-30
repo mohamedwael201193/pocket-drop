@@ -1,14 +1,14 @@
 {
   "note": "Single source of truth for the headline numbers in README.md, llms.txt and the landing. test/numbers.test.ts fails CI when any of them drifts. Update here first, then the docs.",
   "reverify": {
-    "passed": 824,
+    "passed": 848,
     "failed": 0,
-    "evm": 413,
-    "cosmos": 196,
+    "evm": 419,
+    "cosmos": 204,
     "ranOn": "30 Nov 2026",
-    "ranAtUtc": "2026-11-30T20:12:00Z"
+    "ranAtUtc": "2026-11-30T21:59:00Z"
   },
-  "ownAccounts": 451,
+  "ownAccounts": 454,
   "v52Accounts": {
     "readAtUtc": "2026-11-30T20:10:00Z",
     "source": "totals: /api/stats v4.prod.distinctAccounts (own + external); outside: backend/scripts/list-external.ts against backend/config/own-accounts.json. Views show an outside figure only where it is above 0.",
