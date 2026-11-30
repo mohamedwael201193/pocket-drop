@@ -6,6 +6,7 @@ import { Button, Mono, Notice, Page, PageTitle, Pill, SourceBadge, StepCard, TxL
 import { ActivationCard, ConnectChoices, KEY_ACCOUNT_MIN_WEI, PocketCard } from '../components/account';
 import { amountFormatProblem, countProblem } from '../lib/validate';
 import { ShareCard } from '../components/share';
+import { DeliverHub } from '../components/deliverHub';
 import { ConfirmCard, LinkRow, type OnTx } from '../components/links';
 import { useAccount, useKeyAccount, usePocketView } from '../lib/account';
 import { useMyLinks } from '../lib/hooks4';
@@ -32,7 +33,7 @@ export function SendTabs() {
   );
 }
 
-interface Made { url: string; id: string; kind: 'drop' | 'pool'; amountText: string; hash: string; amountInput?: string }
+interface Made { url: string; id: string; kind: 'drop' | 'pool'; amountText: string; hash: string; amountInput?: string; mode?: 'Confirmed' | 'Open' }
 
 export default function SendPage() {
   const a = useAccount();
@@ -102,7 +103,7 @@ export default function SendPage() {
       const r = await createDrop(a.actionCtx, a.root, { mode, amount: amt, drip: DEFAULTS.drip, relayerFee: fee, ttlSeconds: DEFAULTS.ttlSeconds });
       const linkId = await createdId(r.res, 'drop');
       rememberNonce(a.env, 'drop', linkId, r.nonce);
-      setMade({ url: claimUrl4(window.location.origin, a.env, linkId, r.seed), id: linkId4(a.env, linkId), kind: 'drop', amountText: fmtQor(amt), hash: r.res.txHash, amountInput: amount });
+      setMade({ url: claimUrl4(window.location.origin, a.env, linkId, r.seed), id: linkId4(a.env, linkId), kind: 'drop', amountText: fmtQor(amt), hash: r.res.txHash, amountInput: amount, mode });
       await qc.invalidateQueries();
     } catch (e) { setErr(isCancelled(e) ? null : { where: 'drop', text: explainError(e) }); } finally { setBusy(null); }
   }
@@ -185,7 +186,7 @@ export default function SendPage() {
           <Button block busy={busy === 'drop'} disabled={!ready || !!dropProblem || !!ackProblem || !!busy} onClick={() => void makeDrop()} data-testid="create-drop">Create drop link</Button>
           {(lockReason || (ready && (dropProblem || ackProblem))) && !busy && <p className="mt-2 text-xs text-zinc-600" data-testid="create-drop-reason">{lockReason ?? (justMade ? 'Link created. To make another, enter a new amount.' : dropProblem ? `Fix the amount first: ${dropProblem}` : ackProblem)}</p>}
           {err?.where === 'drop' && <div className="mt-3"><Notice tone="error" testId="drop-error">{err.text}</Notice></div>}
-          {made?.kind === 'drop' && <div className="mt-4 space-y-2"><ShareCard url={made.url} id={made.id} amountText={made.amountText} headline="Your link is ready" /><p className="font-mono text-xs text-zinc-600">Created in <TxLink hash={made.hash} testId="create-tx" check /> <SourceBadge kind="LIVE" /></p></div>}
+          {made?.kind === 'drop' && <div className="mt-4 space-y-2"><DeliverHub url={made.url} id={made.id} amountText={made.amountText} mode={made.mode ?? 'Confirmed'} headline="Your link is ready" /><p className="font-mono text-xs text-zinc-600">Created in <TxLink hash={made.hash} testId="create-tx" check /> <SourceBadge kind="LIVE" /></p></div>}
         </StepCard>
 
         <section className="rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="pool-card">
