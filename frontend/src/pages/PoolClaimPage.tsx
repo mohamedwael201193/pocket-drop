@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Hex } from 'viem';
-import { Button, Mono, Notice, Page, Pill, SourceBadge, TxLink, PageTitle } from '../components/ui';
+import { Button, Mono, Notice, Page, Pill, SourceBadge, TxLink, PageTitle, cx } from '../components/ui';
 import { Celebrate } from '../components/alive';
 import { ActivationCard, KEY_ACCOUNT_MIN_WEI } from '../components/account';
 import { claimPoolSlot, linkId4, parseLinkId, poolClaimed, readPool } from '../lib/claim4';
@@ -77,6 +77,12 @@ export default function PoolClaimPage() {
           <div className="mt-3 text-sm text-stone-300">One slot is worth</div>
           <div className="font-money text-6xl sm:text-7xl leading-none" data-testid="slot-amount">{pool ? fmtQor(pool.perSlot) : <span className="inline-block h-10 w-28 animate-pulse rounded-xl bg-stone-700/70 align-middle" aria-label="Loading the pool" />}<span className="ml-2 text-xl text-stone-400">QOR</span></div>
           <div className="mt-2 font-mono text-xs text-stone-400" data-testid="pool-slots-left">{pool ? `${pool.slots - pool.taken} of ${pool.slots} slots left · self-funded by the host${(isSamplePool(env, pid) || isPublicPool(env, pid)) ? ' (the PocketDrop team)' : ''} · Testnet` : <span className="inline-block h-3 w-48 animate-pulse rounded bg-stone-700/70 align-middle" aria-hidden />}</div>
+          {pool && pool.slots <= 60 && (
+            // One tick per slot: taken ones grey, free ones glowing emerald (read from the chain, same numbers as the line below).
+            <div className="mt-4 flex gap-1" aria-hidden data-testid="pool-slot-meter">
+              {Array.from({ length: pool.slots }, (_, k) => <i key={k} className={cx('slot-tick h-2 flex-1 rounded-full', k < pool.taken ? 'bg-stone-500' : 'slot-free bg-emerald-400')} style={{ animationDelay: `${k * 25}ms` }} />)}
+            </div>
+          )}
         </div>
         <Notice tone="info">Each slot goes to a <b>distinct proof-of-possession account, not a person</b>. One person can hold several accounts, so this is a way to share a little testnet QOR, not a count of people.</Notice>
         {pool && !open && !took && !tx && <h1 className="font-serif text-3xl text-zinc-900">{pool.closed ? 'This pool is closed' : pool.taken >= pool.slots ? 'No slots left' : 'This pool has expired'}</h1>}

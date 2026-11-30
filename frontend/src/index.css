@@ -232,3 +232,8 @@ body, .app-bg { background-color: #F7F7F5; }
 @keyframes txSweep { from { background-position: -50% 0; } to { background-position: 150% 0; } }
 .tx-done { animation: txDone 0.8s ease-out 1; }
 @keyframes txDone { from { background-color: rgba(16, 185, 129, 0.16); } to { background-color: #fff; } }
+
+/* pool slot meter: ticks grow in left to right; free slots breathe softly */
+.slot-tick { transform-origin: left; animation: slotIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.slot-free { box-shadow: 0 0 8px rgba(52, 211, 153, 0.45); }
+@keyframes slotIn { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
