@@ -1,8 +1,10 @@
-// "Deliver anywhere": hand a personal link to the sender's own apps. Nothing here talks to a server: every channel is a
-// URI the sender's device opens (sms:, mailto:, a messenger share URL, the OS share sheet), a QR code drawn in the
-// browser, or the clipboard. No phone number is asked for, stored or used as a key. The link key sits after the #, which a
-// browser never sends to our servers; the message still travels through the app the sender picks, which is why the
-// Confirmed mode matters: whoever reads the message can only bind, never claim (see deliverySafety below).
+// "Deliver anywhere": hand a personal link to the sender's own apps. Pocket Drop's own servers never receive the link:
+// every channel is a URI the sender's device opens (sms:, mailto:, a messenger share URL, the OS share sheet), a QR code
+// drawn in the browser, or the clipboard, and no phone number is asked for, stored or used as a key. The link key sits
+// after the #, which a browser never sends to our servers. But the channel the sender picks does carry the full link,
+// key included: the carrier for a text message, the mail provider for email, and WhatsApp's or Telegram's servers for
+// the wa.me and t.me share URLs (the whole message, link and #k= included, is in that URL). That is why Confirmed mode
+// matters: whoever reads the message can only bind, never claim (see deliverySafety and channelExposure below).
 
 export type Platform = 'ios' | 'android' | 'other';
 export type ChannelId = 'sms' | 'whatsapp' | 'telegram' | 'email' | 'qr' | 'share' | 'copy';
@@ -39,7 +41,24 @@ export const whatsappUri = (body: string) => `https://wa.me/?text=${enc(body)}`;
 export const telegramUri = (m: DeliverMessage) => `https://t.me/share/url?url=${enc(m.url)}&text=${enc(m.body.replace(` ${m.url}`, ''))}`;
 export const mailtoUri = (m: DeliverMessage) => `mailto:?subject=${enc(m.subject)}&body=${enc(m.body)}`;
 
-export interface Channel { id: ChannelId; label: string; href?: string; hint: string }
+export interface Channel { id: ChannelId; label: string; href?: string; hint: string; carriedBy?: string }
+
+/** Who else gets the full link (key after # included) when the sender uses a channel. `undefined`: nobody but the
+ *  person in front of the screen (QR) or whatever app the sender pastes or shares into (copy, share sheet). */
+export const channelExposure: Partial<Record<ChannelId, string>> = {
+  sms: 'your mobile carrier',
+  whatsapp: 'WhatsApp\'s servers (the wa.me link carries the whole message)',
+  telegram: 'Telegram\'s servers (the t.me link carries the whole message)',
+  email: 'your mail provider',
+};
+
+/** The warning shown on a channel tile for an Open link: anyone who reads the message on the way can claim it. */
+export function openModeWarning(id: ChannelId): string | null {
+  const who = channelExposure[id];
+  if (who) return `Open link: the full link, key included, passes through ${who}. Whoever reads it first can claim the QOR. Use Confirmed for this channel.`;
+  if (id === 'share' || id === 'copy') return 'Open link: the app you paste or share into carries the full link, key included. Whoever reads it first can claim the QOR.';
+  return null;
+}
 
 /** The channels in the order shown. `share` only when the browser has navigator.share. */
 export function channels(m: DeliverMessage, platform: Platform, canShare: boolean): Channel[] {
@@ -52,7 +71,7 @@ export function channels(m: DeliverMessage, platform: Platform, canShare: boolea
   ];
   if (canShare) list.push({ id: 'share', label: 'More apps', hint: 'Your phone\'s share sheet' });
   list.push({ id: 'copy', label: 'Copy', hint: 'Paste it anywhere' });
-  return list;
+  return list.map((c) => ({ ...c, carriedBy: channelExposure[c.id] }));
 }
 
 /** What an interceptor (SIM swap, recycled number, forwarded chat, shoulder-surfed QR) can and cannot do, per mode.

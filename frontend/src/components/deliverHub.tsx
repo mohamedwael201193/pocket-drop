@@ -1,12 +1,13 @@
 // "Deliver anywhere": one personal link, any channel the sender already uses. Every tile is a URI or API on the sender's
-// own device (sms:, mailto:, messenger share URLs, navigator.share, a QR drawn here, the clipboard). Pocket Drop sends
-// nothing and never asks for a phone number. Next to it, "Intercepted? Still safe" shows why the channel does not decide
+// own device (sms:, mailto:, messenger share URLs, navigator.share, a QR drawn here, the clipboard). Pocket Drop's servers
+// never receive the link and it never asks for a phone number; the chosen channel (carrier, mail provider, WhatsApp or
+// Telegram servers via wa.me / t.me) does carry the full link. Next to it, "Intercepted? Still safe" shows why the channel does not decide
 // safety in Confirmed mode: whoever reads the message can only bind; claiming needs the sender's PQ-signed confirm.
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import { ChannelIcon, ShieldGlyph } from './channelIcons';
 import { Qr } from './qr';
-import { channels, deliverMessage, deliverySafety, detectPlatform, type Channel, type ChannelId } from '../lib/deliver';
+import { channels, deliverMessage, deliverySafety, detectPlatform, openModeWarning, type Channel, type ChannelId } from '../lib/deliver';
 
 const TONE: Record<ChannelId, string> = {
   sms: 'text-sky-700 bg-sky-50 ring-sky-200', whatsapp: 'text-emerald-700 bg-emerald-50 ring-emerald-200', telegram: 'text-cyan-700 bg-cyan-50 ring-cyan-200',
@@ -64,6 +65,7 @@ export function DeliverHub({ url, amountText, id, mode, headline = 'Your link is
           <span className="mt-1 block text-[11px] text-zinc-500">Only in the message you send. Never stored, never on chain.</span>
         </label>
       )}
+      {mode === 'Open' && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900" data-testid="deliver-open-note"><b>Open link.</b> A text message, WhatsApp, Telegram and email each carry the full link, key included, through your carrier, WhatsApp&apos;s or Telegram&apos;s servers, or your mail provider. Whoever reads it first can claim the QOR. Show the QR in person, or make a Confirmed link instead.</p>}
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-7" role="list" data-testid="deliver-channels" data-platform={platform}>
         {list.map((c) => {
           const inner = (<>
@@ -77,10 +79,10 @@ export function DeliverHub({ url, amountText, id, mode, headline = 'Your link is
           return (
             <li key={c.id}>
               {c.href
-                ? <a href={c.href} className={cls} data-testid={tid} data-channel={c.id} title={c.hint} aria-label={`${c.label}: ${c.hint}`}
+                ? <a href={c.href} className={cls} data-testid={tid} data-channel={c.id} title={mode === 'Open' && openModeWarning(c.id) ? `${c.hint}. ${openModeWarning(c.id)}` : c.hint} aria-label={`${c.label}: ${c.hint}${mode === 'Open' && openModeWarning(c.id) ? `. ${openModeWarning(c.id)}` : ''}`}
                     {...(c.id === 'whatsapp' || c.id === 'telegram' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     onClick={(e) => launch(e.currentTarget, c)}>{inner}</a>
-                : <button type="button" className={cls} data-testid={tid} data-channel={c.id} title={c.hint} aria-label={`${c.label}: ${c.hint}`} aria-pressed={c.id === 'qr' ? showQr : undefined}
+                : <button type="button" className={cls} data-testid={tid} data-channel={c.id} title={mode === 'Open' && openModeWarning(c.id) ? `${c.hint}. ${openModeWarning(c.id)}` : c.hint} aria-label={`${c.label}: ${c.hint}${mode === 'Open' && openModeWarning(c.id) ? `. ${openModeWarning(c.id)}` : ''}`} aria-pressed={c.id === 'qr' ? showQr : undefined}
                     onClick={(e) => launch(e.currentTarget, c)}>{inner}</button>}
             </li>
           );
@@ -102,7 +104,8 @@ export function DeliverHub({ url, amountText, id, mode, headline = 'Your link is
           </motion.div>
         )}
       </AnimatePresence>
-      <p className="text-xs text-zinc-600">Link {id}. Pocket Drop sends nothing and never asks for a phone number: each tile opens an app on this device. The key is after the #, which browsers never send to our servers; the app you pick carries the message.</p>
+      {mode === 'Open' && used && openModeWarning(used) && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900" role="alert" data-testid="deliver-open-warning" data-channel={used}>{openModeWarning(used)}</p>}
+      <p className="text-xs text-zinc-600">Link {id}. Pocket Drop&apos;s servers never receive the link, and it never asks for a phone number: each tile opens an app on this device. The key is after the #, which browsers never send to our servers. The channel you pick does carry the whole link, key included: your carrier for a text, your mail provider for email, WhatsApp&apos;s or Telegram&apos;s servers for those buttons.</p>
       <StillSafe mode={mode} />
     </motion.div>
   );
