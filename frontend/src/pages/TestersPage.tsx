@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Mono, Page, PageTitle, SourceBadge } from '../components/ui';
-import { SOURCE_URL, addrUrl, EXPLORER } from '../lib/config';
+import { SOURCE_URL, addrUrl, restTxUrl } from '../lib/config';
 import { fetchQday, intruderFile } from '../lib/qday';
 import testers from '../data/outside-testers.json';
 
@@ -110,13 +110,13 @@ export default function TestersPage() {
               <p className="text-xs text-zinc-600">Transaction</p>
               <p className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
                 <Link to={`/check/${c.tx}`} className="break-all font-mono text-xs text-zinc-800 underline decoration-zinc-300 underline-offset-2" data-testid={`testers-check-${i}`}>{c.tx}</Link>
-                <a href={`${EXPLORER}/tx/${c.tx}`} target="_blank" rel="noopener noreferrer" className="text-xs text-zinc-600 underline decoration-zinc-300 underline-offset-2">explorer</a>
+                <a href={restTxUrl(c.tx)} target="_blank" rel="noopener noreferrer" className="text-xs text-zinc-600 underline decoration-zinc-300 underline-offset-2">raw Diana record</a>
               </p>
             </li>
           ))}
         </ul>
         <p className="text-xs text-zinc-600">
-          On the public explorer, pick <b>Testnet</b> in the header first. Re-check: <code className="font-mono">{script}</code>. The recorded file is{' '}
+          Each hash opens the checker, which reads Diana directly; the raw record comes from the Diana REST endpoint. Re-check: <code className="font-mono">{script}</code>. The recorded file is{' '}
           <a className="underline" href={`${SOURCE_URL}/blob/main/frontend/evidence/outside-testers.json`} target="_blank" rel="noopener noreferrer" data-testid="testers-json">outside-testers.json</a>.
         </p>
       </section>

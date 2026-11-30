@@ -1,11 +1,11 @@
 import { LogoMark } from '../Logo';
 import { Go } from '../bits';
-import { APP_PATH, EXPLORER, SAMPLE_PATH, SOURCE_URL } from '../links';
+import { APP_PATH, SAMPLE_PATH, SOURCE_URL } from '../links';
 
 const COLS: [string, [string, string][]][] = [
   ['Product', [['Open the app', APP_PATH], ['Send a link', '/send'], ['Receive', '/receive'], ['Claim a sample slot', SAMPLE_PATH], ['Your Pocket', '/pocket']]],
   ['Check', [['Proof', '/proof'], ['Q-Day drill', '/qday'], ['Check a transaction', '/check'], ['For judges', '/judges'], ['Radar', '/radar']]],
-  ['Source', [['Repository', SOURCE_URL], ['Explorer', EXPLORER]]],
+  ['Source', [['Repository', SOURCE_URL], ['Explorer guide (pick Testnet)', 'https://docs.qorechain.io/dashboard/explorer/']]],
 ];
 export function Footer() {
   return (

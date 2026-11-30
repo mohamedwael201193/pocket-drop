@@ -15,12 +15,14 @@ export const FAUCET_URL = 'https://dashboard.qorechain.io/faucet';
 export const SOURCE_URL = 'https://github.com/mohamedwael201193/pocket-drop';
 export const TESTNET_BADGE = 'Testnet — Diana, no monetary value';
 
-/** Where a tx hash opens. Cosmos hashes (bare hex) open in the explorer. The explorer indexes Cosmos transactions only:
- *  an EVM hash (0x...) returns "Transaction not found" there (checked 26 Nov 2026), so EVM hashes open this app's own
- *  /check page, which reads the receipt from the EVM RPC and re-verifies the signatures in the browser. */
 export const isEvmHash = (hash: string) => /^0x[0-9a-fA-F]{64}$/.test(hash);
-export const txUrl = (hash: string) => (isEvmHash(hash) ? `/check/${hash}` : `${EXPLORER}/tx/${hash}`);
-export const addrUrl = (addr: string) => `${EXPLORER}/address/${addr}`;
+// Public explorers open on mainnet and take no network parameter (docs.qorechain.io/dashboard/explorer: the network is picked
+// in the header and remembered in the browser; explore.qore.network looks up native ids only). So every transaction and address
+// link opens this app's /check page, which reads Diana directly: EVM and native hashes, Pockets and plain accounts.
+export const txUrl = (hash: string) => `/check/${hash}`;
+export const addrUrl = (addr: string) => `/check/${addr}`;
+/** Raw Diana REST record of a native transaction (always testnet). */
+export const restTxUrl = (hash: string) => `https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/${hash}`;
 
 export const dianaChain = defineChain({
   id: CHAIN_ID,
