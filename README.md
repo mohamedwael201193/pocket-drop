@@ -315,6 +315,22 @@ npm run build        # tsc --noEmit, then vite build
 
 Contract tests need [Foundry](https://book.getfoundry.sh/getting-started/installation): `cd contracts-v4 && forge test`. The real-crypto and live-precompile profiles, the backend tests and deploying your own are in [docs/MANUAL.md](docs/MANUAL.md#run-it-yourself).
 
+### Repository layout
+
+```text
+contracts-v4/   Solidity 0.8.28, now at v5.2: src/ (PocketVault, PocketFactory, PocketRouter, PocketDrop, DropPool, PqcLib),
+                Foundry tests (test/, test-real/ real ML-DSA-87, test-live/ against the Diana precompiles), deploy scripts
+frontend/       the app (React, Vite, TypeScript): src/pages, src/lib, unit tests, Playwright specs,
+                evidence/ (recorded runs), scripts/reverify.mjs
+backend/        relayer API on Vercel: bind, claim, sponsor, stats, health, qday
+signer/         the isolated ML-DSA-87 signer for relays (separate deployment)
+scripts/        the measured delta: delta-run.mjs (spends QOR), delta-verify.mjs (read-only)
+docs/           MANUAL, AUDIT, THREAT_MODEL, DEPLOYMENTS, V5_2, PRECOMPILE_CONFORMANCE, cbom/, audit/ reports
+contracts/      legacy v3 PocketDrop
+```
+
+Every path with a link: [docs/MANUAL.md, Repository map](docs/MANUAL.md#repository-map).
+
 ## Contracts on Diana (v5.2)
 
 The current system is v5.2 production, deployed 26 Nov 2026 (RECORDED in [`contracts-v4/deployments/diana.json`](contracts-v4/deployments/diana.json) under `v5_2`; code and wiring re-checked LIVE by `node frontend/scripts/reverify.mjs`). The app and the API use only these for new Pockets, drops and pools. The contracts are frozen: no owner, admin, pause or upgrade.
