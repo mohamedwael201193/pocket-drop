@@ -10,6 +10,8 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0b6b4b"></a>
   <a href="#tests"><img alt="Tests: 241 Foundry, 26 real ML-DSA-87, 31 live" src="https://img.shields.io/badge/foundry-241%20%C2%B7%2026%20real%20crypto%20%C2%B7%2031%20live-0b6b4b"></a>
   <a href="#verify-it-yourself"><img alt="reverify: 824 checks, 0 failed" src="https://img.shields.io/badge/reverify-824%20checks%20%C2%B7%200%20failed-0b6b4b"></a>
+  <a href="#how-the-chain-checks-the-post-quantum-signature"><img alt="Signatures: ML-DSA-87 (FIPS 204), checked on chain by pqcVerify 0x0A01" src="https://img.shields.io/badge/ML--DSA--87-FIPS%20204%20%C2%B7%20pqcVerify%200x0A01-0b6b4b"></a>
+  <a href="#contracts-on-diana-v52"><img alt="Contracts: v5.2, no owner, admin, pause or upgrade" src="https://img.shields.io/badge/contracts-v5.2%20%C2%B7%20no%20admin%20%C2%B7%20no%20upgrade-18181b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Network: QoreChain Diana testnet, EVM 9800" src="https://img.shields.io/badge/QoreChain-Diana%20testnet%20%C2%B7%20EVM%209800-18181b"></a>
 </p>
 
