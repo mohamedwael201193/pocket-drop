@@ -5,7 +5,7 @@ import { decodeEventLog, formatEther, type Address, type Log, type PublicClient 
 import { pocketDropAbi } from './abi.js';
 import { NETWORK, type Config } from './config.js';
 import { log } from './log.js';
-import { getV4Stats, makeV4Reader } from './statsv4.js';
+import { getV4Stats, loadV4Snapshot, makeV4Reader, type V4LogSnapshot } from './statsv4.js';
 import { hybridEventsFor } from './xvmLive.js';
 import { mapLimited, ranges } from './limit.js';
 import { searchRouterTxs } from './xvm.js';
@@ -111,7 +111,10 @@ export const V3_SCAN: StatsOptions = { chunk: 9000n, maxChunks: 400, concurrency
 let cache: { at: number; value: unknown } | null = null;
 export const resetStatsCache = () => { cache = null; };
 
+let snapshot: V4LogSnapshot | null | undefined;
+
 export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: () => number = Date.now, ttlMs = 30_000) {
+  if (snapshot === undefined) snapshot = loadV4Snapshot();
   if (!cfg.contract) return { ok: false as const, status: 503, error: 'POCKETDROP_ADDRESS is not configured' };
   if (cache && now() - cache.at < ttlMs) return { ok: true as const, value: cache.value };
   const head = await pub.getBlockNumber();
@@ -120,7 +123,7 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
   const [{ logs: evmLogs, scannedTo, truncated }, v4, v3hy] = await Promise.all([
     // The full v3 range from its deploy block to head, a cap far above the v3 range (v3 is idle; about 50 ranges today).
     collectLogs(pub, v3, from, head, V3_SCAN),
-    'getBalance' in pub ? getV4Stats(makeV4Reader(pub, 9000n, 'readContract' in pub ? (env) => hybridEventsFor(env, cfg, pub as never) : undefined), own).catch((e) => { log('warn', 'stats.v4_failed', { message: String((e as Error)?.message ?? e) }); return null; }) : Promise.resolve(null),
+    'getBalance' in pub ? getV4Stats(makeV4Reader(pub, 9000n, 'readContract' in pub ? (env) => hybridEventsFor(env, cfg, pub as never) : undefined, 12, snapshot), own).catch((e) => { log('warn', 'stats.v4_failed', { message: String((e as Error)?.message ?? e) }); return null; }) : Promise.resolve(null),
     'readContract' in pub
       ? searchRouterTxs(cfg.rest.replace(/\/$/, ''), v3).then((txs) => v3HybridLogs(txs, v3, readV3Link(pub as never, v3))).catch((e) => { log('warn', 'stats.v3_hybrid_failed', { message: String((e as Error)?.message ?? e) }); return null; })
       : Promise.resolve([] as Log[]),

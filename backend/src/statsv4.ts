@@ -1,5 +1,8 @@
 // v4 statistics for /api/stats, computed exactly like the /radar page does from chain logs (so the two agree), plus
 // legacy-key telemetry: which deployed Pockets were made while the app still derived keys the v1 way.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseAbi, type Address, type Hex } from 'viem';
 import { V4_INSTANCES, type V4Env } from './v4.js';
 import type { OwnMap } from './stats.js';
@@ -86,7 +89,7 @@ export async function keyEras(deployed: EvLog[], own: OwnMap, balance: (a: Addre
   };
 }
 
-export async function getV4Stats(r: V4Reader, own: OwnMap) {
+export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own: OwnMap) {
   const head = await r.head();
   const out: Record<string, unknown> = {};
   await Promise.all((['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as V4Env[]).map(async (env) => {
@@ -102,7 +105,7 @@ export async function getV4Stats(r: V4Reader, own: OwnMap) {
     const merged = mergeHybrid(l, hy ?? []);
     out[env] = { ...buildV4Env(env, merged, own), keyEras: await keyEras(merged.PocketDeployed, own, r.balance), hybridRelayEvents: hy === null ? null : hy.length };
   }));
-  return { headBlock: head.toString(), prod: out.prod, lab: out.lab, prodV51: out.prodV51, labV51: out.labV51, prodV5: out.prodV5, labV5: out.labV5, prodV4: out.prodV4, labV4: out.labV4, current: 'v5.2', note: 'prod/lab = current v5.2 contracts, prodV51/labV51 = previous v5.1 contracts, prodV5/labV5 = previous v5 contracts, prodV4/labV4 = previous v4 contracts (reported separately, never summed here). Same method as /radar: factory, drop and pool logs since deployment, plus the events of hybrid relays (MsgCrossVMCall, which leaves no EVM log) rebuilt from the native lane; own = listed in config/own-accounts.json. Counts are addresses, not people.' };
+  return { headBlock: head.toString(), prod: out.prod, lab: out.lab, prodV51: out.prodV51, labV51: out.labV51, prodV5: out.prodV5, labV5: out.labV5, prodV4: out.prodV4, labV4: out.labV4, current: 'v5.2', ...(r.scanInfo ? { scan: r.scanInfo() } : {}), note: 'prod/lab = current v5.2 contracts, prodV51/labV51 = previous v5.1 contracts, prodV5/labV5 = previous v5 contracts, prodV4/labV4 = previous v4 contracts (reported separately, never summed here). Same method as /radar: factory, drop and pool logs since deployment, plus the events of hybrid relays (MsgCrossVMCall, which leaves no EVM log) rebuilt from the native lane; own = listed in config/own-accounts.json. Counts are addresses, not people.' };
 }
 
 /** Add hybrid-relay events to the log lists. A PocketDeployed for a Pocket already in the logs is dropped (never counted twice). */
@@ -118,22 +121,63 @@ export function mergeHybrid(l: Record<EvName, EvLog[]>, hy: (EvLog & { eventName
   return out;
 }
 
+/** Committed copy of the v4 logs up to `toBlock` (config/v4-log-snapshot.json, written by scripts/snapshot-v4-logs.ts).
+ *  Chain logs never change once a block is final, so the reader serves blocks up to `toBlock` from this file and reads
+ *  only `toBlock + 1 .. head` from the RPC. Without it, /api/stats re-scanned about 1,000 log ranges per call and ran
+ *  past the 60 s function limit. Keys are `<address lowercase>:<fromBlock>`. */
+export interface V4LogSnapshot { version: 1; toBlock: string; generatedAt: string; scans: Record<string, SnapLog[]> }
+export interface SnapLog { e: string; b: string; t: string; a: Record<string, unknown> }
+
+const BIG = '__bigint:';
+export const encodeArgs = (a: Record<string, unknown>) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'bigint' ? BIG + v.toString() : v]));
+export const decodeArgs = (a: Record<string, unknown>) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'string' && v.startsWith(BIG) ? BigInt(v.slice(BIG.length)) : v]));
+export const snapKey = (address: string, from: bigint) => `${address.toLowerCase()}:${from}`;
+
+/** Default locations of config/v4-log-snapshot.json (working directory and next to this module, as for own-accounts). */
+export function loadV4Snapshot(file?: string): V4LogSnapshot | null {
+  const candidates = file ? [file] : [path.join(process.cwd(), 'config', 'v4-log-snapshot.json')];
+  if (!file) { try { candidates.push(fileURLToPath(new URL('../config/v4-log-snapshot.json', import.meta.url))); } catch { /* no file URL */ } }
+  for (const f of candidates) {
+    try {
+      const j = JSON.parse(fs.readFileSync(f, 'utf8')) as V4LogSnapshot;
+      if (j && j.version === 1 && /^\d+$/.test(j.toBlock) && j.scans) return j;
+    } catch { /* try next */ }
+  }
+  return null;
+}
+
 /** Reads logs the fast way for Diana: one getLogs per range for ALL v4 events of a contract (memoised, so the 5 drop events
- *  cost one scan), ranges fetched in parallel with at most `concurrency` calls in flight across the whole reader. */
-export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'], concurrency = 8): V4Reader {
+ *  cost one scan), ranges fetched in parallel with at most `concurrency` calls in flight across the whole reader.
+ *  With a snapshot, blocks up to `snapshot.toBlock` come from the committed file and only newer blocks are read. */
+export type SnapshotV4Reader = V4Reader & {
+  scanInfo(): { snapshotToBlock: string | null; rangesRead: number };
+  rawScan(address: Address, from: bigint, to: bigint): Promise<(EvLog & { eventName: string })[]>;
+};
+
+export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'], concurrency = 8, snapshot: V4LogSnapshot | null = null): SnapshotV4Reader {
   let inFlight = 0; const queue: (() => void)[] = [];
+  let rangesRead = 0;
   const slot = async <T>(fn: () => Promise<T>): Promise<T> => {
     if (inFlight >= concurrency) await new Promise<void>((r) => queue.push(r));
     inFlight++;
     try { return await fn(); } finally { inFlight--; queue.shift()?.(); }
   };
+  const snapTo = snapshot ? BigInt(snapshot.toBlock) : null;
+  const live = (address: Address, from: bigint, to: bigint) => from > to ? Promise.resolve([] as (EvLog & { eventName: string })[]) :
+    Promise.all(ranges(from, to, chunk).map(([f, t]) => slot(() => { rangesRead++; return pub.getLogs({ address, events: V4_EVENTS, fromBlock: f, toBlock: t }) as Promise<any[]>; })))
+      .then((parts) => parts.flat().map((x: any) => ({ eventName: x.eventName as string, args: x.args ?? {}, blockNumber: x.blockNumber, transactionHash: x.transactionHash })));
   const scans = new Map<string, Promise<(EvLog & { eventName: string })[]>>();
   const scan = (address: Address, from: bigint, to: bigint) => {
     const k = `${address.toLowerCase()}:${from}:${to}`;
     let p = scans.get(k);
     if (!p) {
-      p = Promise.all(ranges(from, to, chunk).map(([f, t]) => slot(() => pub.getLogs({ address, events: V4_EVENTS, fromBlock: f, toBlock: t }) as Promise<any[]>)))
-        .then((parts) => parts.flat().map((x: any) => ({ eventName: x.eventName as string, args: x.args ?? {}, blockNumber: x.blockNumber, transactionHash: x.transactionHash })));
+      const snap = snapshot?.scans[snapKey(address, from)];
+      if (snap && snapTo !== null && snapTo >= from && to > snapTo) {
+        const old = snap.map((l) => ({ eventName: l.e, args: decodeArgs(l.a), blockNumber: BigInt(l.b), transactionHash: l.t as Hex }));
+        p = live(address, snapTo + 1n, to).then((fresh) => [...old, ...fresh]);
+      } else {
+        p = live(address, from, to);
+      }
       p.catch(() => scans.delete(k));
       scans.set(k, p);
     }
@@ -146,5 +190,18 @@ export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'
     async events(address, name, from, to) {
       return (await scan(address, from, to)).filter((e) => e.eventName === name).map(({ args, blockNumber, transactionHash }) => ({ args, blockNumber, transactionHash }));
     },
+    /** Raw scan (all v4 events of one contract), used by the snapshot writer. */
+    rawScan: (address: Address, from: bigint, to: bigint) => live(address, from, to),
+    scanInfo: () => ({ snapshotToBlock: snapshot?.toBlock ?? null, rangesRead }),
   };
+}
+
+/** Every (contract, fromBlock) pair getV4Stats scans, so the snapshot writer covers exactly what the reader asks for. */
+export function v4ScanTargets(): [Address, bigint][] {
+  const out = new Map<string, [Address, bigint]>();
+  for (const env of ['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as V4Env[]) {
+    const i = V4_INSTANCES[env]; const f = V4_FROM[env];
+    for (const [a, from] of [[i.factory, f.drop], [i.drop, f.drop], [i.pool, f.pool]] as [Address, bigint][]) out.set(snapKey(a, from), [a, from]);
+  }
+  return [...out.values()];
 }

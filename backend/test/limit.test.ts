@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mapLimited, ranges } from '../src/limit.js';
 import { collectLogs } from '../src/stats.js';
-import { makeV4Reader } from '../src/statsv4.js';
+import { decodeArgs, encodeArgs, makeV4Reader, snapKey } from '../src/statsv4.js';
 import { STATS_CACHE } from '../api/stats.js';
 
 const tick = () => new Promise((r) => setTimeout(r, 2));
@@ -53,6 +53,31 @@ describe('makeV4Reader', () => {
     const A = '0x00000000000000000000000000000000000000bb';
     await expect(r.events(A, 'LinkCreated', 0n, 10n)).rejects.toThrow('rpc');
     await expect(r.events(A, 'LinkCreated', 0n, 10n)).resolves.toEqual([]);
+  });
+});
+
+describe('makeV4Reader with a log snapshot', () => {
+  const A = '0x00000000000000000000000000000000000000Cc';
+  const snapshot = { version: 1 as const, toBlock: '2999', generatedAt: 'x', scans: { [snapKey(A, 0n)]: [
+    { e: 'LinkCreated', b: '5', t: '0x05', a: encodeArgs({ linkId: 7n, sender: A }) },
+  ] } };
+  it('serves blocks up to toBlock from the file and reads only newer blocks', async () => {
+    const getLogs = vi.fn(async (q: any) => [{ eventName: 'LinkCreated', args: { linkId: 8n }, blockNumber: q.fromBlock, transactionHash: '0x09' }]);
+    const r = makeV4Reader({ getLogs }, 1000n, undefined, 3, snapshot);
+    const got = await r.events(A, 'LinkCreated', 0n, 4500n);
+    expect(getLogs).toHaveBeenCalledTimes(2); // 3000-3999, 4000-4500
+    expect((getLogs.mock.calls[0] as any)[0].fromBlock).toBe(3000n);
+    expect(got.map((e) => [e.blockNumber, e.args.linkId])).toEqual([[5n, 7n], [3000n, 8n], [4000n, 8n]]);
+    expect(r.scanInfo()).toEqual({ snapshotToBlock: '2999', rangesRead: 2 });
+  });
+  it('ignores the snapshot for a contract or start block it does not cover', async () => {
+    const getLogs = vi.fn(async () => []);
+    const r = makeV4Reader({ getLogs }, 1000n, undefined, 3, snapshot);
+    await r.events(A, 'LinkCreated', 100n, 2999n);
+    expect(getLogs).toHaveBeenCalledTimes(3);
+  });
+  it('round-trips bigint arguments', () => {
+    expect(decodeArgs(encodeArgs({ a: 1n, b: 'x', c: 3 }))).toEqual({ a: 1n, b: 'x', c: 3 });
   });
 });
 
