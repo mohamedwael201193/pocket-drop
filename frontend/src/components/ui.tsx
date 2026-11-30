@@ -69,7 +69,7 @@ export function CopyButton({ text, label = 'Copy', className, testId }: { text: 
   return (
     <Button type="button" variant="secondary" onClick={copy} className={cx('min-h-[40px] px-4', className)} data-testid={testId}>
       {done ? <Check key="ok" className="h-4 w-4 text-emerald-700" /> : <Copy key="copy" className="h-4 w-4" />}
-      {done ? 'Copied' : label}
+      <span aria-live="polite" className={done ? 'text-emerald-800' : undefined}>{done ? 'Copied' : label}</span>
     </Button>
   );
 }
