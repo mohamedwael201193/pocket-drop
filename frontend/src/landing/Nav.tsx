@@ -5,7 +5,7 @@ import { Go } from './bits';
 import { LogoMark } from './Logo';
 import { APP_PATH } from './links';
 
-const LINKS = [['How it works', '#story'], ['Q-Day drill', '/qday'], ['Proof', '/proof'], ['For judges', '/judges']] as const;
+const LINKS = [['How it works', '#story'], ['Confirmed mode', '#confirmed'], ['Q-Day drill', '/qday'], ['Proof', '/proof'], ['For judges', '/judges']] as const;
 const Item = ({ l, h, onClick }: { l: string; h: string; onClick?: () => void }) =>
   h.startsWith('#') ? <a href={h} onClick={onClick}>{l}</a> : <Go to={h} onClick={onClick}>{l}</Go>;
 
