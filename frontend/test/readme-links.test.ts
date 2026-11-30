@@ -36,6 +36,12 @@ describe('README links', () => {
     const broken = targets.filter((t) => t.startsWith('#')).map((t) => t.slice(1)).filter((a) => !anchors.has(a));
     expect(broken).toEqual([]);
   });
+  it('the Contents line lists every ## section (License aside), in order', () => {
+    const line = README.split('\n').find((l) => l.startsWith('**Contents:**')) ?? '';
+    const listed = [...line.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]);
+    const sections = [...body.matchAll(/^## (.+)$/gm)].map((m) => slug(m[1])).filter((a) => a !== 'license');
+    expect(listed).toEqual(sections);
+  });
   it('every anchor into another Markdown file exists there', () => {
     const broken = targets
       .filter((t) => /\.md#/.test(t))
