@@ -34,6 +34,8 @@
 
 **A leaked classical key cannot move the money.** Every spend needs a post-quantum signature, and the chain checks it through its `pqcVerify` (0x0A01) and `pqcKeyStatus` (0x0A02) precompiles. No server does that check.
 
+**Why start at the link.** Moving an existing wallet to post-quantum keys means migrating a classical key that already holds money. Someone getting their first QOR has no such key: the link gives them a Pocket whose every spend is post-quantum from the first one, so there is nothing to migrate later.
+
 **Everything below is on the QoreChain Diana testnet** (EVM chain id 9800, Cosmos chain id `qorechain-diana`). The QOR there has no monetary value. Track: Post-Quantum dApp.
 
 **Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
