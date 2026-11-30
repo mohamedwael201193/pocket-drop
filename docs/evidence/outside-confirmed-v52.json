@@ -1,0 +1,152 @@
+{
+ "kind": "RECORDED",
+ "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800): two people outside the team each opened a personal Confirmed link on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR.",
+ "honesty": "The links were created and confirmed by a TEAM-RUN Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the team deployer key; the relayer paid the network fees from the prepaid 0.38 QOR delivery fee). The recipients are outside the team: their key accounts and Pockets are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside drop recipients. Their Pocket addresses hold the 2 QOR but are not deployed yet, so they are not counted as Pocket owners. Addresses, not people; no names, phone numbers or link keys are recorded.",
+ "date": "2026-12-01",
+ "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
+ "drop": "0xf0103854937897d6d117f947046d53fbc66a2639",
+ "senderPocket": "0x495088C881DFC199193434C7CC3230dc6C31b5Eb",
+ "fundTx": "5801AE31E7C7C3450D76F7D18C133755DC80757BD414175AD0A251744634DB62",
+ "verifiedLive": {
+  "atUtc": "2026-11-30T23:40:00Z",
+  "linkState": "Claimed",
+  "payToBalanceQor": "2",
+  "note": "getLink(id).state == Claimed (4) and eth_getBalance(payTo) == 2 QOR for both links"
+ },
+ "links": [
+  {
+   "app": "s20",
+   "id": 20,
+   "amountQor": "2",
+   "mode": "Confirmed",
+   "words": [
+    "SOFT",
+    "KIT",
+    "WINDOW",
+    "SUCH"
+   ],
+   "recipientKeyHash": "0xce4f5fedec36db0c59370727adaa84257af1993cd4c383cdb8eeaf748ff74db9",
+   "recipient": "0x75A0D3b33FB002873B16899a2E6E51Ad25bEe261",
+   "payTo": "0x5E116886F377D7Ef9A1633B6de7436EC33ADfF63",
+   "rows": [
+    {
+     "step": "team Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "2D05754737E0A6884C69EF79A7712A7E42B91B7B4F7B0D8C3841354725468FAB",
+     "height": 11054571,
+     "atUtc": "2026-11-30T23:11:23Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend opens the link on their own phone: bind (link-key ML-DSA-87 signature; PocketDrop.bind)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "A919AA6B9674F25ABD87E71560CD141714FE55F2FDC0BB7860E34C52CD0DAA68",
+     "height": 11054775,
+     "atUtc": "2026-11-30T23:16:20Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend key account registers its ML-DSA-87 key with proof of possession (MsgRegisterPQCKeyV2, paid from the 0.1 drip)",
+     "lane": "cosmos",
+     "submittedBy": "friend key account",
+     "hash": "1CD08AC9D930B297C0C8255C4342E391F47B65B060BCD8826A9A8B06A7F947BA",
+     "height": 11054778,
+     "atUtc": "2026-11-30T23:16:25Z",
+     "code": 0,
+     "hybridVerify": null
+    },
+    {
+     "step": "sender compares the friend's 4 words with the bound key and confirms (Pocket intent, ML-DSA-87; vault.confirmDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "152B41997B71AFEDA1968868241F9434BF9C1B92AB6E1FD945A108352B7C6735",
+     "height": 11054837,
+     "atUtc": "2026-11-30T23:17:51Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend claims into their Pocket address (ML-DSA-87 claim signature; PocketDrop.claim)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "40A0FDFFABB5306E6953F41F113AFF4D95BDD760507B3653067619C35F60AD04",
+     "height": 11054841,
+     "atUtc": "2026-11-30T23:17:57Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    }
+   ]
+  },
+  {
+   "app": "s21",
+   "id": 21,
+   "amountQor": "2",
+   "mode": "Confirmed",
+   "words": [
+    "FURY",
+    "SPEND",
+    "WELCOME",
+    "CIVIL"
+   ],
+   "recipientKeyHash": "0x5e7a2be514caedf79cc4c1c925320908f3fba8edd270857f5d552ac6bc67b60c",
+   "recipient": "0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65",
+   "payTo": "0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4",
+   "rows": [
+    {
+     "step": "team Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "59ECB817C7E14A417D0135AC612F6C5519C6966BE270385890048BD5120914E1",
+     "height": 11054575,
+     "atUtc": "2026-11-30T23:11:29Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend opens the link on their own phone: bind (link-key ML-DSA-87 signature; PocketDrop.bind)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "4D59BE2BD578AC0D5C50AA570FCA42A141C31B1D114142737528B50EC43746FD",
+     "height": 11055248,
+     "atUtc": "2026-11-30T23:27:49Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend key account registers its ML-DSA-87 key with proof of possession (MsgRegisterPQCKeyV2, paid from the 0.1 drip)",
+     "lane": "cosmos",
+     "submittedBy": "friend key account",
+     "hash": "58D3FCFEED9A1D560B069DB26A622CFD6E26599A6300A4DFEB19DA77BEDF340D",
+     "height": 11055251,
+     "atUtc": "2026-11-30T23:27:53Z",
+     "code": 0,
+     "hybridVerify": null
+    },
+    {
+     "step": "sender compares the friend's 4 words with the bound key and confirms (Pocket intent, ML-DSA-87; vault.confirmDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "8F80C9FF151FCC0690D25C626BBCF03591DB7FD3CBB397B55FDE8C563384B2E3",
+     "height": 11055290,
+     "atUtc": "2026-11-30T23:28:50Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend claims into their Pocket address (ML-DSA-87 claim signature; PocketDrop.claim)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "038933B24E2FD8B9214757CEC3B17ED08642AA6EE4354867D77BE5F8B8D3C596",
+     "height": 11055293,
+     "atUtc": "2026-11-30T23:28:54Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    }
+   ]
+  }
+ ]
+}
