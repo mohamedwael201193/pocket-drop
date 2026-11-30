@@ -21,6 +21,7 @@ import { pocketEnv } from '../components/powers';
 import { pub } from '../lib/chain';
 import { SelfRelaySetting } from '../components/selfRelayOffer';
 import { showAmountProblem, showSpendProblem } from '../lib/formHints';
+import { AskCard } from '../components/ask';
 
 /** busy / error / last tx for one action button. */
 function useAct() {
@@ -120,6 +121,8 @@ export default function PocketPage() {
             </div>
           )}
         </StepCard>
+
+        {a.root && pv && <AskCard />}
 
         {a.root && pv && (
           <>
