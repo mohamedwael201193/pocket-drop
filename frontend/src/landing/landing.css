@@ -345,3 +345,9 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes pd-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (max-width: 720px) { .pd-eyebrow { margin: 10px 0 16px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .pd-eyebrow__t { animation: none; color: var(--pd-muted); background: none; } }
+
+/* the accent word in a Rise heading: emerald, with an underline that draws once the word has risen */
+.pd-rise-accent { position: relative; color: var(--pd-accent); }
+.pd-rise-accent::after { content: ''; position: absolute; left: 0.02em; right: 0.12em; bottom: 0.02em; height: 0.075em; border-radius: 999px; background: linear-gradient(90deg, var(--pd-accent), var(--pd-live) 70%, var(--pd-mint)); transform: scaleX(0); transform-origin: left; animation: pd-underline 0.9s 0.85s var(--pd-ease) forwards; }
+@keyframes pd-underline { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .pd-rise-accent::after { animation: none; transform: none; } }

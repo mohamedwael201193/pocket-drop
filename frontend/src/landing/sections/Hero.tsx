@@ -36,7 +36,7 @@ export function Hero() {
           <motion.p className="pd-eyebrow" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
             <span className="pd-eyebrow__k">ML-DSA-87</span><span className="pd-eyebrow__t">Post-quantum payments on QoreChain</span>
           </motion.p>
-          <Rise as="h1" className="pd-h1" text="Send QOR by link." muted="No wallet on the other end." />
+          <Rise as="h1" className="pd-h1" text="Send QOR by link." muted="No wallet on the other end." accent={3} />
           <motion.p className="pd-lead" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.7 }}>
             Paste a link into any chat. The receiver’s browser makes an ML-DSA-87 key and a Pocket on QoreChain that only that key can move.
           </motion.p>

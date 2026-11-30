@@ -24,13 +24,13 @@ export function Count({ to, className, format = (n: number) => Math.round(n).toL
 }
 
 /** Word-by-word rise for headings (pattern from React Bits "SplitText", own code; whole text stays in the DOM for readers). */
-export function Rise({ text, as = 'h2', className, delay = 0, muted }: { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; muted?: string }) {
+export function Rise({ text, as = 'h2', className, delay = 0, muted, accent }: { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; muted?: string; accent?: number }) {
   const still = useReducedMotion();
   const Tag = motion[as];
   const words = text.split(' ');
   const mwords = muted ? muted.split(' ') : [];
   const w = (word: string, i: number, mutedWord: boolean) => (
-    <Fragment key={i + word + mutedWord}>{i > 0 && ' '}<span className="pd-rise-mask"><motion.span className={mutedWord ? 'pd-muted' : undefined} style={{ display: 'inline-block' }}
+    <Fragment key={i + word + mutedWord}>{i > 0 && ' '}<span className="pd-rise-mask"><motion.span className={mutedWord ? 'pd-muted' : i === accent ? 'pd-rise-accent' : undefined} style={{ display: 'inline-block' }}
       variants={{ hide: { y: '105%' }, show: { y: '0%', transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.045 } } }}>{word}</motion.span></span></Fragment>
   );
   return (
