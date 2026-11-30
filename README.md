@@ -491,6 +491,12 @@ The full model (19 threats, adversaries, trust assumptions, residual risk) is [d
 - **Precompiles.** `pqcVerify` (0x0A01) and `pqcKeyStatus` (0x0A02) are assumed correct. `PqcLib` fails closed on any failed call or malformed data, but it cannot detect a precompile that lies.
 - **Links** are bearer secrets until bound: whoever holds an unbound link can choose the recipient. Confirmed mode, the default, adds a sender check of the recipient key fingerprint, so an interceptor can bind but not claim; it keeps the drip.
 
+## Security and cryptographic inventory
+
+- **Crypto inventory (CBOM).** [`docs/cbom/cbom.json`](docs/cbom/cbom.json) is a CycloneDX 1.6 CBOM written by QoreScan Community (`@qorechain/qorescan`) on 30 Nov 2026 over the v5.2 sources and live Diana state: ML-DSA-87 for every Pocket action, bind and claim; secp256k1 only on the gas-paying classical half; X25519MLKEM768 already in the TLS key exchange. Reading per algorithm and the migration plan: [docs/cbom/README.md](docs/cbom/README.md), [docs/cbom/agility.md](docs/cbom/agility.md). A test ([`frontend/test/cbom-meta.test.ts`](frontend/test/cbom-meta.test.ts)) fails CI when a scanned contract source changes without a new CBOM.
+- **Contracts.** Per-contract guarantees and what each test covers: [`contracts-v4/SECURITY.md`](contracts-v4/SECURITY.md); what the design does not protect against: [`contracts-v4/KNOWN_ISSUES.md`](contracts-v4/KNOWN_ISSUES.md).
+- **App.** A strict Content-Security-Policy (`script-src 'self' 'wasm-unsafe-eval'`, `object-src 'none'`, `frame-ancestors 'none'`) is set in [`frontend/vercel.json`](frontend/vercel.json); the browser's key root is sealed at rest ([THREAT_MODEL T12](docs/THREAT_MODEL.md#4-threats-and-mitigations)).
+
 ## Known issues
 
 The full list is [`contracts-v4/KNOWN_ISSUES.md`](contracts-v4/KNOWN_ISSUES.md). The ones that matter most:
