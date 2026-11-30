@@ -76,15 +76,15 @@ An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 202
 <table>
 <tr>
 <td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/01-pool.webp" width="200" alt="Open the public pool (s7, 1 QOR a slot)"><br><sub><b>1.</b> Open the public pool (s7, 1 QOR a slot)</sub></td>
-<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/02-slot.webp" width="200" alt="Take a slot. Claim <a href="https://pocket-drop.vercel.app/check/21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0"><code>21EB5E94…</code></a>"><br><sub><b>2.</b> Take a slot. Claim <a href="https://pocket-drop.vercel.app/check/21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0"><code>21EB5E94…</code></a></sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/02-slot.webp" width="200" alt="Take a slot (claim transaction)"><br><sub><b>2.</b> Take a slot. Claim <a href="https://pocket-drop.vercel.app/check/21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0"><code>21EB5E94…</code></a></sub></td>
 <td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/03-pass-it-on.webp" width="200" alt="Pass it on: 0.1 QOR as a Confirmed link"><br><sub><b>3.</b> Pass it on: 0.1 QOR as a Confirmed link</sub></td>
-<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/04-deliver-anywhere.webp" width="200" alt="Deliver anywhere. Link s16 created <a href="https://pocket-drop.vercel.app/check/01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A"><code>01D8E331…</code></a>"><br><sub><b>4.</b> Deliver anywhere. Link s16 created <a href="https://pocket-drop.vercel.app/check/01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A"><code>01D8E331…</code></a></sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/04-deliver-anywhere.webp" width="200" alt="Deliver anywhere: link s16 created"><br><sub><b>4.</b> Deliver anywhere. Link s16 created <a href="https://pocket-drop.vercel.app/check/01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A"><code>01D8E331…</code></a></sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/05-text-message.webp" width="200" alt="Text message: sent as a real SMS, with an optional check question"><br><sub><b>5.</b> Text message: sent as a real SMS, with an optional check question</sub></td>
-<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/06-four-words-confirm.webp" width="200" alt="Link opened from the SMS <a href="https://pocket-drop.vercel.app/check/7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638"><code>7CB725ED…</code></a>; the sender sees the 4 words"><br><sub><b>6.</b> Link opened from the SMS <a href="https://pocket-drop.vercel.app/check/7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638"><code>7CB725ED…</code></a>; the sender sees the 4 words</sub></td>
-<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/07-confirmed.webp" width="200" alt="Words match: confirmed with ML-DSA-87 <a href="https://pocket-drop.vercel.app/check/82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646"><code>82EC6966…</code></a>"><br><sub><b>7.</b> Words match: confirmed with ML-DSA-87 <a href="https://pocket-drop.vercel.app/check/82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646"><code>82EC6966…</code></a></sub></td>
-<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/08-claimed.webp" width="200" alt="Claimed: "It is yours" <a href="https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B"><code>AD60AE84…</code></a>"><br><sub><b>8.</b> Claimed: "It is yours" <a href="https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B"><code>AD60AE84…</code></a></sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/06-four-words-confirm.webp" width="200" alt="Link opened from the SMS; the sender sees the 4 words"><br><sub><b>6.</b> Link opened from the SMS <a href="https://pocket-drop.vercel.app/check/7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638"><code>7CB725ED…</code></a>; the sender sees the 4 words</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/07-confirmed.webp" width="200" alt="Words match: confirmed with ML-DSA-87"><br><sub><b>7.</b> Words match: confirmed with ML-DSA-87 <a href="https://pocket-drop.vercel.app/check/82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646"><code>82EC6966…</code></a></sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/08-claimed.webp" width="200" alt="Claimed: It is yours"><br><sub><b>8.</b> Claimed: "It is yours" <a href="https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B"><code>AD60AE84…</code></a></sub></td>
 </tr>
 </table>
 
@@ -97,7 +97,7 @@ One personal link, any channel the sender already uses: Text message (`sms:&body
 <td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/deliver-hub-iphone.webp" width="200" alt="Deliver anywhere on iPhone"><br><sub>Every channel on one card (iPhone)</sub></td>
 <td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/deliver-question-android.webp" width="200" alt="Optional check question"><br><sub>Optional check question, only inside the message (Android)</sub></td>
 <td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/deliver-qr-android.webp" width="200" alt="QR code, blurred here"><br><sub>QR drawn in the browser (blurred here)</sub></td>
-<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/still-safe-iphone.webp" width="200" alt="Intercepted? Still safe."><br><sub>Intercepted? Still safe: bind, confirm, claim</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/readme/screens/real-test/still-safe-iphone.webp" width="200" alt="Intercepted? Still safe"><br><sub>Intercepted? Still safe: bind, confirm, claim</sub></td>
 </tr>
 </table>
 
@@ -161,7 +161,7 @@ All screenshots are of the live app, taken on 26 Nov 2026 from a fresh browser w
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/readme/screens/landing.webp" alt="Landing page: Send QOR by link. No wallet on the other end."><br><sub><b>Landing.</b> The hexagon is drawn from the bytes of a real 4,627-byte ML-DSA-87 signature (RECORDED).</sub></td>
+    <td width="50%"><img src="docs/readme/screens/landing.webp" alt="Landing page: Send QOR by link. No wallet on the other end"><br><sub><b>Landing.</b> The hexagon is drawn from the bytes of a real 4,627-byte ML-DSA-87 signature (RECORDED).</sub></td>
     <td width="50%"><img src="docs/readme/screens/send.png" alt="Send page: create a key, pick an amount and a mode"><br><sub><b>Send.</b> Your key is made in this tab. "Someone I know" (Confirmed) is the default.</sub></td>
   </tr>
   <tr>
