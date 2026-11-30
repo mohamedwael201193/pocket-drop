@@ -88,6 +88,16 @@ An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 202
 </tr>
 </table>
 
+| # | Step | Diana height | Time (UTC / Cairo) | Transaction |
+|---|---|---|---|---|
+| 1 | Take a slot on public pool s7 | 11,046,544 | 19:56:09 / 21:56:09 | [`21EB5E94…`](https://pocket-drop.vercel.app/check/21EB5E9477815B67151FE127A5897175DF7198698ED32F408BA2160C151F33A0) |
+| 2 | Pass it on: Pocket deployed and Confirmed link s16 (0.1 QOR) created | 11,046,628 | 19:58:13 / 21:58:13 | [`01D8E331…`](https://pocket-drop.vercel.app/check/01D8E331F0055DCFB0623585F437538C90B689AC1732217CB83E22CFD06B6A0A) |
+| 3 | Link opened from the SMS: bind s16 | 11,046,679 | 19:59:28 / 21:59:28 | [`7CB725ED…`](https://pocket-drop.vercel.app/check/7CB725ED0A3B6F4E4DFC45151218CF5458162EA50538854ED895426721774638) |
+| 4 | Sender checks the 4 words and confirms (ML-DSA-87 intent) | 11,046,763 | 20:01:32 / 22:01:32 | [`82EC6966…`](https://pocket-drop.vercel.app/check/82EC696690CD3D07CA874E341E59C2FB85EDF1587E4BBDE0254CBEB65EFBC646) |
+| 5 | Claim s16 | 11,046,773 | 20:01:47 / 22:01:47 | [`AD60AE84…`](https://pocket-drop.vercel.app/check/AD60AE84830BA6C118404C1FDEAA44C6134C94456A141233D22B598F0E8ABD2B) |
+
+From slot to claim: 5 min 38 s. The relayer paid every network fee; the phone never needed QOR for gas.
+
 ### Deliver anywhere
 
 One personal link, any channel the sender already uses: Text message (`sms:&body=` on iPhone, `sms:?body=` on Android, no number asked), WhatsApp, Telegram, email, a QR drawn in the browser, the phone's share sheet, or copy. Pocket Drop's servers never receive the link; the channel you pick carries it, which is why Confirmed mode matters: whoever reads the message can bind, but only the key the sender confirms can claim. Headless captures of https://pocket-drop-q.vercel.app on iPhone 13 and Pixel 7 viewports, link key masked.
