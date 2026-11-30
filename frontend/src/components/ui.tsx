@@ -116,7 +116,8 @@ export function Fingerprint({ words, testId }: { words: string[]; testId?: strin
       <div className="mb-2 text-sm font-medium text-zinc-600">4-word verification seal</div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid={testId}>
         {words.map((w, i) => (
-          <div key={i} className="word-tile rounded-xl py-2.5 text-center font-mono text-xs font-semibold uppercase tracking-wider text-zinc-900"><span className="mr-1 text-xs text-zinc-400">{i + 1}</span>{w}</div>
+          <motion.div key={i + w} initial={{ opacity: 0, rotateX: -80, y: 6 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: 0.5, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }} style={{ transformPerspective: 500, transformOrigin: '50% 0' }}
+            className="word-tile rounded-xl py-2.5 text-center font-mono text-xs font-semibold uppercase tracking-wider text-zinc-900"><span className="mr-1 text-xs text-zinc-400">{i + 1}</span>{w}</motion.div>
         ))}
       </div>
     </div>
@@ -158,5 +159,5 @@ export function StepCard({ n, title, done, locked, children, testId }: { n: numb
 
 /** Loading skeleton that keeps the layout of the value it stands for (UX-11). */
 export function Skel({ w = '4rem', h = '1em', className, label = 'Loading' }: { w?: string; h?: string; className?: string; label?: string }) {
-  return <span role="status" aria-label={label} className={cx('inline-block animate-pulse rounded-md bg-zinc-300/70 align-middle', className)} style={{ width: w, height: h }} />;
+  return <span role="status" aria-label={label} className={cx('skeleton inline-block rounded-md align-middle', className)} style={{ width: w, height: h }} />;
 }
