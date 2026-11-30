@@ -20,6 +20,7 @@ const ClaimPage = lazyPage(() => import('./pages/ClaimPage'));
 const PoolClaimPage = lazyPage(() => import('./pages/PoolClaimPage'));
 const PublicPoolPage = lazyPage(() => import('./pages/PublicPoolPage'));
 const PocketPage = lazyPage(() => import('./pages/PocketPage'));
+const AskPage = lazyPage(() => import('./pages/AskPage'));
 const ProofPage = lazyPage(() => import('./pages/ProofPage'));
 const TestersPage = lazyPage(() => import('./pages/TestersPage'));
 const RadarPage = lazyPage(() => import('./pages/RadarPage'));
@@ -60,6 +61,7 @@ export function AppRoutes() {
         <Route path="/pool/:id" element={<PoolClaimPage />} />
         {/* Pocket tab */}
         <Route path="/pocket" element={<PocketPage />} />
+        <Route path="/ask/:id" element={<AskPage />} />
         {/* Proof tab */}
         <Route path="/proof" element={<ProofPage />} />
         <Route path="/proof/testers" element={<TestersPage />} />
