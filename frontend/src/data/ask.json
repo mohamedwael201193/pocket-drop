@@ -1,0 +1,28 @@
+{
+  "note": "Ask by link: PocketRequest (contracts-v4/src/PocketRequest.sol), additive to v5.2. Source: contracts-v4/deployments/diana.json `ask`.",
+  "instances": {
+    "prod": {
+      "address": "0x81e0fad0e0799877a695b3c7df35fe164769a284",
+      "deployTx": "0x75a2999e8e50d9661d61cdf25b12c68450b390ce927ba1e638e572f5d4dda465",
+      "blockNumber": "11051305",
+      "factory": "0x8Aa57c26FB2CE4389C7732aB7876265dBb9e5278",
+      "runtimeCodeKeccak": "0x174db23e5266da192e3edeaa6e426676edaf0d402da4400eaaaff494b35ddac3"
+    },
+    "lab": {
+      "address": "0x1609202ac2be3828244ef4e096cb9d6d7fffb3dc",
+      "deployTx": "0x26821d55e80dc9509150a15fdb3145f8f23a423b9f8f9b3d62f7e628d90af148",
+      "blockNumber": "11051306",
+      "factory": "0x40E163c011197EA2DE23BcbFfc64E7150a8e2A20",
+      "runtimeCodeKeccak": "0x441fdf14aa8a910dcd1fa85ca6db71699284be6a856d21bea5a2d993659b6941"
+    }
+  },
+  "limits": {
+    "minAmount": "10000000000000000",
+    "maxAmount": "50000000000000000000",
+    "maxExpiry": "2592000"
+  },
+  "modes": {
+    "ask": 65,
+    "pay": 80
+  }
+}

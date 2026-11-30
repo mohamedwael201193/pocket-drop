@@ -13,7 +13,7 @@ import { SignCancelled, reviewIntent } from './signReview';
 export interface Ctx { env: Env; cfg: PocketCfg; address: Hex; acct: KeyAccount }
 
 /** Sign one owner intent against the Pocket's CURRENT nonce (0 while undeployed) and relay it. Lazy-deploys the Pocket first if needed. */
-async function owner(c: Ctx, action: Hex, p: Hex, fn: string, mk: (deadline: bigint, sig: Hex) => unknown[]): Promise<RouteResult> {
+export async function owner(c: Ctx, action: Hex, p: Hex, fn: string, mk: (deadline: bigint, sig: Hex) => unknown[]): Promise<RouteResult> {
   const nonce = await nextNonce(c.address);
   const deadline = BigInt((await chainTimestamp()) + 3600);
   const digest = intentDigest({ action, vault: c.address, nonce, deadline, params: p });
