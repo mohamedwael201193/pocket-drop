@@ -98,14 +98,14 @@ sequenceDiagram
     R->>R: makes an ML-DSA-87 key and a Pocket
     R->>D: bind: link-key signature names the recipient key and Pocket
     D-->>R: first bind pays the setup fee (key registration)
-    R-->>S: reads 4 words of its key fingerprint
+    R-->>S: reads 4 words of its key fingerprint<br/>(by a call, in person or another app)
     S->>D: confirmRecipient(key hash), signed by the sender's ML-DSA-87 key
     R->>D: claim, signed by the recipient's ML-DSA-87 key
     D-->>R: escrow paid into the recipient's Pocket
     Note over S,D: Not claimed before expiry (7 days by default)? refund() returns the unpaid escrow to the sender.
 ```
 
-An interceptor who reads the message can bind, but its 4 words will not match, so the sender cancels and sends again; `claim` only pays the key the sender confirmed.
+An interceptor who reads the message can bind, but its 4 words will not match, so the sender cancels and sends again; `claim` only pays the key the sender confirmed. The app asks the sender to check the words by a call, in person or in a different app from the one that carried the link, because whoever intercepted the message could also answer from it.
 
 ## How the chain checks the post-quantum signature
 
