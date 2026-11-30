@@ -4855,5 +4855,72 @@
       "recipientLeftQor": "0.04346098",
       "recipientPocketQor": "0.05"
     }
+  },
+  "ask": {
+    "windowTx": "CA415703D9D3B56EE8523ECB5A2B8D8AD4A69BBF678E61A986A2DBAAE0883C17",
+    "prod": {
+      "contract": "PocketRequest",
+      "address": "0x81e0fad0e0799877a695b3c7df35fe164769a284",
+      "deployTx": "0x75a2999e8e50d9661d61cdf25b12c68450b390ce927ba1e638e572f5d4dda465",
+      "deployTxUrl": "https://explore.qore.network/tx/0x75a2999e8e50d9661d61cdf25b12c68450b390ce927ba1e638e572f5d4dda465",
+      "blockNumber": "11051305",
+      "gasUsedReceipt": "1226079",
+      "constructorArgs": [
+        "0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278",
+        "10000000000000000",
+        "50000000000000000000",
+        "2592000"
+      ],
+      "constructorArgsAbiEncoded": "0x0000000000000000000000008aa57c26fb2ce4389c7732ab7876265dbb9e5278000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000000000000000000000000002b5e3af16b18800000000000000000000000000000000000000000000000000000000000000278d00",
+      "factoryOf": "v5_2.prod.factory",
+      "readBack": {
+        "factory": "0x8Aa57c26FB2CE4389C7732aB7876265dBb9e5278",
+        "minAmount": "10000000000000000",
+        "maxAmount": "50000000000000000000",
+        "maxExpiry": "2592000"
+      },
+      "runtimeCodeBytes": 5292,
+      "runtimeCodeKeccak": "0x174db23e5266da192e3edeaa6e426676edaf0d402da4400eaaaff494b35ddac3",
+      "runtimeMatchesBuildArtifactModuloImmutables": true
+    },
+    "lab": {
+      "contract": "PocketRequest",
+      "address": "0x1609202ac2be3828244ef4e096cb9d6d7fffb3dc",
+      "deployTx": "0x26821d55e80dc9509150a15fdb3145f8f23a423b9f8f9b3d62f7e628d90af148",
+      "deployTxUrl": "https://explore.qore.network/tx/0x26821d55e80dc9509150a15fdb3145f8f23a423b9f8f9b3d62f7e628d90af148",
+      "blockNumber": "11051306",
+      "gasUsedReceipt": "1226079",
+      "constructorArgs": [
+        "0x40e163c011197ea2de23bcbffc64e7150a8e2a20",
+        "10000000000000000",
+        "50000000000000000000",
+        "2592000"
+      ],
+      "constructorArgsAbiEncoded": "0x00000000000000000000000040e163c011197ea2de23bcbffc64e7150a8e2a20000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000000000000000000000000002b5e3af16b18800000000000000000000000000000000000000000000000000000000000000278d00",
+      "factoryOf": "v5_2.lab.factory",
+      "readBack": {
+        "factory": "0x40E163c011197EA2DE23BcbFfc64E7150a8e2A20",
+        "minAmount": "10000000000000000",
+        "maxAmount": "50000000000000000000",
+        "maxExpiry": "2592000"
+      },
+      "runtimeCodeBytes": 5292,
+      "runtimeCodeKeccak": "0x441fdf14aa8a910dcd1fa85ca6db71699284be6a856d21bea5a2d993659b6941",
+      "runtimeMatchesBuildArtifactModuloImmutables": true
+    },
+    "note": "Ask by link: PocketRequest, additive to v5.2 (no v5.2 contract changed). v5.2 Pockets ask (mode 0x41), pay (mode 0x50) and cancel through createDrop / cancelDrop with their own ML-DSA-87 intents.",
+    "deployedAt": "2026-11-30T21:52:02.519Z",
+    "deploySpentQorEvm": "0.3586281075",
+    "build": {
+      "solc": "0.8.28",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "evmVersion": "cancun",
+      "bytecodeHash": "none",
+      "cborMetadata": false,
+      "reproduce": "cd contracts-v4 && forge build && node script/deploy-ask.mjs --check"
+    }
   }
 }
