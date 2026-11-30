@@ -474,15 +474,16 @@ Another read-only check, which needs Foundry: `node contracts-v4/script/flatten-
 
 ## Threats at a glance
 
-The full model (19 threats, adversaries, trust assumptions, residual risk) is [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md); the IDs below point into its section 4.
+The full model (26 threats, adversaries, trust assumptions, residual risk) is [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md); the IDs below point into its section 4.
 
 | Attack | What stops it | Shown by |
 |---|---|---|
 | A quantum computer, a leak or phishing gives the attacker a classical key (T1, T2) | Every owner action is an ML-DSA-87 intent checked by `pqcVerify`; the key hash is pinned at creation | Five bait Pockets with **published** classical keys, attacked every hour: [`/qday`](https://pocket-drop.vercel.app/qday) |
-| Someone intercepts the link (T4) | Confirmed mode: the interceptor can bind, but the sender confirms only the 4 words of the right key, and `claim` checks that key's signature | The intercepted-text drill on v5.2 in [For judges](#for-judges-in-60-seconds) |
+| Someone intercepts the link, then answers the sender from the same channel (T4, T20) | Confirmed mode: the interceptor can bind, but the sender confirms only the 4 words of the right key, checked by a call, in person or another app; `claim` checks that key's signature | The intercepted-text drill on v5.2 in [For judges](#for-judges-in-60-seconds) |
 | An intent is replayed (T5) | Per-Pocket nonce, chain id and contract address in every signed digest | Replay reverted on chain ([THREAT_MODEL T5](docs/THREAT_MODEL.md#4-threats-and-mitigations)) |
 | The relayer forges, redirects or is compromised (T6, T14) | It only submits user-signed intents; the digest binds target and `payTo`; its two keys live in separate deployments | [Trust model](#trust-model-and-custody), `/api/health` `relay.pqSigner: isolated` |
 | The relayer is down or censors (T19) | "Relay it yourself": the user's own scoped EVM window to the router | Proof row 4 in [docs/MANUAL.md](docs/MANUAL.md#proof-every-claim-with-its-transaction) |
+| An RPC node is down or lies (T24) | App reads and API simulations fail over to the second Diana node; `/check` and `reverify.mjs` re-read from the chain | [`frontend/src/lib/rpc.ts`](frontend/src/lib/rpc.ts) |
 | A link is never claimed | `refund()` after expiry returns the unpaid escrow to the sender; anyone may call it | [`PocketDrop.sol`](contracts-v4/src/PocketDrop.sol) |
 | A copied bind takes the delivery fee | Fixed in v5.1: the bind signs `feeTo` | [docs/V5_1.md](docs/V5_1.md) |
 
