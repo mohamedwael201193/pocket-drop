@@ -38,7 +38,7 @@
 
 **Everything below is on the QoreChain Diana testnet** (EVM chain id 9800, Cosmos chain id `qorechain-diana`). The QOR there has no monetary value. Track: Post-Quantum dApp.
 
-**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
+**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [Ask by link (new, 30 Nov 2026)](#ask-by-link-new-30-nov-2026) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
 
 ## For judges in 60 seconds
 
@@ -59,7 +59,7 @@
 | It works (25) | [Live app](https://pocket-drop.vercel.app), the [Real test](#real-test-real-phone-real-sms) on a real phone with a real SMS, [Who has used it](#who-has-used-it) (48 accounts on v5.2), [Verify it yourself](#verify-it-yourself) (848 checks, 0 failed) |
 | Technical depth (25) | Five frozen contracts with no admin ([Contracts](#contracts-on-diana-v52)), relayed intents on the hybrid lane, relay it yourself, [Audit](#audit) (5 QCAI runs, every finding triaged), [tests](#tests) |
 | Post-quantum use (20) | [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature): `pqcVerify` 0x0A01 and `pqcKeyStatus` 0x0A02 in every spend, bind, confirm and claim; [`/qday`](https://pocket-drop.vercel.app/qday) baits with published classical keys |
-| Originality (15) | Send by link to someone with no wallet, and a 4-word key check before money moves: [How a Confirmed link works](#how-a-confirmed-link-works) |
+| Originality (15) | Send by link to someone with no wallet, and a 4-word key check before money moves: [How a Confirmed link works](#how-a-confirmed-link-works); ask by link, a payment request bound to a post-quantum key: [Ask by link](#ask-by-link-new-30-nov-2026) |
 | Clarity (15) | Every number labelled LIVE, RECORDED or TEAM-RUN; [`/judges`](https://pocket-drop.vercel.app/judges) maps each requirement to code, a transaction and a test; [docs/MANUAL.md](docs/MANUAL.md) |
 
 The full manual (how it works, every proof row, running it locally, repository map) is in [docs/MANUAL.md](docs/MANUAL.md).
@@ -132,6 +132,23 @@ flowchart LR
 | Relayer transaction | The relayer signs each relay as a hybrid `MsgCrossVMCall` (secp256k1 + ML-DSA-87) and the chain checks both (`pqc_hybrid_verify`); its ECDSA-only EVM window is closed | [post-quantum security](https://docs.qorechain.io/architecture/post-quantum-security) |
 
 Conformance: 43 `eth_call` cases on both precompiles, 0 anomalies against FIPS 204 ([docs/PRECOMPILE_CONFORMANCE.md](docs/PRECOMPILE_CONFORMANCE.md)).
+
+## Ask by link (new, 30 Nov 2026)
+
+The other direction: a Pocket owner asks for QOR with a link, `/ask/<id>`. The request is created by the asker's ML-DSA-87 intent and lives in a new contract, `PocketRequest`, that plugs into the existing v5.2 Pockets through their `createDrop` / `cancelDrop` calls. The v5.2 contracts and the relayer are unchanged.
+
+What is new compared with an ordinary wallet payment request (an address and an amount in a QR code or a signed link):
+- **No address in the link.** It carries only a number. The Pocket that gets paid was fixed on chain when the asker's post-quantum key signed the request.
+- **The request follows the key, not the address.** At payment time the contract re-reads the asking Pocket: if it has moved to another key (a guardian recovery), its key is no longer registered and proven in `pqcKeyStatus` (0x0A02), or its guardians froze it, the payment is refused.
+- **Paying is post-quantum too.** From a Pocket, "Pay request #id" is one ML-DSA-87 intent that signs the request id and the amount; double pays, wrong amounts and payments after a cancel or expiry are refused on chain.
+- **Honest limit.** The pay page shows the 4 words of the asker's key. They identify the key, not the person: pay only if the asker reads them to you on a call or in person.
+
+| | |
+|---|---|
+| Contract (production) | `PocketRequest` `0x81e0fad0e0799877a695b3c7df35fe164769a284` (lab: `0x1609202ac2be3828244ef4e096cb9d6d7fffb3dc`), no owner, admin or upgrade |
+| Live run (TEAM-RUN, through the live relayer) | [ask #1](https://pocket-drop.vercel.app/check/B85D653B37E9A53CCACC0617A6AD5EB1F8ABFB988F2DFE8A87F7A687F18C2D95), [Pay request #1](https://pocket-drop.vercel.app/check/D3710E87C6E6E2328DE3717F25DD249F299AC54F1EC78978F349CD9A8DFC5EF4), [cancel #2](https://pocket-drop.vercel.app/check/5D5914C5D1D9C6ECFA722A7756A840A60E800220D8D6B34F46E61D61BC9F910C), refused on chain: [double pay](https://pocket-drop.vercel.app/check/0x474f667b5a396f78bd2425ce33960105c51ebcd8ee39428ed2e55fc58308df4e), [after cancel](https://pocket-drop.vercel.app/check/0x6d9396f38a92d46be1c62a04c55e6d61e511d82c8e15d2575c20af3e1155834c), [after expiry](https://pocket-drop.vercel.app/check/0x7dc33d486ebf3eeb8d574f1ff1181be1563c0fd9a7f53138588f3dfbc2d55141) |
+| Tests | 39 unit, 4 with real ML-DSA-87 signatures, 6 on a fork of Diana through the live v5.2 factory and router; `reverify.mjs` section 16 |
+| Details | [docs/ASK.md](docs/ASK.md) (design, pay-time checks, threats), [`contracts-v4/src/PocketRequest.sol`](contracts-v4/src/PocketRequest.sol), evidence [`frontend/evidence/v4/e2e/ask-by-link-v52.json`](frontend/evidence/v4/e2e/ask-by-link-v52.json) |
 
 ## What a link costs
 
