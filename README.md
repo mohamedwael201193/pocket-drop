@@ -95,6 +95,28 @@ sequenceDiagram
 
 An interceptor who reads the message can bind, but its 4 words will not match, so the sender cancels and sends again; `claim` only pays the key the sender confirmed.
 
+## How the chain checks the post-quantum signature
+
+No server and no off-chain verifier sit in this path. Every Pocket spend, bind, confirm and claim goes through [`PqcLib`](contracts-v4/src/PqcLib.sol), which calls the two QoreChain precompiles with a raw `staticcall` and fails closed on any error or malformed return.
+
+```mermaid
+flowchart LR
+    I["Signed intent<br/>(ML-DSA-87, 4,627-byte signature)"] --> R["PocketRouter<br/>relays it"]
+    R --> V["Pocket / PocketDrop / DropPool"]
+    V -->|"pqcKeyStatus(account)"| K["0x0A02<br/>registered? ML-DSA-87?<br/>proof of possession?"]
+    K -->|"key hash = pinned hash"| P{"pqcVerify(pk, sig, msg)"}
+    P -->|"0x0A01: true"| OK["state change<br/>and payout"]
+    P -->|"false or call failed"| NO["revert<br/>(nothing moves)"]
+```
+
+| Step | What is checked | QoreChain docs |
+|---|---|---|
+| Key status | `pqcKeyStatus(address)` at `0x…0A02` returns `registered`, `algorithmId`, `pubkey` and `possessionProven`; `PqcLib.requireKey` refuses an unregistered, non-ML-DSA-87, unproven or swapped key (`KeyMismatch` against the hash pinned at creation) | [EVM precompiles](https://docs.qorechain.io/developer-guide/evm-precompiles), [key binding](https://docs.qorechain.io/build-before-qday/key-binding) |
+| Signature | `pqcVerify(bytes pk, bytes sig, bytes msg)` at `0x…0A01`: ML-DSA-87 (FIPS 204) verification over a domain-tagged digest that binds the chain id and the contract address, plus the Pocket nonce or the link id | [EVM precompiles](https://docs.qorechain.io/developer-guide/evm-precompiles), [post-quantum security](https://docs.qorechain.io/architecture/post-quantum-security) |
+| Relayer transaction | The relayer signs each relay as a hybrid `MsgCrossVMCall` (secp256k1 + ML-DSA-87) and the chain checks both (`pqc_hybrid_verify`); its ECDSA-only EVM window is closed | [post-quantum security](https://docs.qorechain.io/architecture/post-quantum-security) |
+
+Conformance: 43 `eth_call` cases on both precompiles, 0 anomalies against FIPS 204 ([docs/PRECOMPILE_CONFORMANCE.md](docs/PRECOMPILE_CONFORMANCE.md)).
+
 ## Real test: real phone, real SMS
 
 An Android phone, Chrome, the app on v5.2 production (Diana testnet), 30 Nov 2026 21:56-22:01 Cairo (19:56-20:01 UTC). The link went out as a real text message from the phone's own Messages app; it was opened from that message, its 4 words (FILM FATHER GAUGE POTTERY) were checked, the sender confirmed and the QOR was claimed. Every hash opens [`/check`](https://pocket-drop.vercel.app/check); `node frontend/scripts/reverify.mjs` re-checks all five (section "real phone + real SMS", from [`real-phone-sms-v52.json`](frontend/evidence/v4/e2e/real-phone-sms-v52.json)). No link key or phone number appears in any image.
