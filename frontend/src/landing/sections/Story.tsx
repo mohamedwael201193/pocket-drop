@@ -15,6 +15,7 @@ export function Story() {
   const [step, setStep] = useState(0);
   useMotionValueEvent(scrollYProgress, 'change', (p) => setStep(Math.min(2, Math.floor(p * 3.0001))));
   const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const head = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
   return (
     <section ref={ref} className="pd-story" id="story">
       <div className="pd-story__pin">
@@ -23,9 +24,10 @@ export function Story() {
             <h2 className="pd-h2">How a drop works</h2>
             <div className="pd-story__track">
               <motion.div className="pd-story__bar" style={{ scaleY: bar }} />
+              <motion.i className="pd-story__head" style={{ top: head }} aria-hidden />
               {STEPS.map(([h, p], i) => (
                 <motion.div key={h} className={`pd-story__step ${i === step ? 'is-on' : ''}`} animate={{ opacity: i === step ? 1 : 0.28 }} transition={{ duration: 0.4 }}>
-                  <span className="pd-story__n">{i + 1}</span>
+                  <span className="pd-story__n"><b>{i + 1}</b>{i < step && <svg viewBox="0 0 16 16" aria-hidden><path d="M4 8.5 7 11l5-6" /></svg>}</span>
                   <h3>{h}</h3>
                   <motion.p initial={false} animate={{ height: i === step ? 'auto' : 0, opacity: i === step ? 1 : 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>{p}</motion.p>
                 </motion.div>

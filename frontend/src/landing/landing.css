@@ -395,3 +395,18 @@ html.lenis, html.lenis body { height: auto; }
 .pd-accts b { font-weight: 600; color: var(--pd-ink); font-variant-numeric: tabular-nums; }
 .pd-accts__out b { color: var(--pd-accent); }
 @media (max-width: 720px) { .pd-accts { font-size: 13px; padding: 12px; } .pd-accts__lead { width: 100%; } }
+
+/* story: numbered dots on the track (filled when active, ticked when passed) and a glowing head riding the progress bar */
+.pd-story__track { padding-left: 44px; }
+.pd-story__bar, .pd-story__track::before { left: 13px; }
+.pd-story__head { position: absolute; z-index: 2; left: 10px; width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--pd-live); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18), 0 0 14px rgba(16, 185, 129, 0.8); pointer-events: none; }
+.pd-story__step { position: relative; }
+.pd-story__n { position: absolute; left: -44px; top: 14px; width: 27px; height: 27px; margin: 0; border-radius: 50%; display: grid; place-items: center; background: var(--pd-paper); border: 1px solid var(--pd-line); color: var(--pd-muted); font: 500 12px/1 var(--pd-mono); transition: background 0.35s var(--pd-ease), color 0.35s, border-color 0.35s, transform 0.35s var(--pd-ease); }
+.pd-story__n b { font-weight: 500; }
+.pd-story__n svg { position: absolute; inset: 5px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pd-story__n:has(svg) b { opacity: 0; }
+.pd-story__n:has(svg) { background: var(--pd-accent); border-color: var(--pd-accent); }
+.pd-story__step.is-on .pd-story__n { background: var(--pd-ink); border-color: var(--pd-ink); color: #fff; transform: scale(1.12); }
+.pd-story__step h3 { padding-top: 3px; }
+@media (max-width: 720px) { .pd-story__track { padding-left: 40px; } .pd-story__n { left: -40px; top: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pd-story__n { transition: none; } .pd-story__step.is-on .pd-story__n { transform: none; } }
