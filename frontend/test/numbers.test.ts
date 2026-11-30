@@ -21,6 +21,13 @@ describe('numbers drift (src/data/numbers.json is the source)', () => {
     expect(README).toContain(`reverify-${r.passed}%20checks%20%C2%B7%20${r.failed}%20failed`);
     expect(README).toContain(`| ${r.passed} checks passed, ${r.failed} failed: ${r.evm} EVM and ${r.cosmos} Cosmos`);
   });
+  it('README Verify section: expected last line and run time match numbers.json', () => {
+    expect(README).toContain(`\`${r.passed} passed, ${r.failed} failed. ${r.evm} EVM transactions and ${r.cosmos} Cosmos transactions checked against the chain.\``);
+    const t = new Date(r.ranAtUtc);
+    const hm = (d: Date) => `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+    const cairo = new Date(t.getTime() + 2 * 3600_000); // Africa/Cairo, UTC+2 in Nov
+    expect(README).toContain(`re-run ${r.ranOn} ${hm(t)} UTC (${hm(cairo)} Cairo)`);
+  });
   it('llms.txt reverify line', () => {
     expect(LLMS).toContain(`${r.passed} passed on ${r.ranOn}`);
   });
