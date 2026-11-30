@@ -17,7 +17,7 @@ test('headers: strict CSP with only the two backends, no framing, Permissions-Po
   expect(csp).not.toContain("'unsafe-inline'");
   expect(csp).not.toContain("'unsafe-eval'");
   const connect = /connect-src ([^;]+)/.exec(csp)![1].trim().split(/\s+/);
-  expect(connect.sort()).toEqual(["'self'", 'https://evm-testnet.qore.host', 'https://pocket-drop-api.vercel.app'].sort());
+  expect(connect.sort()).toEqual(["'self'", 'https://evm-testnet.qore.host', 'https://evm-testnet-2.qore.host', 'https://api-testnet-2.qore.host', 'https://pocket-drop-api.vercel.app'].sort());
   expect(h['permissions-policy']).toContain('camera=()');
   expect(h['x-frame-options']).toBe('DENY');
 });

@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Hex } from 'viem';
 import { envLabel, isProdLike, RELAYER_ADDRESS } from '../lib/v4';
 import { accountFacts, cosmosAddressOf } from '../lib/chain';
+import { secondNodeCheck } from '../lib/secondNode';
 
 const isAddr = (s: string) => /^0x[0-9a-fA-F]{40}$/.test(s.trim());
 
@@ -79,6 +80,22 @@ function Check({ c, i }: { c: SigCheck; i: number }) {
   );
 }
 
+function SecondNodeRow({ r }: { r: Report }) {
+  const q = useQuery({ queryKey: ['node2', r.tx.hash], queryFn: () => secondNodeCheck(r.tx.hash, r.tx.height, r.tx.ok), staleTime: 60_000, retry: false });
+  const d = q.data;
+  return (
+    <Row k="Second node">
+      <span data-testid="check-node2" data-state={d?.state ?? 'pending'}>
+        {!d && 'Asking the second Diana node (evm-testnet-2 / api-testnet-2)…'}
+        {d?.state === 'match' && <>Same block {d.height.toString()} and same result on the second Diana node, read by this browser.</>}
+        {d?.state === 'mismatch' && <b>The second Diana node disagrees: {d.why}.</b>}
+        {d?.state === 'missing' && <>The second Diana node does not return this transaction (its history starts at block 8,790,799).</>}
+        {d?.state === 'unreachable' && <>The second Diana node did not answer ({d.why}); the check above stands on the first node.</>}
+      </span>
+    </Row>
+  );
+}
+
 function ReportView({ r }: { r: Report }) {
   const v = verdict(r);
   return (
@@ -100,6 +117,7 @@ function ReportView({ r }: { r: Report }) {
             : evmSender(r.tx.relayer, RELAYER_ADDRESS) === 'relayer'
               ? <>EVM transaction (secp256k1), sent inside the relayer&apos;s scoped window. The relayer only pays gas; the signatures below are what move funds.</>
               : <>EVM transaction (secp256k1), sent by <Mono className="text-xs">{r.tx.relayer ? `${r.tx.relayer.slice(0, 10)}…${r.tx.relayer.slice(-4)}` : 'its sender'}</Mono> with its own secp256k1 key, not by the Pocket Drop relayer. The sender only pays gas; the signatures below are what move funds.</>}</span></Row>
+          <SecondNodeRow r={r} />
           {r.env && <Row k="Instance">{envLabel(r.env)}{isProdLike(r.env) ? '' : ', 60 s timers'}</Row>}
           <Row k="Call"><Mono className="text-xs">router.{r.action}{r.fn ? ` → ${r.fn}` : ''}</Mono>{r.target && <> on <a className="font-mono text-xs underline" href={addrUrl(r.target)} target="_blank" rel="noopener noreferrer">{r.target.slice(0, 10)}…</a></>}</Row>
           {r.tx.memo && <Row k="Memo"><Mono className="text-xs">{r.tx.memo}</Mono></Row>}
