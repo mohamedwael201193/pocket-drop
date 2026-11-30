@@ -1,0 +1,167 @@
+{
+ "kind": "TEAM-RUN",
+ "drill": "intercepted text message, Confirmed link, v5.2 production",
+ "startedAt": "2026-11-30T18:54:22.810Z",
+ "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
+ "drop": "0xf0103854937897d6d117f947046d53fbc66a2639",
+ "submitter": "0x392f50b1955a827458A320205e19acf7C664f116",
+ "rows": [
+  {
+   "step": "W the submitter opens a scoped EVM window (hybrid-signed native tx)",
+   "lane": "native",
+   "hash": "06E5000CEBC7BE6F8FDDF5E479A794F70DC6A0A27D40020F7343762591DD8E5A",
+   "expect": "success"
+  },
+  {
+   "step": "S1 fund the fresh sender Pocket address before it exists (1.5 QOR)",
+   "lane": "evm",
+   "hash": "0x5558aa2a15462d4310f2b12148f350df6db7dfe2cc01d317a960cb9726e6eb02",
+   "expect": "success",
+   "status": "success",
+   "block": "11044030",
+   "to": "0x233575fb595605dDeB6E76F916ba1E6201eeCb6e"
+  },
+  {
+   "step": "L1 router.deployAndRelay deploys the sender Pocket and creates a Confirmed link (0.1 gift, 0.1 setup, 0.38 delivery) by ML-DSA-87 intent",
+   "lane": "evm",
+   "hash": "0x1347f4333d0efd590794aa92d0eb8c07ceea7d51d1b286679f0f25f392f4aa61",
+   "expect": "success",
+   "status": "success",
+   "block": "11044033",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "text message for link s13",
+   "info": {
+    "ios": "sms:&body=I%20sent%20you%200.1%20testnet%20QOR%20on%20QoreChain.%20No%20wallet%20needed%2C%20just%20open%20this%20link%3A%20https%3A%2F%2Fpocket-drop.vercel.app%2Fc%2Fs13%23k%3D<redacted>%20It%20shows%20you%204%20words%3A%20send%20them%20back%20to%20me.%20The%20money%20moves%20only%20after%20I%20check%20them.",
+    "android": "sms:?body=I%20sent%20you%200.1%20testnet%20QOR%20on%20QoreChain.%20No%20wallet%20needed%2C%20just%20open%20this%20link%3A%20https%3A%2F%2Fpocket-drop.vercel.app%2Fc%2Fs13%23k%3D<redacted>%20It%20shows%20you%204%20words%3A%20send%20them%20back%20to%20me.%20The%20money%20moves%20only%20after%20I%20check%20them."
+   }
+  },
+  {
+   "step": "X1 the interceptor, who read the text first, binds link s13 to its own key",
+   "lane": "evm",
+   "hash": "0x93567744de5edaac4055de10ce7da7313f8878fefc2eb7fbeb5de84822ab6346",
+   "expect": "success",
+   "status": "success",
+   "block": "11044034",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "X2 the interceptor claims before the sender confirmed: refused on chain (InvalidState Bound)",
+   "lane": "evm",
+   "hash": "0x795372fb2e01fa2511752dc8faeae1b2d4fd9a03327eab347a1fa8c23db59f3d",
+   "expect": "reverted",
+   "status": "reverted",
+   "block": "11044035",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "4-word check",
+   "info": {
+    "boundKeyWords": "hammer verify reflect remove",
+    "friendKeyWords": "prevent man spare unlock",
+    "match": false
+   }
+  },
+  {
+   "step": "C1 the words do not match the friend's, so the sender cancels by intent; the 0.1 escrow returns to the Pocket",
+   "lane": "evm",
+   "hash": "0x4d6fd43f8057826ee194c3f79bee1b84a59b5545bcd62a049eaed84a87e4b47a",
+   "expect": "success",
+   "status": "success",
+   "block": "11044036",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "X3 the interceptor claims again after the cancel: refused on chain (InvalidState Cancelled)",
+   "lane": "evm",
+   "hash": "0x35fc992be0b1985dca10d26e1c7421f3ef92135732e99c80a7521b0f9833631f",
+   "expect": "reverted",
+   "status": "reverted",
+   "block": "11044037",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "L2 the sender texts a new Confirmed link (created by intent)",
+   "lane": "evm",
+   "hash": "0x6f33fb624cc9180e6e0e826ced155a44f9f3bb80ca241ff3eeb221daadff6335",
+   "expect": "success",
+   "status": "success",
+   "block": "11044038",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "text message for link s14",
+   "info": {
+    "ios": "sms:&body=I%20sent%20you%200.1%20testnet%20QOR%20on%20QoreChain.%20No%20wallet%20needed%2C%20just%20open%20this%20link%3A%20https%3A%2F%2Fpocket-drop.vercel.app%2Fc%2Fs14%23k%3D<redacted>%20It%20shows%20you%204%20words%3A%20send%20them%20back%20to%20me.%20The%20money%20moves%20only%20after%20I%20check%20them.",
+    "android": "sms:?body=I%20sent%20you%200.1%20testnet%20QOR%20on%20QoreChain.%20No%20wallet%20needed%2C%20just%20open%20this%20link%3A%20https%3A%2F%2Fpocket-drop.vercel.app%2Fc%2Fs14%23k%3D<redacted>%20It%20shows%20you%204%20words%3A%20send%20them%20back%20to%20me.%20The%20money%20moves%20only%20after%20I%20check%20them."
+   }
+  },
+  {
+   "step": "F1 the friend opens link s14 and binds it to its own key (0.1 setup lands in its empty account)",
+   "lane": "evm",
+   "hash": "0x0401e6239e1d4dab5311664d7cc052d0936c421aa84c111cbad8f52064d76ae6",
+   "expect": "success",
+   "status": "success",
+   "block": "11044039",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "F2 the friend registers its ML-DSA-87 key with proof of possession (native tx, paid from the setup)",
+   "lane": "native",
+   "hash": "067FD7F0BF5B689E1109194E3777D0AF7C2B3F75669955A80347BCEFDADDACF8",
+   "expect": "success"
+  },
+  {
+   "step": "4-word check, second link",
+   "info": {
+    "boundKeyWords": "prevent man spare unlock",
+    "friendKeyWords": "prevent man spare unlock",
+    "match": true
+   }
+  },
+  {
+   "step": "C2 the words match, so the sender confirms that exact key hash by ML-DSA-87 intent",
+   "lane": "evm",
+   "hash": "0xa03907388e4e1df3d94dc074047ac503dddf24da80dcdcb426711eeb54e87ed2",
+   "expect": "success",
+   "status": "success",
+   "block": "11044045",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "F3 the friend claims with its registered key: 0.1 QOR paid",
+   "lane": "evm",
+   "hash": "0x677d7ed6c086b59215da76488254cca86c6ed722905c678becd29fb9c437f4f2",
+   "expect": "success",
+   "status": "success",
+   "block": "11044046",
+   "to": "0xe0A2679aE760A843880489C8cf8dA15c00559a88"
+  },
+  {
+   "step": "W2 the submitter closes its EVM window (hybrid-signed native tx)",
+   "lane": "native",
+   "hash": "BD9233580FB5A67D15F3E49A2FE5E1E2EC91C366B7941599C849B75AE1E5ED0B",
+   "expect": "success"
+  }
+ ],
+ "accounts": {
+  "interceptor": "0xcc58b4a9D9B12237e947A0834D678b9F86249ed4",
+  "friend": "0x5CC447d8106dfbc12B74aB316F4993b91024E545"
+ },
+ "senderPocket": "0x233575fb595605dDeB6E76F916ba1E6201eeCb6e",
+ "senderOwner": "0x392f50b1955a827458A320205e19acf7C664f116",
+ "links": {
+  "intercepted": {
+   "id": "13",
+   "app": "s13",
+   "finalState": 5
+  },
+  "delivered": {
+   "id": "14",
+   "app": "s14",
+   "finalState": 4
+  }
+ },
+ "finishedAt": "2026-11-30T18:56:45.528Z"
+}

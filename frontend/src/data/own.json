@@ -435,6 +435,9 @@
     "spike-macos-safari-85bD58": "0x85bD580d3E42e6f7E3a2F1BFFD52718a4ca78f17",
     "spike-ios2-89adE5": "0x89adE5B0008AABa4B3f858D350aE800184Dd7FB3",
     "spike-ios3-F10460": "0xF10460092718af7C4c354a1E42b12589Ce6F4a16",
-    "v52-public-pool-host-898C47": "0x898C47F6D4f3936b26276A7101e062F4Cd98EBeB"
+    "v52-public-pool-host-898C47": "0x898C47F6D4f3936b26276A7101e062F4Cd98EBeB",
+    "v52-sms-drill-sender-pocket-233575": "0x233575fb595605dDeB6E76F916ba1E6201eeCb6e",
+    "v52-sms-drill-interceptor-cc58b4": "0xcc58b4a9D9B12237e947A0834D678b9F86249ed4",
+    "v52-sms-drill-friend-5CC447": "0x5CC447d8106dfbc12B74aB316F4993b91024E545"
   }
 }

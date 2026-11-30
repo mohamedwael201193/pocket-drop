@@ -10,6 +10,8 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { mldsa } from '@qorechain/pqc';
 import { keccak256, toHex, parseEther, formatEther, encodeFunctionData, parseEventLogs, getAddress } from 'viem';
+import { closeEvmWindowMsg } from '@qorechain/sdk';
+import { cosmosTx } from './lib.mjs';
 import { loadDeployer, Evm, pub, windowOf, openWindow, readDeployments, sleep } from './lib.mjs';
 import { ACT, params, intentDigest, pqMessage } from './fixtures-lib.mjs';
 
@@ -82,4 +84,5 @@ Object.assign(secret, { poolId: Number(id), createTx: hash, createBlock: String(
 fs.writeFileSync(OUT, JSON.stringify(secret, null, 1), { mode: 0o600 });
 const pub_ = { ...result, poolId: Number(id), path: `/pool/s${id}#k=${seed.toString('hex')}`, createTx: hash, createdAt: new Date().toISOString(), expiresAt: new Date(Number(expiry) * 1000).toISOString() };
 console.log(JSON.stringify({ poolId: Number(id), createTx: hash, closedPreviousTx: result.closedPreviousTx ?? null, expiresAt: pub_.expiresAt }));
+{ const r = await cosmosTx(deployer, 'hybrid', [closeEvmWindowMsg(deployer.cosmos)], { gas: '400000', fee: '60000' }); console.log('window closed', r.code, r.transactionHash); }
 if (process.env.PUBLIC_OUT) fs.writeFileSync(process.env.PUBLIC_OUT, JSON.stringify(pub_, null, 1));
