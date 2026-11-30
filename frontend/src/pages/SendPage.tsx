@@ -7,6 +7,7 @@ import { ActivationCard, ConnectChoices, KEY_ACCOUNT_MIN_WEI, PocketCard } from 
 import { amountFormatProblem, countProblem } from '../lib/validate';
 import { ShareCard } from '../components/share';
 import { DeliverHub } from '../components/deliverHub';
+import { BusySteps } from '../components/busySteps';
 import { ConfirmCard, LinkRow, type OnTx } from '../components/links';
 import { useAccount, useKeyAccount, usePocketView } from '../lib/account';
 import { useMyLinks } from '../lib/hooks4';
@@ -184,9 +185,10 @@ export default function SendPage() {
 
         <StepCard n={3} title="Create and share" done={made?.kind === 'drop'} locked={!ready || !!shownDropProblem}>
           <Button block busy={busy === 'drop'} disabled={!ready || !!dropProblem || !!ackProblem || !!busy} onClick={() => void makeDrop()} data-testid="create-drop">Create drop link</Button>
+          <BusySteps active={busy === 'drop'} testId="create-drop-progress" />
           {(lockReason || (ready && (dropProblem || ackProblem))) && !busy && <p className="mt-2 text-xs text-zinc-600" data-testid="create-drop-reason">{lockReason ?? (justMade ? 'Link created. To make another, enter a new amount.' : dropProblem ? `Fix the amount first: ${dropProblem}` : ackProblem)}</p>}
           {err?.where === 'drop' && <div className="mt-3"><Notice tone="error" testId="drop-error">{err.text}</Notice></div>}
-          {made?.kind === 'drop' && <div className="mt-4 space-y-2"><DeliverHub url={made.url} id={made.id} amountText={made.amountText} mode={made.mode ?? 'Confirmed'} headline="Your link is ready" /><p className="font-mono text-xs text-zinc-600">Created in <TxLink hash={made.hash} testId="create-tx" check /> <SourceBadge kind="LIVE" /></p></div>}
+          {made?.kind === 'drop' && <div className="mt-4 space-y-2"><DeliverHub url={made.url} id={made.id} amountText={made.amountText} mode={made.mode ?? 'Confirmed'} headline="Your link is ready" /><p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-600">Created on chain in transaction <TxLink hash={made.hash} testId="create-tx" check /> <SourceBadge kind="LIVE" /></p></div>}
         </StepCard>
 
         <section className="rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="pool-card">
@@ -201,10 +203,10 @@ export default function SendPage() {
           <p className="mt-2 text-xs text-zinc-600">Total from your Pocket: {poolTotal !== null ? fmtQor(poolTotal) : '…'} QOR. Slot size {fmtQor(inst.minPerSlot)} to {fmtQor(inst.maxPerSlot)} QOR, up to {inst.maxSlots} slots. A claimer needs a registered quantum-safe key: the pool page walks them through it. {sponsor?.enabled ? 'Pocket Drop covers that one-time setup for new accounts (daily cap; the faucet is the fallback).' : <>That one-time setup needs about {fmtQor(KEY_ACCOUNT_MIN_WEI)} QOR from the faucet (a pool slot does not include a setup fee).</>}</p>
           {ready && poolProblem && <p className="sr-only" data-testid="pool-problem">{poolProblem}</p>}
           {ready && poolFundsProblem && <div className="mt-3"><Notice tone="warn" testId="pool-funds-problem">{poolFundsProblem}</Notice></div>}
-          <div className="mt-4"><Button block busy={busy === 'pool'} disabled={!ready || !!poolProblem || !!busy} onClick={() => void makePool()} data-testid="create-pool">Create pool link</Button>
+          <div className="mt-4"><Button block busy={busy === 'pool'} disabled={!ready || !!poolProblem || !!busy} onClick={() => void makePool()} data-testid="create-pool">Create pool link</Button><BusySteps active={busy === 'pool'} testId="create-pool-progress" />
             {(lockReason || (ready && poolProblem)) && !busy && <p className="mt-2 text-xs text-zinc-600" data-testid="create-pool-reason">{lockReason ?? `Fix the pool first: ${poolProblem}`}</p>}</div>
           {err?.where === 'pool' && <div className="mt-3"><Notice tone="error" testId="pool-error">{err.text}</Notice></div>}
-          {made?.kind === 'pool' && <div className="mt-4 space-y-2"><ShareCard url={made.url} id={made.id} kind="pool" amountText={made.amountText} headline="Your pool link is ready" /><p className="font-mono text-xs text-zinc-600">Created in <TxLink hash={made.hash} testId="pool-tx" check /> <SourceBadge kind="LIVE" /></p></div>}
+          {made?.kind === 'pool' && <div className="mt-4 space-y-2"><ShareCard url={made.url} id={made.id} kind="pool" amountText={made.amountText} headline="Your pool link is ready" /><p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-600">Created on chain in transaction <TxLink hash={made.hash} testId="pool-tx" check /> <SourceBadge kind="LIVE" /></p></div>}
         </section>
 
         {ready && links.length > 0 && (
