@@ -7,7 +7,8 @@ import { MemoryRouter } from 'react-router-dom';
 import LandingPage from '../src/landing/LandingPage';
 import Rest from '../src/landing/Rest';
 import { LiveCtx, SNAPSHOT, derive, mergeLive } from '../src/landing/live';
-import { COUNTS, FOUNDRY, REVERIFY, TXS } from '../src/landing/data/recorded';
+import { COUNTS, FOUNDRY, REVERIFY, SEAL, TXS } from '../src/landing/data/recorded';
+import sealDrill from '../evidence/v4/e2e/intercept-sms-v52.json';
 import v4 from '../src/data/v4.json';
 import tests from '../src/data/tests.json';
 import numbers from '../src/data/numbers.json';
@@ -93,3 +94,19 @@ describe('v5.2 accounts line on the landing', () => {
   });
 });
 
+
+describe('Confirmed section on the landing matches the recorded drill', () => {
+  it('words and hashes come from evidence/v4/e2e/intercept-sms-v52.json', () => {
+    const rows = sealDrill.rows as { step: string; hash?: string; status?: string; info?: unknown }[];
+    const words = rows.find((r) => r.step === '4-word check')!.info as { boundKeyWords: string; friendKeyWords: string; match: boolean };
+    expect(words.match).toBe(false);
+    expect(SEAL.boundWords.join(' ')).toBe(words.boundKeyWords);
+    expect(SEAL.friendWords.join(' ')).toBe(words.friendKeyWords);
+    for (const s of SEAL.steps) {
+      const r = rows.find((x) => x.hash?.toLowerCase() === s.hash.toLowerCase());
+      expect(r, s.what).toBeDefined();
+      expect(r!.status, s.what).toBe(s.result === 'reverted' ? 'reverted' : 'success');
+    }
+    expect(new Date(sealDrill.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })).toBe(SEAL.ranOn);
+  });
+});

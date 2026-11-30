@@ -38,3 +38,18 @@ export const TXS: Tx[] = [
   { hash: '04AA17839F57179DA8EC58454F1CD1CEBDDA4D883C86376B4CD92720AF56D445', what: 'relay signed secp256k1 + ML-DSA-87, checked by the chain', result: 'verified' },
   { hash: 'FB826A14E7E1A8A6271E9489E2BA12BF17075CC793479720F981594F758F00D3', what: 'Q-Day attempt with a published key: refused', result: 'refused' },
 ];
+
+/** The intercepted-text drill on v5.2 production (evidence/v4/e2e/intercept-sms-v52.json, 30 Nov 2026): the words and the
+ *  five transactions the landing's Confirmed section shows. test/landing.test.ts checks each one against that file. */
+export const SEAL = {
+  ranOn: '30 Nov 2026',
+  boundWords: ['hammer', 'verify', 'reflect', 'remove'],
+  friendWords: ['prevent', 'man', 'spare', 'unlock'],
+  steps: [
+    { hash: '0x93567744de5edaac4055de10ce7da7313f8878fefc2eb7fbeb5de84822ab6346', what: 'Someone who read the text first binds the link to their key', result: 'accepted' },
+    { hash: '0x795372fb2e01fa2511752dc8faeae1b2d4fd9a03327eab347a1fa8c23db59f3d', what: 'They claim before the sender confirmed: refused on chain', result: 'reverted' },
+    { hash: '0x4d6fd43f8057826ee194c3f79bee1b84a59b5545bcd62a049eaed84a87e4b47a', what: 'The 4 words are not the friend’s: the sender cancels, the QOR returns', result: 'accepted' },
+    { hash: '0xa03907388e4e1df3d94dc074047ac503dddf24da80dcdcb426711eeb54e87ed2', what: 'New link: the words match, the sender confirms that key by ML-DSA-87 intent', result: 'accepted' },
+    { hash: '0x677d7ed6c086b59215da76488254cca86c6ed722905c678becd29fb9c437f4f2', what: 'The friend claims with their registered key', result: 'accepted' },
+  ] as { hash: string; what: string; result: 'accepted' | 'reverted' }[],
+};
