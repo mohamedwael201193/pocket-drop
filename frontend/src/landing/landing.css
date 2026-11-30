@@ -10,7 +10,8 @@
 .pd-root { position: relative; min-height: 100vh; background: var(--pd-paper); color: var(--pd-ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font: 400 16px/1.55 var(--pd-sans); overflow-x: clip; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.pd-root a { color: inherit; text-decoration: none; }
+/* :where() keeps this at element weight, so .pd-btn--* colours win (the light CTA was white on white, the green one ink on green) */
+:where(.pd-root) a { color: inherit; text-decoration: none; }
 .pd-root ::selection { background: var(--pd-mint); color: var(--pd-night); }
 .pd-root main, .pd-footer { position: relative; z-index: 1; }
 .pd-wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: var(--pd-gut); }
