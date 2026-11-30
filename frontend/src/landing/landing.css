@@ -495,3 +495,13 @@ html.lenis, html.lenis body { height: auto; }
 .pd-judge:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: -2px; border-radius: 8px; }
 .pd-judge.is-on .pd-judge__t b { color: var(--pd-ink); }
 .pd-receipt__total { font-variant-numeric: tabular-nums; }
+
+/* final CTA: two slow mint glows drift behind the headline (transform only), still for reduced motion */
+.pd-final__aurora { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pd-final__aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 231, 183, 0.32), transparent 70%); mix-blend-mode: screen; will-change: transform; }
+.pd-final__aurora i:first-child { left: -12%; top: -20%; animation: pd-drift-a 18s ease-in-out infinite alternate; }
+.pd-final__aurora i:last-child { right: -16%; bottom: -30%; background: radial-gradient(closest-side, rgba(16, 185, 129, 0.3), transparent 70%); animation: pd-drift-b 22s ease-in-out infinite alternate; }
+@keyframes pd-drift-a { to { transform: translate(18%, 22%) scale(1.15); } }
+@keyframes pd-drift-b { to { transform: translate(-20%, -14%) scale(0.9); } }
+.pd-final__h { text-shadow: 0 10px 40px rgba(0, 0, 0, 0.18); }
+@media (prefers-reduced-motion: reduce) { .pd-final__aurora i { animation: none; } }

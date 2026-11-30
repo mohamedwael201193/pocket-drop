@@ -14,6 +14,7 @@ export function FinalCta() {
     <section ref={ref} className="pd-final">
       <motion.div className="pd-final__card" style={{ marginInline: inset, borderRadius: radius }} data-dark>
         <div className="pd-final__img" aria-hidden />
+        <div className="pd-final__aurora" aria-hidden><i /><i /></div>
         <Lattice variant="emerald" spacing={30} intensity={0.9} scrollFollow={false} />
         <div className="pd-final__in">
           <Rise as="h2" className="pd-final__h" text="Send the first link." />
