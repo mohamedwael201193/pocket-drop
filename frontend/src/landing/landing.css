@@ -529,3 +529,8 @@ html.lenis, html.lenis body { height: auto; }
 /* bait cells: the "untouched" state carries a small live dot */
 .pd-qcell__st::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--pd-mint); animation: pd-ping 2.4s infinite; }
 @media (prefers-reduced-motion: reduce) { .pd-qcell__st::before { animation: none; } }
+
+/* keyboard: a skip link that appears on first Tab */
+.pd-skip { position: fixed; left: 16px; top: 12px; z-index: 90; padding: 10px 16px; border-radius: 999px; background: var(--pd-ink); color: #fff !important; font: 600 14px var(--pd-sans); transform: translateY(-160%); transition: transform 0.25s var(--pd-ease); }
+.pd-skip:focus { transform: none; outline: 2px solid var(--pd-mint); outline-offset: 2px; }
+.pd-root main:focus { outline: none; }

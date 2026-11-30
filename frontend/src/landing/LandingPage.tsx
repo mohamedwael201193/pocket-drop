@@ -42,9 +42,10 @@ export default function LandingPage() {
         <div className="pd-root" data-testid="landing">
           <div className="pd-bg" aria-hidden><Lattice /></div>
           <div className="pd-grain" aria-hidden />
+          <a href="#main" className="pd-skip">Skip to content</a>
           <Cursor />
           <Nav />
-          <main>
+          <main id="main" tabIndex={-1}>
             <Hero />
             <LiveStrip />
             <Suspense fallback={<div className="pd-rest-wait" aria-hidden />}>
