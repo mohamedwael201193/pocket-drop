@@ -282,7 +282,7 @@ function RelayerBanner() {
 
 function PageFallback() {
   return (
-    <div className="mx-auto max-w-5xl space-y-4 px-4 pt-10 sm:px-6 lg:px-8" data-testid="page-loading">
+    <div className="page-wait mx-auto max-w-5xl space-y-4 px-4 pt-10 sm:px-6 lg:px-8" data-testid="page-loading">
       <div className="skeleton h-40 w-full rounded-[22px]" />
       <div className="grid gap-4 sm:grid-cols-3"><div className="skeleton h-32 rounded-[22px]" /><div className="skeleton h-32 rounded-[22px]" /><div className="skeleton h-32 rounded-[22px]" /></div>
     </div>

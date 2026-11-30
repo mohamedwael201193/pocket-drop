@@ -218,3 +218,10 @@ body, .app-bg { background-color: #F7F7F5; }
 
 /* .skeleton's shimmer: Tailwind only emits its keyframes when animate-shimmer is used, which it is not, so they live here */
 @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* a step that just completed: one soft emerald ring pulse */
+.step-done { animation: stepDone 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1; }
+@keyframes stepDone { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); } 100% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); } }
+/* route skeleton: held back 180 ms so a fast chunk load does not flash it */
+.page-wait { animation: pageWait 0.3s 0.18s both; }
+@keyframes pageWait { from { opacity: 0; } to { opacity: 1; } }
