@@ -21,6 +21,9 @@ describe('numbers drift (src/data/numbers.json is the source)', () => {
     expect(README).toContain(`reverify-${r.passed}%20checks%20%C2%B7%20${r.failed}%20failed`);
     expect(README).toContain(`| ${r.passed} checks passed, ${r.failed} failed: ${r.evm} EVM and ${r.cosmos} Cosmos`);
   });
+  it('README criterion map quotes the current totals', () => {
+    expect(README).toContain(`[Who has used it](#who-has-used-it) (${numbers.v52Accounts.all} accounts on v5.2), [Verify it yourself](#verify-it-yourself) (${r.passed} checks, ${r.failed} failed)`);
+  });
   it('README Verify section: expected last line and run time match numbers.json', () => {
     expect(README).toContain(`\`${r.passed} passed, ${r.failed} failed. ${r.evm} EVM transactions and ${r.cosmos} Cosmos transactions checked against the chain.\``);
     const t = new Date(r.ranAtUtc);
