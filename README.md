@@ -501,7 +501,7 @@ The full model (19 threats, adversaries, trust assumptions, residual risk) is [d
 
 The full list is [`contracts-v4/KNOWN_ISSUES.md`](contracts-v4/KNOWN_ISSUES.md). The ones that matter most:
 
-- **Testnet only.** The precompiles are not on mainnet, and no mainnet claim is made. The contracts have had five automated QCAI audits and no human audit. They cannot be patched in place; a fix means a new generation.
+- **Testnet only.** The PQ precompiles are not active on mainnet (`qorechain-vladi` has an empty `active_static_precompiles` list; Diana lists `0x…0A01` and `0x…0A02`, per the [QoreChain EVM precompiles docs](https://docs.qorechain.io/developer-guide/evm-precompiles), mainnet re-read there on 29 Nov 2026), and no mainnet claim is made. The contracts have had five automated QCAI audits and no human audit. They cannot be patched in place; a fix means a new generation.
 - **The relayer can censor or delay**, not steal. Relay it yourself (proof row 4) is the way around it.
 - **A copied first bind on v4 and v5 links can take the delivery fee.** Fixed in v5.1 (the bind signs `feeTo`).
 - **Open-mode links are bearer links** until bound, and an interceptor of a Confirmed link keeps the drip.
