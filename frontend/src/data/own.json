@@ -464,6 +464,10 @@
     "TEAM-RUN film recording s26 recipient (second browser, bind 1A316D3E)": "0x0635b0Ee38Dd0fAE184c67CC57d65619AbAbeE87",
     "TEAM-RUN film recording s27 sender (fresh browser key account)": "0x52E3bFE649B0f57d4510a1A7e598cCFD1211F090",
     "TEAM-RUN film recording s27 sender Pocket": "0x82c7C5BD0C19669BD78E69a52a6dCFeFB7E1B2A6",
-    "TEAM-RUN film recording s27 recipient (second browser, bind 081C7468)": "0x0eeE8C8C4bD5A9b30b58c21334B3fB4Fcc377eF1"
+    "TEAM-RUN film recording s27 recipient (second browser, bind 081C7468)": "0x0eeE8C8C4bD5A9b30b58c21334B3fB4Fcc377eF1",
+    "BUILDER-RUN final live E2E 1 Dec 2026, phone profile key account (pool s7 slot, sender of s28, payer of ask #6)": "0x9a943Df1a263c46669A256880f03eFB4eC073b3D",
+    "BUILDER-RUN final live E2E 1 Dec 2026, phone profile Pocket": "0xb3B6e94BcFc1bcB8243d57C884774Db63eEe7AcD",
+    "BUILDER-RUN final live E2E 1 Dec 2026, desktop profile key account (recipient of s28, asker of ask #6)": "0x478fA6e6eCd6ec9f5eaD479B02Bb0d9b73a913FD",
+    "BUILDER-RUN final live E2E 1 Dec 2026, desktop profile Pocket (payTo of s28)": "0x29ffa06a80121B3Fa50789507B4480249Aa1FC9f"
   }
 }
