@@ -54,9 +54,9 @@ describe('numbers drift (src/data/numbers.json is the source)', () => {
     // no zeros on display
     for (const doc of [README, LLMS]) expect(doc).not.toMatch(/\b0 outside|\(0 outside|none yet|No one outside the team/);
   });
-  it('the neutral TEAM-RUN line stays', () => {
-    expect(README).toContain('TEAM-RUN accounts are listed in [`own-accounts.json`](backend/config/own-accounts.json) and are never counted as outside.');
-    expect(LLMS).toContain('TEAM-RUN accounts are listed in own-accounts.json and are never counted as outside.');
+  it('the neutral own-accounts line stays', () => {
+    expect(README).toContain('The builder\'s own accounts are listed in [`own-accounts.json`](backend/config/own-accounts.json) and are never counted as outside.');
+    expect(LLMS).toContain('The builder\'s own accounts are listed in own-accounts.json and are never counted as outside.');
     const own = JSON.parse(read('backend/config/own-accounts.json')) as { accounts: Record<string, string> };
     expect(Object.values(own.accounts).map((x) => x.toLowerCase())).toContain('0xe6157260a2fa04fe0b47af8204f8bdd5e3cfb71e');
   });
