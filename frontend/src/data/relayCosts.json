@@ -1,6 +1,6 @@
 {
   "label": "RECORDED",
-  "note": "Network fee the relayer paid for each hybrid relay (secp256k1 + ML-DSA-87 MsgCrossVMCall) in TEAM-RUN QA on Diana, 22 Nov 2026. 1 QOR = 1,000,000 uqor.",
+  "note": "Network fee the relayer paid for each hybrid relay (secp256k1 + ML-DSA-87 MsgCrossVMCall) in the builder's own QA on Diana, 22 Nov 2026. 1 QOR = 1,000,000 uqor.",
   "rows": [
     {
       "id": "create",

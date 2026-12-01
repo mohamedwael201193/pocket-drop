@@ -41,7 +41,7 @@ export function build(read = (f) => JSON.parse(fs.readFileSync(path.join(EV, f),
     const ex = hits[fees.indexOf(Math.max(...fees))];
     rows.push({ id, label, who, payer, n: hits.length, minUqor: Math.min(...fees), maxUqor: Math.max(...fees), example: ex.hash, exampleCode: ex.code, source: `frontend/evidence/v4/e2e/${ex.file}` });
   }
-  return { label: 'RECORDED', note: 'Network fee the relayer paid for each hybrid relay (secp256k1 + ML-DSA-87 MsgCrossVMCall) in TEAM-RUN QA on Diana, 22 Nov 2026. 1 QOR = 1,000,000 uqor.', rows };
+  return { label: 'RECORDED', note: 'Network fee the relayer paid for each hybrid relay (secp256k1 + ML-DSA-87 MsgCrossVMCall) in the builder\'s own QA on Diana, 22 Nov 2026. 1 QOR = 1,000,000 uqor.', rows };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
