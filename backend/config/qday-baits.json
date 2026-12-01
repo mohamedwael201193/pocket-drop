@@ -193,7 +193,7 @@
     "keyAccount": "0x84095015682060930012267203FA5adD2706c1aF",
     "theftTx": "0x445b5443b9793485d1bac034e8c3fb0aa5021bd1efdf41a544272b21257b8893",
     "keyAccountTheftCosmosTx": "6099946011B4F4EDAC5EB2DEC736820CA56F077EDCEA7CF7FF4EE3E722143A1C",
-    "explain": "Before 20 Nov 2026 the browser used one random root as the secp256k1 key and derived the ML-DSA secret as sha256(root | \"|mldsa87\"). From the classical key alone we derived the post-quantum key and moved 0.04 QOR out of this team test Pocket (0.05 -> 0.01). Fixed in 43cc149 / 28e1755: both keys are now independent one-way hashes of a master seed."
+    "explain": "Before 20 Nov 2026 the browser used one random root as the secp256k1 key and derived the ML-DSA secret as sha256(root | \"|mldsa87\"). From the classical key alone we derived the post-quantum key and moved 0.04 QOR out of this builder test Pocket (0.05 -> 0.01). Fixed in 43cc149 / 28e1755: both keys are now independent one-way hashes of a master seed."
   },
   "after": {
     "pocket": "0xD6b6Fd3D68aD53E8FD6018099A32c01BaB4aa58b",
