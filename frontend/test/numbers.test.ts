@@ -69,6 +69,12 @@ describe('numbers drift (src/data/numbers.json is the source)', () => {
       expect(README.includes(old) || LLMS.includes(old), old).toBe(false);
     }
   });
+  it('/judges quotes the account totals from numbers.json', () => {
+    const j = read('frontend/src/pages/JudgesPage.tsx');
+    expect(j).toContain("import numbers from '../data/numbers.json';");
+    expect(j).toContain('data-testid="judges-accounts"');
+    expect(j).toContain('{numbers.v52Accounts.all}</b> accounts, <b>{numbers.v52Accounts.outside.all}</b> of them outside');
+  });
   it('public pool config is coherent', () => {
     expect(pool.path.startsWith(`/pool/s${pool.poolId}#k=`)).toBe(true);
   });

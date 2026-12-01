@@ -20,6 +20,7 @@ import smsDrill from '../../evidence/v4/e2e/intercept-sms-v52.json';
 import realPhone from '../../evidence/v4/e2e/real-phone-sms-v52.json';
 import askRun from '../../evidence/v4/e2e/ask-by-link-v52.json';
 import outsideConfirmed from '../data/outside-confirmed-v52.json';
+import numbers from '../data/numbers.json';
 import { AUDIT_MATRIX, QCAI_RUNS } from '../data/auditMatrix';
 import type { Health } from '../lib/api';
 import { COSTS_NOTE, RELAY_COSTS, deliveryCostUqor, deliveryFeeWei } from '../lib/fees';
@@ -218,6 +219,7 @@ export default function JudgesPage() {
               ))}</li>
             ))}
           </ul>
+          <p className="mt-3 [overflow-wrap:anywhere]" data-testid="judges-accounts">Who has used it (v5.2 production, distinct accounts, read {new Date(numbers.v52Accounts.readAtUtc).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} {numbers.v52Accounts.readAtUtc.slice(11, 16)} UTC): <b>{numbers.v52Accounts.all}</b> accounts, <b>{numbers.v52Accounts.outside.all}</b> of them outside the team&apos;s accounts; {numbers.v52Accounts.poolClaimers} pool claimers ({numbers.v52Accounts.outside.poolClaimers} outside), {numbers.v52Accounts.dropRecipients} link recipients ({numbers.v52Accounts.outside.dropRecipients} outside), {numbers.v52Accounts.dropSenders} drop senders ({numbers.v52Accounts.outside.dropSenders} outside), {numbers.v52Accounts.pocketOwners} Pocket owners ({numbers.v52Accounts.outside.pocketOwners} outside), {numbers.v52Accounts.poolHosts} pool hosts. Addresses, not people. Live on <Link className="underline" to="/radar">/radar</Link>. <SourceBadge kind="RECORDED" /></p>
           <Link className="mt-2 inline-block rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white" to="/lab">Open the lab</Link>
         </Item>
 
