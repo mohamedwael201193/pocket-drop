@@ -139,7 +139,7 @@ export default function RadarPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8" data-testid="radar">
-      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Every account that used a contract counts in the totals. TEAM-RUN accounts are listed in own-accounts.json and are never counted as outside. Nothing is added by hand.</Stage>
+      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Every account that used a contract counts in the totals. The builder's own accounts are listed in own-accounts.json and are never counted as outside. Nothing is added by hand.</Stage>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Reveal>{prod.data ? <EnvCard s={prod.data} /> : <EnvSkeleton env="prod" error={prod.error} />}</Reveal>

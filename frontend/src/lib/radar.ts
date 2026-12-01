@@ -73,7 +73,7 @@ export interface EnvStats {
   /** Every distinct address that used this instance in any role (lowercase), and the distinct count per role. Any test that happened counts. */
   accounts: string[];
   roles: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
-  /** Of `roles`, the accounts outside the team's list (not in own-accounts.json). TEAM-RUN accounts are never counted as outside. */
+  /** Of `roles`, the accounts outside the team's list (not in own-accounts.json). The builder's own accounts are never counted as outside. */
   rolesOutside: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
 }
 

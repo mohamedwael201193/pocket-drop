@@ -47,7 +47,7 @@ export default function TestersPage() {
   return (
     <Page narrow testId="testers-page">
       <PageTitle eyebrow={<>Proof · Public pool testers <SourceBadge kind="RECORDED" /></>} title="Public pool testers">
-        {claims.length} addresses outside the team&apos;s accounts claimed from the v5.2 public pool. TEAM-RUN accounts are listed in own-accounts.json and are never counted as outside.
+        {claims.length} addresses outside the team&apos;s accounts claimed from the v5.2 public pool. The builder's own accounts are listed in own-accounts.json and are never counted as outside.
         Anyone can re-verify each transaction.
       </PageTitle>
 
