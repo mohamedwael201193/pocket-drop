@@ -21,7 +21,7 @@ export function StartHere() {
   const sent = links.length > 0;
   const steps = [
     { key: 'qor', Icon: Gift, title: 'Get free testnet QOR', done: hasQor || sent,
-      body: 'Open the team-hosted sample pool. It makes your quantum-safe key and your Pocket in this browser and pays a slot into it. No wallet, no sign-up.',
+      body: 'Open the public sample pool (funded by the builder). It makes your quantum-safe key and your Pocket in this browser and pays a slot into it. No wallet, no sign-up.',
       cta: { to: PUBLIC_POOL_PATH, label: a.root ? 'Take a sample slot' : 'Start with the sample' } },
     { key: 'send', Icon: Send, title: 'Send QOR through a link', done: sent,
       body: 'Pick an amount, check what you sign, and share the link in any chat. Your friend opens it and the QOR lands in a Pocket made for them.',

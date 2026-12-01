@@ -19,7 +19,7 @@ function LinkPill() {
     <motion.div className="pd-hero__pill" initial={still ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.6 }}>
       <span className="pd-hero__pill-amt">{AMT}</span>
       <span className="pd-hero__pill-url">{LINK.slice(0, n)}<i className="pd-caret" /></span>
-      <Tag kind="RECORDED" title="The current team-hosted public pool (src/data/public-pool.json); slots left are LIVE on /pool" />
+      <Tag kind="RECORDED" title="The current public sample pool, funded by the builder (src/data/public-pool.json); slots left are LIVE on /pool" />
     </motion.div>
   );
 }

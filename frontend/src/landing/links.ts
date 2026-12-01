@@ -5,7 +5,7 @@ export const API_BASE: string = import.meta.env.VITE_API_BASE || 'https://pocket
 export const SOURCE_URL = 'https://github.com/mohamedwael201193/pocket-drop';
 // Public explorers open on mainnet with no network parameter, so every hash opens /check (reads Diana directly).
 export const explorerTx = (h: string) => `/check/${h}`;
-/** The team-hosted public Drop Pool: "Claim a sample slot" opens /pool, which resolves the current pool. */
+/** The public sample Drop Pool (funded by the builder): "Claim a sample slot" opens /pool, which resolves the current pool. */
 export const SAMPLE_PATH: string = PUBLIC_POOL_PATH;
 /** Dashboard home. */
 export const APP_PATH = '/app';
