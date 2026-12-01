@@ -280,7 +280,7 @@ Counts: 5 findings (1 high, 2 medium, 1 low, 1 info), 0 critical. 0 valid unmiti
 
 The Stage 4 findings on v5.1 were false positives or bounded (section 12). v5.2 still turns each guarantee behind them into an explicit check, so the next run does not have to infer it; details, addresses, deploy txs and live txs in [`docs/V5_2.md`](V5_2.md), per-finding changes in [`audit/stage4/V5_2_CHANGES.md`](audit/stage4/V5_2_CHANGES.md).
 
-| Stage 4 item | v5.2 change | Live evidence (TEAM-RUN, Diana) |
+| Stage 4 item | v5.2 change | Live evidence (BUILDER-RUN, Diana) |
 |---|---|---|
 | 1 finalize access control | `finalizeRecovery(authorizer, deadline, sig)` / `finalizeRecoveryUnanimous(...)`: the owner, a guardian or the approved new owner signs `finalizeDigest` with ML-DSA-87; the old owner is not accepted on the unanimous path | refused: unrelated authorizer `0xe44212b3…` (`NotAuthorized`), forged signature `0x743e98ad…` (`BadSignature`), before the delay `0x679e36b3…` (`TooEarly`), old owner on the unanimous path `0x8eeb97cd…` (`NotAuthorized`); accepted: new owner `0x6c1e0a00…`, guardian `0x186e007b…` |
 | 2 drip sum | `spent > cap` checked first, then `drip > cap - spent`; constructor bound on the cap | Foundry `test_v52_drip_*` |
