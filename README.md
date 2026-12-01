@@ -35,7 +35,7 @@
 
 **Everything below is on the QoreChain Diana testnet** (EVM chain id 9800, Cosmos chain id `qorechain-diana`). The QOR there has no monetary value. Track: Post-Quantum dApp.
 
-**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [Ask by link (new, 30 Nov 2026)](#ask-by-link-new-30-nov-2026) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
+**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [Ask by link (new, 30 Nov 2026)](#ask-by-link-30-nov-2026) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
 
 ## For judges in 60 seconds
 
@@ -56,7 +56,7 @@
 | It works (25) | [Live app](https://pocket-drop.vercel.app), the [Real test](#real-test-real-phone-real-sms) on a real phone with a real SMS, [Who has used it](#who-has-used-it) (61 accounts on v5.2), [Verify it yourself](#verify-it-yourself) (872 checks, 0 failed) |
 | Technical depth (25) | Five frozen contracts with no admin ([Contracts](#contracts-on-diana-v52)), relayed intents on the hybrid lane, relay it yourself, [Audit](#audit) (6 QCAI runs, every finding triaged), [tests](#tests) |
 | Post-quantum use (20) | [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature): `pqcVerify` 0x0A01 and `pqcKeyStatus` 0x0A02 in every spend, bind, confirm and claim; [`/qday`](https://pocket-drop.vercel.app/qday) baits with published classical keys |
-| Originality (15) | Send by link to someone with no wallet, and a 4-word key check before money moves: [How a Confirmed link works](#how-a-confirmed-link-works); ask by link, a payment request bound to a post-quantum key: [Ask by link](#ask-by-link-new-30-nov-2026) |
+| Originality (15) | Send by link to someone with no wallet, and a 4-word key check before money moves: [How a Confirmed link works](#how-a-confirmed-link-works); ask by link, a payment request bound to a post-quantum key: [Ask by link](#ask-by-link-30-nov-2026) |
 | Clarity (15) | Every number labelled LIVE, RECORDED or BUILDER-RUN; [`/judges`](https://pocket-drop.vercel.app/judges) maps each requirement to code, a transaction and a test; [docs/MANUAL.md](docs/MANUAL.md) |
 
 The full manual (how it works, every proof row, running it locally, repository map) is in [docs/MANUAL.md](docs/MANUAL.md).
@@ -125,7 +125,7 @@ flowchart LR
 
 Conformance: 43 `eth_call` cases on both precompiles, 0 anomalies against FIPS 204 ([docs/PRECOMPILE_CONFORMANCE.md](docs/PRECOMPILE_CONFORMANCE.md)).
 
-## Ask by link (new, 30 Nov 2026)
+## Ask by link (30 Nov 2026)
 
 The other direction: a Pocket owner asks for QOR with a link, `/ask/<id>`. The request is created by the asker's ML-DSA-87 intent and lives in a new contract, `PocketRequest`, that plugs into the existing v5.2 Pockets through their `createDrop` / `cancelDrop` calls. The v5.2 contracts and the relayer are unchanged.
 
