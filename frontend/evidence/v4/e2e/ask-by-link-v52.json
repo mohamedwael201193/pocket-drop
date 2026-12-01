@@ -8,7 +8,7 @@
  "relayerApi": "https://pocket-drop-api.vercel.app",
  "rows": [
   {
-   "step": "team test accounts",
+   "step": "builder test accounts",
    "hash": null,
    "status": "info",
    "outcome": "asker 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6 (fresh, 0 QOR), asker Pocket 0x5aBd95Adb19764118D866164326C4c3A38693CfB, payer Pocket 0x7B077B57217fc42DAc56db73cC720E849b55920E (owner = team deployer)"
