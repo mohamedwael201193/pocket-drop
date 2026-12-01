@@ -192,13 +192,13 @@ export default function JudgesPage() {
 
         <Item n={3} title="The attacks, including a stolen key, are refused on-chain" action={<SourceBadge kind="RECORDED" />}>
           <p>{v4.liveRows.filter((r) => r.status === 'reverted' || r.status === 'refused').length} attack rows, each a mined revert (or a chain refusal at broadcast) with an explorer link, including the stolen-key freeze and unanimous-recovery scenario. The Lab re-checks them against the chain live.</p>
-          <p className="mt-2" data-testid="judges-intercept">Intercepted link, on v5 (TEAM-RUN test accounts): someone who sees a Confirmed link first can bind their own key, but cannot take the money. The public API refused to relay their claim, and the claims they sent themselves were mined and reverted. The sender saw 4 words that were not the friend&apos;s, cancelled, and got {intercept.summary.senderRecoveredQor} QOR back. Confirmed is the default; above 0.5 QOR a first-to-open link needs an explicit OK.</p>
+          <p className="mt-2" data-testid="judges-intercept">Intercepted link, on v5 (the builder's own test accounts): someone who sees a Confirmed link first can bind their own key, but cannot take the money. The public API refused to relay their claim, and the claims they sent themselves were mined and reverted. The sender saw 4 words that were not the friend&apos;s, cancelled, and got {intercept.summary.senderRecoveredQor} QOR back. Confirmed is the default; above 0.5 QOR a first-to-open link needs an explicit OK.</p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-testid="judges-intercept-txs">
             {intercept.rows.filter((r) => r.hash && (r.step.startsWith('2 ') || r.step.startsWith('4 ') || r.step.startsWith('5 ') || r.step.startsWith('6 '))).map((r) => (
               <li key={r.hash} className="[overflow-wrap:anywhere]">{r.step.slice(2)}{'decodedError' in r && r.decodedError ? ` (${r.decodedError})` : ''}: <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${r.hash}`}>{(r.hash as string).slice(0, 12)}…</Link></li>
             ))}
           </ul>
-          <p className="mt-3" data-testid="judges-sms-drill">Intercepted text message, on v5.2 production (TEAM-RUN, {new Date(smsDrill.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}): the sender texted a Confirmed link with the app&apos;s <code>sms:</code> link; someone who read it first bound it and tried to claim. The chain refused, the 4 words did not match the friend&apos;s, the sender cancelled and texted a new link, which the friend claimed after the sender&apos;s post-quantum confirm.</p>
+          <p className="mt-3" data-testid="judges-sms-drill">Intercepted text message, on v5.2 production (builder-run, {new Date(smsDrill.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}): the sender texted a Confirmed link with the app&apos;s <code>sms:</code> link; someone who read it first bound it and tried to claim. The chain refused, the 4 words did not match the friend&apos;s, the sender cancelled and texted a new link, which the friend claimed after the sender&apos;s post-quantum confirm.</p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-testid="judges-sms-drill-txs">
             {smsDrill.rows.filter((r) => 'hash' in r && r.hash && /^(X1|X2|C1|X3|C2|F3) /.test(r.step)).map((r) => (
               <li key={(r as { hash: string }).hash} className="[overflow-wrap:anywhere]">{r.step.slice(3)}: <Link className="font-mono text-xs underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/check/${(r as { hash: string }).hash}`}>{(r as { hash: string }).hash.slice(0, 12)}…</Link></li>
@@ -267,7 +267,7 @@ export default function JudgesPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">TEAM-RUN test accounts on Diana testnet; counts are accounts, not people. Every hash and the refusal texts are in <code>docs/DELTA_RUN.md</code>. Re-check: <code>node scripts/delta-verify.mjs</code>. Re-run: <code>node scripts/delta-run.mjs --n 5</code>.</p>
+          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">The builder's own test accounts on Diana testnet; counts are accounts, not people. Every hash and the refusal texts are in <code>docs/DELTA_RUN.md</code>. Re-check: <code>node scripts/delta-verify.mjs</code>. Re-run: <code>node scripts/delta-run.mjs --n 5</code>.</p>
         </Item>
 
         <section id="costs" className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5" data-testid="cost-table">
@@ -334,7 +334,7 @@ export default function JudgesPage() {
             ))}
           </ul>
           <p className="mt-2 text-sm">Open the paid request live: <Link className="underline decoration-zinc-300 underline-offset-2 hover:text-black" to={`/ask/${askRun.requests.paid.id}?n=${encodeURIComponent(askRun.requests.paid.note)}`} data-testid="judges-ask-live">/ask/{askRun.requests.paid.id}</Link>.</p>
-          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">TEAM-RUN test accounts on Diana testnet, through the live relayer (hybrid lane). Tests: 53 unit (39 + 14 QCAI Stage 6 regressions), 4 with real ML-DSA-87 signatures, 6 on a fork of Diana through the live v5.2 factory and router. QCAI Stage 6 on this contract: 72 / MEDIUM, 0 valid findings. Re-checked by <code>reverify.mjs</code> section 16. Design and threat table: <a className="underline decoration-zinc-300 underline-offset-2 hover:text-black" href={blob('docs/ASK.md')} target="_blank" rel="noopener noreferrer">docs/ASK.md</a>.</p>
+          <p className="mt-2 text-xs text-zinc-500 [overflow-wrap:anywhere]">The builder's own test accounts on Diana testnet, through the live relayer (hybrid lane). Tests: 53 unit (39 + 14 QCAI Stage 6 regressions), 4 with real ML-DSA-87 signatures, 6 on a fork of Diana through the live v5.2 factory and router. QCAI Stage 6 on this contract: 72 / MEDIUM, 0 valid findings. Re-checked by <code>reverify.mjs</code> section 16. Design and threat table: <a className="underline decoration-zinc-300 underline-offset-2 hover:text-black" href={blob('docs/ASK.md')} target="_blank" rel="noopener noreferrer">docs/ASK.md</a>.</p>
         </Item>
 
         <Item n={13} title="What it does not do">
@@ -344,7 +344,7 @@ export default function JudgesPage() {
               'A thief who holds the owner key can spend up to the daily limit before the guardians freeze the Pocket (the freeze is guardian-signed, so it is only as fast as your guardians).',
               'A Drop Pool slot goes to a distinct proof-of-possession account, not a person: one person can hold many accounts.',
               'The sender can still lose a link: whoever opens it first becomes the recipient (Confirmed mode adds a 4-word check).',
-              'The browser key lives in the browser. Back it up and add guardians. QoreX can fund a Pocket, and one real QoreX signature has spent a Pocket through the router (TEAM-RUN), but the default flow signs with the browser key.',
+              'The browser key lives in the browser. Back it up and add guardians. QoreX can fund a Pocket, and one real QoreX signature has spent a Pocket through the router (builder-run), but the default flow signs with the browser key.',
               'The drip and relayer fee are paid at first open and cannot be recovered by the sender.',
               'Ask by link: the 4 words identify the key that asked, not the person. They protect a payer only when the asker reads them out on a call or in person.',
             ].map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" aria-hidden /><span>{l}</span></li>)}
