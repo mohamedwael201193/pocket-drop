@@ -213,6 +213,23 @@ From bind to claim: 1 min 37 s (s20) and 1 min 5 s (s21). The recipients never n
 | s24 | Words match: the outside sender confirms with their own key | 11,056,093 | 23:48:20 / 01:48:20 | [`3AADD0AC…`](https://pocket-drop.vercel.app/check/3AADD0AC89B7771E5AD4CA788F11024F349E04DDAE270BC8A7C8BDAB2952B189) |
 | s24 | Claimed: 0.5 QOR | 11,056,095 | 23:48:23 / 01:48:23 | [`CB688F58…`](https://pocket-drop.vercel.app/check/CB688F58D9FDFB740A944B5318EC0108AC6CBC29D74BD13D9D9B9D8DFCEBE121) |
 
+### Real test: end to end on the official URL
+
+**BUILDER-RUN**, 1 Dec 2026 21:39-21:45 Cairo (19:39-19:45 UTC), on https://pocket-drop.vercel.app with two fresh browser keys and the live relayer: a pool slot on s7, a Confirmed link (s28) created, bound, confirmed and claimed, and an ask (#6) created and paid. All 8 transactions have code 0 on both Diana nodes (`api-testnet.qore.host` and `api-testnet-2.qore.host`, same height and time). Recorded in [`docs/evidence/e2e-official-url-2026-12-01.json`](docs/evidence/e2e-official-url-2026-12-01.json). From bind to confirm: 32 s. These are builder accounts, listed in [`own-accounts.json`](backend/config/own-accounts.json); they are not counted as outside.
+
+| Flow | Step | Diana height | Time (UTC / Cairo) | Transaction (opens `/check`) |
+|---|---|---|---|---|
+| s7 | Pool s7: slot claimed by a fresh browser key (2 ML-DSA-87 signatures checked) | 11,105,021 | 19:39:31 / 21:39:31 | [`3494447A…`](https://pocket-drop.vercel.app/check/3494447ACE06393FE8A93E3B171A10758410BB7E5D0C592662F1941F9B0413A8) |
+| s28 | Confirmed link created by the first browser's Pocket | 11,105,200 | 19:43:53 / 21:43:53 | [`55243C4A…`](https://pocket-drop.vercel.app/check/55243C4AC1151D55A56E35871CB14EEBD1672BACF59438278A41CD6602083673) |
+| s28 | Second browser opens the link: bind | 11,105,206 | 19:44:02 / 21:44:02 | [`FE376739…`](https://pocket-drop.vercel.app/check/FE376739069E0FA9F657A40242A20E144CB67EE32621F9825492FD4DED137185) |
+| s28 | Second browser's ML-DSA-87 key registered (not a router call) | 11,105,208 | 19:44:05 / 21:44:05 | [`B170FF0F…`](https://pocket-drop.vercel.app/check/B170FF0F16D05E3425ADB933598467236D4D2C6C8FCBC06EC67121E1D443F057) |
+| s28 | 4 words match: the sender confirms | 11,105,229 | 19:44:36 / 21:44:36 | [`F35B8135…`](https://pocket-drop.vercel.app/check/F35B8135FD2894ACEC9FBC799DC53D6302714AB0D4E04267B7E6FA59AC97BF0D) |
+| s28 | Claimed into the second browser's Pocket | 11,105,232 | 19:44:40 / 21:44:40 | [`31FC3796…`](https://pocket-drop.vercel.app/check/31FC37964C5B133E958BFD65EB79229E77FD62C27637AFE74FDB98030974BEBF) |
+| ask #6 | Second browser's Pocket asks for QOR | 11,105,243 | 19:44:57 / 21:44:57 | [`5564D743…`](https://pocket-drop.vercel.app/check/5564D7439E6E081A2ABCC5028CC6D54E0065F63546D7FD0B001FFB6ADAD77408) |
+| ask #6 | First browser's Pocket pays the ask | 11,105,248 | 19:45:04 / 21:45:04 | [`A7801E82…`](https://pocket-drop.vercel.app/check/A7801E82155D368D7915ED00C96AEBA252422195E7B220EFFBE07952533F34F1) |
+
+`/check` re-ran the ML-DSA-87 signatures of the 7 router calls in the browser with keys read from the chain; for the key registration it says, correctly, that it is not a router call.
+
 ### Deliver anywhere
 
 One personal link, any channel the sender already uses: Text message (`sms:&body=` on iPhone, `sms:?body=` on Android, no number asked), WhatsApp, Telegram, email, a QR drawn in the browser, the phone's share sheet, or copy. Pocket Drop's servers never receive the link; the channel you pick carries it, which is why Confirmed mode matters: whoever reads the message can bind, but only the key the sender confirms can claim. Headless captures of https://pocket-drop-q.vercel.app on iPhone 13 and Pixel 7 viewports, link key masked.
