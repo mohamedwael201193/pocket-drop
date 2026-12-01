@@ -25,7 +25,7 @@ describe('recorded outside testers', () => {
       poolId: 5,
       slots: 20,
       perSlotQor: '0.5',
-      hostLabel: 'TEAM-RUN',
+      hostLabel: 'Builder-run',
     });
     expect(testers.claims.length).toBeGreaterThan(0);
     for (const c of testers.claims) {
