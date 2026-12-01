@@ -43,7 +43,7 @@ test('radar: the headline is distinct accounts; the per-role total sits below it
   expect(Number(await d.textContent())).toBeLessThanOrEqual(roles);
 });
 
-test('sample pool: the team-hosted pool opens with one clear first action', async ({ page }) => {
+test('sample pool: the public sample pool opens with one clear first action', async ({ page }) => {
   await page.goto(`${BASE}/pool`);
   await expect(page).toHaveURL(/\/pool\/s\d+#k=[0-9a-f]{64}$/);
   await expect(page.getByTestId('pool-team-hosted')).toBeVisible({ timeout: 60_000 });

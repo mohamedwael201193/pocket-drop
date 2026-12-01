@@ -20,7 +20,7 @@ export function SamplePoolCard({ compact }: { compact?: boolean }) {
   const open = !!pool && !pool.closed && left! > 0 && pool.expiry * 1000 > Date.now();
   return (
     <section className="rounded-3xl border border-dashed border-zinc-300 bg-white/80 p-5 sm:p-6" data-testid="sample-pool">
-      <div className="flex flex-wrap items-center gap-2"><Gift className="h-5 w-5 text-zinc-700" aria-hidden /><h2 className="font-serif text-xl text-zinc-900">No link yet? Try a sample</h2><Pill tone="dark" testId="sample-pool-label">TEAM-HOSTED sample</Pill></div>
+      <div className="flex flex-wrap items-center gap-2"><Gift className="h-5 w-5 text-zinc-700" aria-hidden /><h2 className="font-serif text-xl text-zinc-900">No link yet? Try a sample</h2><Pill tone="dark" testId="sample-pool-label">Public sample pool</Pill></div>
       <p className="mt-2 text-sm leading-relaxed text-zinc-700">
         The PocketDrop team put {PUBLIC_POOL.slots} slots of {PUBLIC_POOL.perSlotQor} testnet QOR in a Drop Pool from its own test Pocket, so you can try receiving without waiting for a friend. One slot is enough to then send a first Confirmed link of your own. Opening it creates your quantum-safe key and your Pocket{compact ? '' : '; the first key setup is paid by our sponsor while its balance lasts'}.
       </p>

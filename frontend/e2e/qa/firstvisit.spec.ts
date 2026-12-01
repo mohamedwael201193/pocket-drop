@@ -28,10 +28,10 @@ test('landing: plain hero, every number labelled, the drill and the sample pool 
   await page.screenshot({ path: `${SHOTS}/landing-${page.viewportSize()!.width}.png`, fullPage: true });
 });
 
-test('receive: the TEAM-HOSTED sample pool is offered and opens with its label', async ({ page }) => {
+test('receive: the public sample pool is offered and opens with its label', async ({ page }) => {
   await page.goto(`${BASE}/receive`);
   await expect(page).toHaveTitle('Receive · Pocket Drop');
-  await expect(page.getByTestId('sample-pool-label')).toHaveText('TEAM-HOSTED sample');
+  await expect(page.getByTestId('sample-pool-label')).toHaveText('Public sample pool');
   await expect(page.getByTestId('sample-pool-left')).toContainText(/slots left|ended/, { timeout: 60_000 });
   await fits(page);
   await page.screenshot({ path: `${SHOTS}/receive-${page.viewportSize()!.width}.png`, fullPage: true });
