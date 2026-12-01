@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Pocket Drop. Text it. Only they can claim it. Send QOR to a friend with no wallet by text message, WhatsApp or Telegram; their browser makes a post-quantum Pocket on QoreChain. ML-DSA-87 checked on chain by pqcVerify 0x0A01, 18 outside users, 0 Q-Day thefts." src="docs/readme/banner.png" width="100%">
+  <img alt="Pocket Drop. Text it. Only they can claim it. Send QOR to a friend with no wallet by text message, WhatsApp or Telegram; their browser makes a post-quantum Pocket on QoreChain. ML-DSA-87 checked on chain by pqcVerify 0x0A01, real outside users on testnet, 0 Q-Day thefts." src="docs/readme/banner.png" width="100%">
 </p>
 
 <p align="center">
