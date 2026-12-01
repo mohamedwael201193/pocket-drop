@@ -1,6 +1,6 @@
-# Measured delta: claim by link vs. a direct transfer (TEAM-RUN)
+# Measured delta: claim by link vs. a direct transfer (BUILDER-RUN)
 
-RECORDED on Diana testnet on 26 Nov 2026 (01:41 to 01:44 Cairo time, UTC+2) against the deployed v5 contracts and the public API. Every account below is a team **test account**: a fresh key pair that started with 0 QOR and no registered key. These counts are accounts, not people, and none of them is counted as an external user (they are listed in `backend/config/own-accounts.json`).
+RECORDED on Diana testnet on 26 Nov 2026 (01:41 to 01:44 Cairo time, UTC+2) against the deployed v5 contracts and the public API. Every account below is a builder **test account**: a fresh key pair that started with 0 QOR and no registered key. These counts are accounts, not people, and none of them is counted as an external user (they are listed in `backend/config/own-accounts.json`).
 
 ## The question
 
@@ -57,10 +57,10 @@ cd contracts-v4 && npm ci && forge build && cd ..
 QORE_ENV_FILE=<file with seed=...> QORE_SECRET_FILE=<scratch json> node scripts/delta-run.mjs --n 5
 ```
 
-The run writes `frontend/evidence/v4/e2e/delta-run-<date>.json`. The sender Pocket owner needs an ML-DSA-87 key registered with proof of possession. Our run used a team deployer key for that and the main test wallet as the funder.
+The run writes `frontend/evidence/v4/e2e/delta-run-<date>.json`. The sender Pocket owner needs an ML-DSA-87 key registered with proof of possession. Our run used the builder's deployer key for that and the main test wallet as the funder.
 
 ## Limits
 
-- Five accounts from one team, created by a script. This shows what the chain allows; it says nothing about how people behave.
+- Five accounts from one builder, created by a script. This shows what the chain allows; it says nothing about how people behave.
 - Path A needs a sender who pays the drip and delivery fee (0.36 QOR per link here) and a working relayer. If the relayer is down, the recipient needs QOR of their own (see Relay it yourself).
 - Testnet only.
