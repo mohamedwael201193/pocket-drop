@@ -1,6 +1,6 @@
 # Pocket Drop manual
 
-The long-form part of the [README](../README.md): how it works, every proof row, running it yourself, and the repository map. Diana testnet only (EVM chain id 9800). The labels LIVE, RECORDED, TEAM-RUN and ILLUSTRATION mean the same as in the README.
+The long-form part of the [README](../README.md): how it works, every proof row, running it yourself, and the repository map. Diana testnet only (EVM chain id 9800). The labels LIVE, RECORDED, BUILDER-RUN and ILLUSTRATION mean the same as in the README.
 
 ## How it works
 
@@ -94,7 +94,7 @@ Every `pqcVerify` and `pqcKeyStatus` call site, what it protects and its tests: 
 
 ## Proof: every claim with its transaction
 
-Rows 1 to 8 are the parts specific to this design: a link bound to one key, post-quantum authorized recovery, relaying without our server, and published classical keys. Rows 9 to 16 are the basic flows and refusals. Every hash below was re-read from Diana on 26 Nov 2026 (EVM receipts from `https://evm-testnet.qore.host`, Cosmos transactions from `https://api-testnet.qore.host`); every expected revert was replayed with `eth_call` and the custom error decoded. Hashes starting `0x` are EVM transactions; the others are Cosmos transactions, mostly hybrid-signed `MsgCrossVMCall` relays. Each router call opens on [`/check`](https://pocket-drop.vercel.app/check), which reads the transaction from the chain, decodes the call and re-runs each ML-DSA-87 check in your browser. The six plain Cosmos transactions (a bank transfer, key registrations, opening and closing an EVM window) are not router calls, so they link to the chain's REST record instead. (The public explorer at `explore.qore.network` opens on Mainnet and does not resolve EVM `0x` hashes; to look up a Cosmos hash there, pick **Testnet** in its header first.) All accounts are TEAM-RUN test accounts. Gen = the contract generation the transaction ran on.
+Rows 1 to 8 are the parts specific to this design: a link bound to one key, post-quantum authorized recovery, relaying without our server, and published classical keys. Rows 9 to 16 are the basic flows and refusals. Every hash below was re-read from Diana on 26 Nov 2026 (EVM receipts from `https://evm-testnet.qore.host`, Cosmos transactions from `https://api-testnet.qore.host`); every expected revert was replayed with `eth_call` and the custom error decoded. Hashes starting `0x` are EVM transactions; the others are Cosmos transactions, mostly hybrid-signed `MsgCrossVMCall` relays. Each router call opens on [`/check`](https://pocket-drop.vercel.app/check), which reads the transaction from the chain, decodes the call and re-runs each ML-DSA-87 check in your browser. The six plain Cosmos transactions (a bank transfer, key registrations, opening and closing an EVM window) are not router calls, so they link to the chain's REST record instead. (The public explorer at `explore.qore.network` opens on Mainnet and does not resolve EVM `0x` hashes; to look up a Cosmos hash there, pick **Testnet** in its header first.) All accounts are the builder's own test accounts. Gen = the contract generation the transaction ran on.
 
 | # | Claim | Transactions on Diana | Result | Gen | Test |
 |---|---|---|---|---|---|

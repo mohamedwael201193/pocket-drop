@@ -11,7 +11,7 @@ Pocket Drop was built by its human team (the repository owner) working with an A
 - Chose the idea (send QOR by link into a post-quantum smart account) and the Post-Quantum dApp track.
 - Set the rules the work follows: contracts frozen after the audit; no mocks, fake numbers or fake users; testnet-only labelling; LIVE/RECORDED badges on every figure; one navigation (Send, Receive, Pocket, Proof); and the design direction.
 - Made the decisions that need judgement or carry risk: what to build next, what to cut, when to deploy, and every spend of testnet QOR.
-- Owned the wallets and secrets (deployer, relayer, sponsor and test wallets, GitHub and Vercel credentials). Approved the TEAM-RUN QoreX wallet run before it was done.
+- Owned the wallets and secrets (deployer, relayer, sponsor and test wallets, GitHub and Vercel credentials). Approved the BUILDER-RUN QoreX wallet run before it was done.
 - Supplied the design images in `frontend/public/`. A script only resized and converted them.
 - Reviewed the results, the drafts and the public text before anything was published.
 
