@@ -23,7 +23,7 @@ test('The Q-Day Drill shows the testnet warning, five live baits, the alarm and 
   if (process.env.QDAY_KEYS_EXPECTED === '1') for (const id of ['B1', 'B2', 'B3', 'B4', 'B5']) await expect(page.getByTestId(`qday-key-${id}`)).toContainText(/0x[0-9a-f]{64}/);
   await expect(page.getByTestId('qday-log-onchain')).toBeVisible();
   await expect(page.getByTestId('qday-log-refused')).toBeVisible();
-  await expect(page.getByTestId('qday-log-bot')).toContainText(/team-run/i);
+  await expect(page.getByTestId('qday-log-bot')).toContainText(/builder-run/i);
   await expect(page.getByTestId('qday-theft-tx')).toHaveAttribute('data-hash', /0x445b5443.*8893$/);
   const w = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w + 1);

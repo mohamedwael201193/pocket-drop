@@ -196,7 +196,7 @@ export default function QdayPage() {
             <section className="mt-3 grid gap-4 md:mt-0 md:grid-cols-2 lg:grid-cols-3" data-testid="qday-baits">
               {s ? s.baits.map((b) => <BaitCard key={b.id} b={b} />) : QDAY.baits.map((b) => <div key={b.id} className={card}><h3 className="font-serif text-xl">{b.id}</h3><p className="text-sm text-zinc-600">{b.description}</p><Dash /></div>)}
             </section>
-            <p className="mt-2 text-xs text-zinc-500">The five baits, their guardians and the sender behind B4&apos;s drop are TEAM-RUN accounts: they are listed as own accounts and never counted as outside use. Each Pocket&apos;s ML-DSA key is independent random entropy, so the classical key says nothing about it.</p>
+            <p className="mt-2 text-xs text-zinc-500">The five baits, their guardians and the sender behind B4&apos;s drop are the builder's own accounts: they are listed as own accounts and never counted as outside use. Each Pocket&apos;s ML-DSA key is independent random entropy, so the classical key says nothing about it.</p>
           </details>
         </div>
         <div className="order-1 mb-5 md:order-2 md:mb-0"><TryIt baits={s?.baits ?? []} /></div>
@@ -221,7 +221,7 @@ export default function QdayPage() {
             {(s?.log.relayerRefused.rows.length ?? 0) === 0 ? <p className="mt-3 text-xs text-zinc-500">{s ? 'None yet. This list lives in the API server\'s memory and starts empty after each deploy; mined attempts are in the first column.' : '…'}</p> : (
               <ul className="mt-3 space-y-1.5 text-xs">{s!.log.relayerRefused.rows.slice(0, 15).map((r) => <li key={r.at + r.call} className="border-b border-zinc-100 pb-1.5 last:border-0"><b>{r.bait}</b> {r.call} · <span className="text-emerald-800">{r.error}</span> <span className="text-zinc-500">{at(r.at)}</span></li>)}</ul>)}
           </div>
-          <LogCol title="Our attacker bot (team-run)" label={s?.log.teamBot.label ?? 'Hourly GitHub Actions run by the team.'} rows={s?.log.teamBot.rows ?? []} testId="qday-log-bot" empty={s ? (s.log.teamBot.runs.length > 0 ? 'No bot transaction on chain yet; the runs above are its read-only checks.' : 'No bot attempt on chain yet.') : '…'}>
+          <LogCol title="Our attacker bot (builder-run)" label={s?.log.teamBot.label ?? 'Hourly GitHub Actions run by the builder.'} rows={s?.log.teamBot.rows ?? []} testId="qday-log-bot" empty={s ? (s.log.teamBot.runs.length > 0 ? 'No bot transaction on chain yet; the runs above are its read-only checks.' : 'No bot attempt on chain yet.') : '…'}>
             {s && s.log.teamBot.runs.length > 0 && <ul className="mt-2 space-y-1 text-xs">{s.log.teamBot.runs.slice(0, 4).map((r) => <li key={r.id}><a className="underline" href={r.url} target="_blank" rel="noopener noreferrer">run {new Date(r.createdAt).toLocaleDateString([], { day: 'numeric', month: 'short' })} {at(r.createdAt)}</a> · {r.conclusion ?? r.status}</li>)}</ul>}
           </LogCol>
         </div>

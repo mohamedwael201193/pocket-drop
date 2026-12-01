@@ -260,7 +260,7 @@ export async function getQday(ch: Chain, env: Record<string, string | undefined>
     log: {
       onChain: { label: 'On-chain attempts by anyone (CometBFT tx_search on the router, PocketDrop and every bait Pocket, decoded here)', rows: (attempts ?? []).filter((a) => a.source !== 'team-bot'), scanOk: attempts !== null },
       relayerRefused: { label: `Attempts our relayer refused before sending, kept in this server instance's memory since ${instanceStartedAt}`, rows: listRefusals() },
-      teamBot: { label: 'Team-run attacker bot (OURS): hourly GitHub Actions run of every path; on-chain rows carry the input marker QDAYBOT1', runs: runs ?? [], rows: (attempts ?? []).filter((a) => a.source === 'team-bot') },
+      teamBot: { label: 'Builder-run attacker bot (OURS): hourly GitHub Actions run of every path; on-chain rows carry the input marker QDAYBOT1', runs: runs ?? [], rows: (attempts ?? []).filter((a) => a.source === 'team-bot') },
     },
     before: cfg.before, after: cfg.after, generatedAt: new Date(now).toISOString(),
   };
