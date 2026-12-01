@@ -1,0 +1,152 @@
+{
+ "label": "RECORDED, BUILDER-RUN live end-to-end on the official URL",
+ "network": "QoreChain Diana testnet (EVM 9800)",
+ "url": "https://pocket-drop.vercel.app",
+ "window": "1 Dec 2026 19:39-19:45 UTC (21:39-21:45 Cairo, UTC+2)",
+ "source": "e2e-final/flow/run.json of the handoff repo (headless Chromium, two fresh browser keys A and B; every step through the live site and the live relayer)",
+ "steps": {
+  "pool": "PASS",
+  "pocket": "PASS",
+  "send": "PASS s28",
+  "bind": "PASS",
+  "confirm": "PASS",
+  "claim": "PASS",
+  "receive": "PASS (rendered)",
+  "ask": "PASS",
+  "check": "PASS"
+ },
+ "link": "s28",
+ "askUrl": "https://pocket-drop.vercel.app/ask/6?n=e2e+final+check",
+ "accounts": {
+  "A pocket": "0xb3B6e94BcFc1bcB8243d57C884774Db63eEe7AcD",
+  "B pocket": "0x29ffa06a80121B3Fa50789507B4480249Aa1FC9f"
+ },
+ "words": "invest gate general borrow",
+ "wordsMatchOnSenderScreen": true,
+ "confirmAfterBindSeconds": 32,
+ "checkResult": "Headless Chromium opened /check for each hash on 1 Dec 2026 ~21:05 UTC: 7 of 8 are router calls and every one verified its ML-DSA-87 signatures in the browser with keys read from the chain (the pool claim has 2, the others 1); the 8th is the key registration, which /check correctly says is not a router call",
+ "reread": "Every hash read again on both Diana nodes (https://api-testnet.qore.host and https://api-testnet-2.qore.host /cosmos/tx/v1beta1/txs/<hash>) on 1 Dec 2026 ~21:00 UTC: code 0, same height and time on both",
+ "rows": [
+  {
+   "step": "A pool s7 claim",
+   "what": "Pool s7 (public sample pool): slot claimed by a fresh browser key into the new Pocket",
+   "hash": "3494447ACE06393FE8A93E3B171A10758410BB7E5D0C592662F1941F9B0413A8",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105021,
+   "timeUtc": "2026-12-01T19:39:31Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/3494447ACE06393FE8A93E3B171A10758410BB7E5D0C592662F1941F9B0413A8",
+   "checkResult": "All 2 post-quantum signatures verified in the browser; result succeeded at block 11105021"
+  },
+  {
+   "step": "A createDrop s28",
+   "what": "Sender Pocket creates Confirmed link s28 (ML-DSA-87 intent)",
+   "hash": "55243C4AC1151D55A56E35871CB14EEBD1672BACF59438278A41CD6602083673",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105200,
+   "timeUtc": "2026-12-01T19:43:53Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/55243C4AC1151D55A56E35871CB14EEBD1672BACF59438278A41CD6602083673",
+   "checkResult": "All 1 post-quantum signature verified in the browser; result succeeded at block 11105200"
+  },
+  {
+   "step": "B bind s28",
+   "what": "Second browser opens the link: bind",
+   "hash": "FE376739069E0FA9F657A40242A20E144CB67EE32621F9825492FD4DED137185",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105206,
+   "timeUtc": "2026-12-01T19:44:02Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/FE376739069E0FA9F657A40242A20E144CB67EE32621F9825492FD4DED137185",
+   "checkResult": "All 1 post-quantum signature verified in the browser; result succeeded at block 11105206"
+  },
+  {
+   "step": "B key registration",
+   "what": "Second browser's ML-DSA-87 key registered on chain",
+   "hash": "B170FF0F16D05E3425ADB933598467236D4D2C6C8FCBC06EC67121E1D443F057",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105208,
+   "timeUtc": "2026-12-01T19:44:05Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/B170FF0F16D05E3425ADB933598467236D4D2C6C8FCBC06EC67121E1D443F057",
+   "checkResult": "/check answers 'This native transaction is not a cross-VM call to a Pocket Drop router' (it is the key-registration tx with proof of possession, not a router call); code 0 on both nodes"
+  },
+  {
+   "step": "A confirmDrop s28",
+   "what": "Sender reads the 4 words and confirms (ML-DSA-87 intent)",
+   "hash": "F35B8135FD2894ACEC9FBC799DC53D6302714AB0D4E04267B7E6FA59AC97BF0D",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105229,
+   "timeUtc": "2026-12-01T19:44:36Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/F35B8135FD2894ACEC9FBC799DC53D6302714AB0D4E04267B7E6FA59AC97BF0D",
+   "checkResult": "All 1 post-quantum signature verified in the browser; result succeeded at block 11105229"
+  },
+  {
+   "step": "B claim s28",
+   "what": "Second browser claims s28 into its Pocket",
+   "hash": "31FC37964C5B133E958BFD65EB79229E77FD62C27637AFE74FDB98030974BEBF",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105232,
+   "timeUtc": "2026-12-01T19:44:40Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/31FC37964C5B133E958BFD65EB79229E77FD62C27637AFE74FDB98030974BEBF",
+   "checkResult": "All 1 post-quantum signature verified in the browser; result succeeded at block 11105232"
+  },
+  {
+   "step": "B ask create",
+   "what": "Second browser's Pocket asks for QOR: ask #6 created",
+   "hash": "5564D7439E6E081A2ABCC5028CC6D54E0065F63546D7FD0B001FFB6ADAD77408",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105243,
+   "timeUtc": "2026-12-01T19:44:57Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/5564D7439E6E081A2ABCC5028CC6D54E0065F63546D7FD0B001FFB6ADAD77408",
+   "checkResult": "All 1 post-quantum signature verified in the browser; result succeeded at block 11105243"
+  },
+  {
+   "step": "A pays ask",
+   "what": "First browser's Pocket pays ask #6",
+   "hash": "A7801E82155D368D7915ED00C96AEBA252422195E7B220EFFBE07952533F34F1",
+   "lane": "native Cosmos tx hash (the EVM receipt is null by design; /check reads the Cosmos tx)",
+   "code": 0,
+   "height": 11105248,
+   "timeUtc": "2026-12-01T19:45:04Z",
+   "nodes": {
+    "https://api-testnet.qore.host": "code 0",
+    "https://api-testnet-2.qore.host": "code 0"
+   },
+   "check": "https://pocket-drop.vercel.app/check/A7801E82155D368D7915ED00C96AEBA252422195E7B220EFFBE07952533F34F1",
+   "checkResult": "All 1 post-quantum signature verified in the browser; result succeeded at block 11105248"
+  }
+ ],
+ "errors": []
+}
