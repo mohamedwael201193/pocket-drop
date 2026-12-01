@@ -1,6 +1,6 @@
 {
- "label": "TEAM-HOSTED sample pool",
- "note": "Hosted by the PocketDrop team's own test Pocket so a visitor with no link can try receiving. Self-funded by the team, not by a user.",
+ "label": "Public sample pool",
+ "note": "Hosted by the builder's own Pocket so a visitor with no link can try receiving. Funded by the builder, not by a user.",
  "poolId": 14,
  "path": "/pool/p14#k=a17d8e9ed3d9674b12c3e93fd351e9510add9d4524598d5d038901f941a4940d",
  "slots": 20,

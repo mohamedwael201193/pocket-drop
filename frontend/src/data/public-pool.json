@@ -1,6 +1,6 @@
 {
- "label": "TEAM-HOSTED public pool",
- "note": "Hosted by the PocketDrop team on the v5.2 production DropPool so a visitor with no link can try receiving. Self-funded by the team, not by a user. RECORDED, TEAM-RUN host. The #k= fragment is the pool link key (bearer): anyone with the link can claim one slot per Pocket, which is how a public pool is meant to be shared.",
+ "label": "Public sample pool",
+ "note": "Sample pool funded by the builder on the v5.2 production DropPool so a visitor with no link can try receiving. Funded by the builder, not by a user. RECORDED; the host Pocket is one of the builder's own accounts. The #k= fragment is the pool link key (bearer): anyone with the link can claim one slot per Pocket, which is how a public pool is meant to be shared.",
  "env": "prod",
  "generation": "v5.2",
  "poolId": 7,
