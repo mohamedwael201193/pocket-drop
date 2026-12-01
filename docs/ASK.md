@@ -80,7 +80,7 @@ compares the runtime bytecode with the chain. The deployer's scoped EVM window w
 - QCAI Stage 6 on this contract (1 Dec 2026): 72 / MEDIUM, 6 findings, 0 valid (4 false positives, 1 by design, 1 informational); 14 regression tests in `test/request/QcaiPocketRequestRegression.t.sol`. See [audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md](audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md).
 - App: `frontend/test/ask.test.ts` (review screen says "Ask for QOR by link" / "Pay request #id" / "Cancel your request #id").
 
-### Live end-to-end (TEAM-RUN, `frontend/evidence/v4/e2e/ask-by-link-v52.json`)
+### Live end-to-end (BUILDER-RUN, `frontend/evidence/v4/e2e/ask-by-link-v52.json`)
 Through the unchanged live relayer, hybrid lane (`MsgCrossVMCall`, `pqc_hybrid_verify` verified):
 - Ask #1 for 0.2 QOR: `B85D653B37E9A53CCACC0617A6AD5EB1F8ABFB988F2DFE8A87F7A687F18C2D95`
 - Pay request #1 from another Pocket: `D3710E87C6E6E2328DE3717F25DD249F299AC54F1EC78978F349CD9A8DFC5EF4` (state Paid on chain)
