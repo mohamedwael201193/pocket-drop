@@ -1,0 +1,45 @@
+{
+ "label": "RECORDED, BUILDER-RUN internal top-up between own wallets (Diana testnet, no monetary value)",
+ "script": "contracts-v4/script/topup-relayer.mjs",
+ "from": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+ "fromEvm": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+ "to": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
+ "toEvm": "0xF6e6fb2d33Bef3043682658E2b69F3a2F8616cCD",
+ "lane": "native MsgSend, hybrid-signed (secp256k1 + ML-DSA-87), no EVM window",
+ "mainBeforeQor": "4223.697506",
+ "mainAfterQor": "3323.397506",
+ "relayerBeforeQor": "2.620324",
+ "relayerAfterQor": "902.620324",
+ "rows": [
+  {
+   "chunk": 1,
+   "amountQor": "300.000000",
+   "tx": "598E05E3361BF2BB1784331E23D8E5E3599E4950869467B5C985743F54879FBB",
+   "height": 11108252,
+   "time": "2026-12-01T20:58:07Z",
+   "code": 0,
+   "relayerBeforeQor": "2.620324",
+   "relayerAfterQor": "302.620324"
+  },
+  {
+   "chunk": 2,
+   "amountQor": "300.000000",
+   "tx": "939F0DC7636A06DF70DA259E45D45278A8A3986B362D2A5C67436D142D18420A",
+   "height": 11108257,
+   "time": "2026-12-01T20:58:15Z",
+   "code": 0,
+   "relayerBeforeQor": "302.620324",
+   "relayerAfterQor": "602.620324"
+  },
+  {
+   "chunk": 3,
+   "amountQor": "300.000000",
+   "tx": "CD5ED7ED6A970C2820CBF45597F92B6796205DF122731AA88645688F65EB6E1B",
+   "height": 11108261,
+   "time": "2026-12-01T20:58:20Z",
+   "code": 0,
+   "relayerBeforeQor": "602.620324",
+   "relayerAfterQor": "902.620324"
+  }
+ ]
+}
