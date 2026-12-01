@@ -24,7 +24,7 @@
   <a href="https://pocket-drop.vercel.app/qday">Q-Day drill</a> ·
   <a href="https://pocket-drop-api.vercel.app/api/health">API health</a> ·
   <a href="docs/AUDIT.md">Audit</a> ·
-  <a href="https://youtu.be/4e3-nYa1P7k">Demo film</a>
+  <a href="#demo">Demo film</a>
 </p>
 
 **Send QOR to someone who has no wallet.** You share a link. Their browser makes an ML-DSA-87 (FIPS 204) key and a **Pocket**: a smart account that only that key can move.
@@ -63,12 +63,7 @@ The full manual (how it works, every proof row, running it locally, repository m
 
 ## Demo
 
-https://github.com/user-attachments/assets/827f2472-6a08-4fe4-a88d-08de6eee016e
-
-<p align="center">
-  <a href="https://youtu.be/4e3-nYa1P7k"><img src="docs/readme/demo-thumb.png" alt="Pocket Drop demo film: send QOR by link, no wallet on the other end." width="100%"></a><br>
-  <a href="https://youtu.be/4e3-nYa1P7k">Watch on YouTube</a>
-</p>
+https://github.com/user-attachments/assets/0da64b4d-2113-4935-9c96-f3850c1d9822
 
 ## Try it in 60 seconds
 
