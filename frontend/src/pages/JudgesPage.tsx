@@ -19,7 +19,7 @@ import intercept from '../../evidence/v4/e2e/intercept-confirmed-v5.json';
 import smsDrill from '../../evidence/v4/e2e/intercept-sms-v52.json';
 import realPhone from '../../evidence/v4/e2e/real-phone-sms-v52.json';
 import askRun from '../../evidence/v4/e2e/ask-by-link-v52.json';
-import outsideConfirmed from '../../../docs/evidence/outside-confirmed-v52.json';
+import outsideConfirmed from '../data/outside-confirmed-v52.json';
 import { AUDIT_MATRIX, QCAI_RUNS } from '../data/auditMatrix';
 import type { Health } from '../lib/api';
 import { COSTS_NOTE, RELAY_COSTS, deliveryCostUqor, deliveryFeeWei } from '../lib/fees';
