@@ -1,0 +1,15 @@
+{
+  "kind": "RECORDED",
+  "what": "Open builder-run test links on the v5.2 production PocketDrop (0xf0103854937897d6d117f947046d53fbc66a2639), read with getLink on 2 Dec 2026 15:57 UTC (17:57 Cairo, UTC+2). All five sender Pockets are listed in backend/config/own-accounts.json (headless e2e, smoke and screenshot runs).",
+  "contractBalanceQor": "5.38",
+  "apiStats": "https://pocket-drop-api.vercel.app/api/stats summary.escrow.links: heldNow 5.38, heldByEvents 5.38, reconciles true (read 2 Dec 2026 15:56 UTC)",
+  "links": [
+    { "id": 4, "state": "Open", "amountQor": "0.1", "expiryUtc": "2026-12-03T02:19:13Z", "senderPocket": "0xC71C9deE3Ea8EA44209CE27cbb4269be9d8a2048", "label": "v52-e2e-first-a1-sender-pocket" },
+    { "id": 15, "state": "Open", "amountQor": "0.1", "expiryUtc": "2026-12-07T19:31:20Z", "senderPocket": "0xC2DfD787b50Ac1A568Ab0eDC95772ec3145EE4A1", "label": "v52-live-smoke-pocket-q-pocket" },
+    { "id": 17, "state": "Open", "amountQor": "0.1", "expiryUtc": "2026-12-07T20:02:00Z", "senderPocket": "0xa84a4271EAE494874CFb0Ef6E9D2832b5dFEe131", "label": "v52-screens-iphone-pocket" },
+    { "id": 18, "state": "Open", "amountQor": "0.1", "expiryUtc": "2026-12-07T20:03:10Z", "senderPocket": "0x0049E24FAfA261D9B6F54dCB9F91B451eaccd1cE", "label": "v52-screens-android-a-pocket" },
+    { "id": 19, "state": "Open", "amountQor": "0.1", "expiryUtc": "2026-12-07T20:05:30Z", "senderPocket": "0x6404b4A499e10bE0024e08960f6FC0B6624a9d82", "label": "v52-screens-android-b-pocket" }
+  ],
+  "whyStillOpen": "refund(id) is open to anyone but reverts NotExpired before each link's expiry. cancel(id) must come from the sender Pocket, i.e. an ML-DSA-87 intent signed by that Pocket's owner key; these owners were throwaway headless-browser keys that were not kept. No other path exists, by design.",
+  "after": "From each expiry, anyone can call refund(id) (contracts-v4/script/refund-expired-v5.mjs pattern) and the 0.1 QOR returns to the sender Pocket; /api/stats then counts it as refunded and the balance drops by the same amount."
+}
