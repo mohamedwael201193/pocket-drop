@@ -141,8 +141,8 @@ Five bait Pockets whose classical secp256k1 keys are published on `/qday` (owner
 | Bait | Setup | Key account | Pocket |
 |---|---|---|---|
 | B1 | Plain: no guardians, daily limit 0.05 QOR | `0xf2a37748aFf0Dc12E0C5abC1C3566A0c6D12121f` | `0xCE272e8c261202C4c4e38479763c8892C64C2B1F` |
-| B2 | Guarded: 2 team guardians, threshold 2, daily limit 0.05 QOR | `0x17d3D6A9ddb1Da525D4A3a1a26ED9Fb369EBc754` | `0x31368D55a0fD1983397ffc5D85dB3bdd482a11cE` |
-| B3 | Queued: the owner queued a 0.1 QOR spend to a team address (24 h timelock); nobody else can veto, redirect or add one | `0xbDfE6C1030712554Ce0f466BD4A3f377e966bE34` | `0x5e08A3308f60b512d6958A46629E1EE3FEC8Bd06` |
+| B2 | Guarded: 2 builder guardians, threshold 2, daily limit 0.05 QOR | `0x17d3D6A9ddb1Da525D4A3a1a26ED9Fb369EBc754` | `0x31368D55a0fD1983397ffc5D85dB3bdd482a11cE` |
+| B3 | Queued: the owner queued a 0.1 QOR spend to a builder address (24 h timelock); nobody else can veto, redirect or add one | `0xbDfE6C1030712554Ce0f466BD4A3f377e966bE34` | `0x5e08A3308f60b512d6958A46629E1EE3FEC8Bd06` |
 | B4 | Recipient: bound and confirmed recipient of a 0.1 QOR Confirmed drop; only its ML-DSA key can claim it | `0x1991ab25891f7B1c475bA8e85Ccd685f0FC6d045` | `0xb5056dC92734cdA2162D76E74Aaba3D338E6C28F` |
 | B5 | Counterfactual: not deployed yet, 0.2 QOR waits at the predicted address; deploying it pins the real registered key | `0xaD127D5b5e7013038428ccdB4c5Dc1C6eDeB8464` | `0xa5BFb1edE77C41d91450a0a918D3d5775a178f24` |
 
@@ -163,24 +163,24 @@ Five bait Pockets whose classical secp256k1 keys are published on `/qday` (owner
 | B4 Pocket deployed through the prod router (submitter X) | `0x8fd1ff57a5e0ffb1d52d5515504ad9d06c8bd54ff56690cd51bd6a5152c0e149` | success |
 | B4 Pocket funded 0.2 QOR | `0xb890602970d339a9d21af42e1b5f05f6fdf568d4ae87533b8495c843fbeccaf9` | success |
 | B5 Pocket funded 0.2 QOR | `0x18f96df60cd530922d45875376d04586aaf77c776887b685be8f295914368a03` | success |
-| B3 owner queues a 0.1 QOR spend to team address X (ML-DSA intent; 24 h timelock) | `0x7bb07d1ea414e4e42088821fb5fa0c37f9bd0db43b889bb4313bd1cc0c525169` | success |
-| team sender S key account funded 0.08 QOR (registration fee) | `0x2683af1402425fc4a371e07ca789e228fccbee409f79a8d752d879f35ba2c549` | success |
-| team sender S registers its ML-DSA-87 key with PoP | `F43D60090BB7C5C2F19F062DD7DC58AEB06A7D84E13064C1BCBF5F647A9D35A3` | cosmos code 0 |
-| team sender Pocket S deployed (limit 1 QOR) | `0x39456e7629dfb4bc31f625d89b4bad74e4b0515d9753bd23d17f66078c5231bb` | success |
-| team sender Pocket S funded 0.12 QOR | `0xf050f576455a19d4d79cbc2d7b4eb356f4a091e9c07f3043d76d4f5dbfa5f5bd` | success |
-| B4 setup: team sender Pocket S creates a 0.1 QOR Confirmed drop (ML-DSA intent) | `0x4b3b4439dd48a6b95a75ea44ed887b1e2e48b7643eedbb499d2d288577fc22ad` | success |
+| B3 owner queues a 0.1 QOR spend to builder address X (ML-DSA intent; 24 h timelock) | `0x7bb07d1ea414e4e42088821fb5fa0c37f9bd0db43b889bb4313bd1cc0c525169` | success |
+| builder sender S key account funded 0.08 QOR (registration fee) | `0x2683af1402425fc4a371e07ca789e228fccbee409f79a8d752d879f35ba2c549` | success |
+| builder sender S registers its ML-DSA-87 key with PoP | `F43D60090BB7C5C2F19F062DD7DC58AEB06A7D84E13064C1BCBF5F647A9D35A3` | cosmos code 0 |
+| builder sender Pocket S deployed (limit 1 QOR) | `0x39456e7629dfb4bc31f625d89b4bad74e4b0515d9753bd23d17f66078c5231bb` | success |
+| builder sender Pocket S funded 0.12 QOR | `0xf050f576455a19d4d79cbc2d7b4eb356f4a091e9c07f3043d76d4f5dbfa5f5bd` | success |
+| B4 setup: builder sender Pocket S creates a 0.1 QOR Confirmed drop (ML-DSA intent) | `0x4b3b4439dd48a6b95a75ea44ed887b1e2e48b7643eedbb499d2d288577fc22ad` | success |
 | B4 setup: link key binds B4 as recipient of drop p23 (payTo = B4 Pocket) | `0xe5f5586b8d75cdd4cef27e99b26cf97605e5dcabb30d4bd16769523f3f1fdec6` | success |
 | B4 setup: sender Pocket S confirms B4's key for drop p23 | `0x78be4db118a0b0bb6eed9c31a3cc50f159a4bcaaabd9929320cf3b0847f11671` | success |
 
-First team-bot run after publishing (https://github.com/mohamedwael201193/pocket-drop/actions/runs/44680831601, every path against all five baits, read-only): 98 attempts, 0 succeeded (Cosmos paths refused with codes 20/21/234, Pocket paths revert BadSignature, NoGuardians or BadRecipientSignature; B4's drop claim BadRecipientSignature). In-browser paths (eth_call) for every bait: all refused (`frontend/test/qday.live.test.ts`).
+First builder-bot run after publishing (https://github.com/mohamedwael201193/pocket-drop/actions/runs/44680831601, every path against all five baits, read-only): 98 attempts, 0 succeeded (Cosmos paths refused with codes 20/21/234, Pocket paths revert BadSignature, NoGuardians or BadRecipientSignature; B4's drop claim BadRecipientSignature). In-browser paths (eth_call) for every bait: all refused (`frontend/test/qday.live.test.ts`).
 
 First attempt mined through the relayer (Try-it marker `QDAYTRY1`, B1 spend signed with an attacker ML-DSA key): `0xd0aede1a9056a76ea3b1ea477984646f59c94e8a6ce04dac509a9bc1e5fb7a0a`, status 0 (reverted), gasUsed 254,140, B1 still holds 0.2 QOR.
 
 
 ## Depth round, 20 Nov 2026 (run with our own accounts, Diana testnet)
 
-### Old-key team Pockets emptied to main (prod, 10:13 Cairo)
-Six prod Pockets deployed before the v2 key release block (10412597) still held QOR, all team-owned. Each was emptied by its owner's ML-DSA-87 spend intent, relayed by `POST /api/route` to main `0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd`. Evidence: `frontend/evidence/v4/oldkey-drain-2026-11-20.json`.
+### Old-key builder Pockets emptied to main (prod, 10:13 Cairo)
+Six prod Pockets deployed before the v2 key release block (10412597) still held QOR, all builder-owned. Each was emptied by its owner's ML-DSA-87 spend intent, relayed by `POST /api/route` to main `0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd`. Evidence: `frontend/evidence/v4/oldkey-drain-2026-11-20.json`.
 
 | Pocket | Amount | Tx | Result |
 |---|---|---|---|
@@ -235,7 +235,7 @@ Account Q is a fresh mnemonic. Its ML-DSA-87 key is `deriveCanonicalPqKey` from 
 This is not yet the QoreX app signing. The QoreX extension (0.4.3) was installed and run headlessly with a test wallet on testnet (`qor1ppxmr9ek5yex76uy4x4j726029he0zg5kcfe2e`, funded by `1B270665EF435A0CA51EFC01A98D0F4C2FA3B939ADBAED06BE88A6008CD7597F`). Its key registration needs a send from the wallet, which is waiting for the owner's approval.
 
 ### Real QoreX wallet signature through the prod router (11:10 Cairo)
-This step used the QoreX extension 0.4.3 itself, running headless with a team test wallet on testnet; the earlier intent was QoreX format made by a script. On its first send the wallet registered its own ML-DSA-87 key with proof of possession. A dApp page then called `window.qorex.native.signArbitrary("qorechain-diana", wallet, digest)`. The QoreX approval window showed the digest, the request was approved, and its `pq.signature` went unchanged into the Pocket spend. Evidence: `frontend/evidence/v4/e2e/qorex-wallet-intent-2026-11-20.json`.
+This step used the QoreX extension 0.4.3 itself, running headless with a builder test wallet on testnet; the earlier intent was QoreX format made by a script. On its first send the wallet registered its own ML-DSA-87 key with proof of possession. A dApp page then called `window.qorex.native.signArbitrary("qorechain-diana", wallet, digest)`. The QoreX approval window showed the digest, the request was approved, and its `pq.signature` went unchanged into the Pocket spend. Evidence: `frontend/evidence/v4/e2e/qorex-wallet-intent-2026-11-20.json`.
 
 | Step | Tx | Result |
 |---|---|---|
@@ -293,7 +293,7 @@ LAB flow d on the deployed app (Chromium 1440 owner, WebKit 390 new owners and g
 
 18 relays, 1.800 QOR of relayer gas in total. The Q-Day rescue step is a plain hybrid MsgSend from the main wallet (`E4654677085D62526A12188E81B06F741D7EFC43A93C35D69253DFA2308C7DD1`).
 
-v3 link #29 (Giveaway, created by the team deployer with `0x811fc5e09b7ef4d1e85a9f205fbe6332b31f8dfd7a5854eb121522211a29d5a7`), claimed in WebKit 390 on the deployed app; bind and claim are relayed into the v3 PocketDrop as cross-VM calls. Evidence: `hybrid-relay-v3-live-2026-11-22.json`.
+v3 link #29 (Giveaway, created by the builder deployer with `0x811fc5e09b7ef4d1e85a9f205fbe6332b31f8dfd7a5854eb121522211a29d5a7`), claimed in WebKit 390 on the deployed app; bind and claim are relayed into the v3 PocketDrop as cross-VM calls. Evidence: `hybrid-relay-v3-live-2026-11-22.json`.
 
 | Step | Native tx | Height | Result |
 |---|---|---|---|
@@ -309,7 +309,7 @@ Q-Day drill attempts through `POST /api/qday` (the Try it button). Each is a hyb
 | pd qday try B1 spend (BadSignature (in-tab attack E1: spend signed with the attacker's own ML-DSA key)) | `BB29C5D702311A1666613C66F52F68F3C54DAA454BCDEC5B2D46C92E0340BFED` | 10531318 | code 14 (reverted on purpose), relayer signature verified |
 | pd qday try B1 spend (BadSignature (in-tab attack E1: spend signed with the attacker's own ML-DSA key)) | `FB826A14E7E1A8A6271E9489E2BA12BF17075CC793479720F981594F758F00D3` | 10531327 | code 14 (reverted on purpose), relayer signature verified |
 
-The relayer was topped up again with 2.5 QOR from the main wallet (`8478BC95B90616353FE4E2B635D6F4CFD74BE2C046CC6EAAEDC0920302F5ABA3`), and the deployer with 1 QOR (`5570A3AF3DEF4C97AB38BB8CF852EFB04A8950F7DFF092D0B46F13A00533FB7B`); both move team QOR and are not spending.
+The relayer was topped up again with 2.5 QOR from the main wallet (`8478BC95B90616353FE4E2B635D6F4CFD74BE2C046CC6EAAEDC0920302F5ABA3`), and the deployer with 1 QOR (`5570A3AF3DEF4C97AB38BB8CF852EFB04A8950F7DFF092D0B46F13A00533FB7B`); both move builder QOR and are not spending.
 
 Anyone can re-check any of these in the app: Proof > Check a transaction fetches the transaction from the chain and re-verifies each ML-DSA-87 signature in the browser, with the keys read from the chain.
 
@@ -327,7 +327,7 @@ Flow a (Confirmed drop) on the deployed app, WebKit 390, `e2e/v4.spec.ts`. Evide
 | recipient claim (ML-DSA signature, relayed) | `16AA55F18251363D4CC0CFFA9BA64A491DA51EC65DF7AF82E1BD15DA45A30CC6` | 10537183 | code 0, pqc_hybrid_verify verified, fee 0.099 QOR |
 | sweep sender Pocket back to the deployer | `5C0BD1D9543B1E22C2AADEDD39433F180BA855605A1A4611B4FB6C7489ECF2EE` | 10537189 | code 0, pqc_hybrid_verify verified, fee 0.105 QOR |
 
-The link's `relayerFee` read back from the chain was 0.38 QOR (the new delivery fee for a Confirmed link); its three relays after creation cost 0.324 QOR. Wallet balances before and after: deployer 1.4782204725 relayer 4.29370440875 2026-11-22T05:51:21.867Z / deployer 0.8170779725 relayer 4.07570540875 2026-11-22T05:54:43.236Z (deployer funds 0.1 QOR went to the team QA recipient Pocket; 0.22 QOR swept back).
+The link's `relayerFee` read back from the chain was 0.38 QOR (the new delivery fee for a Confirmed link); its three relays after creation cost 0.324 QOR. Wallet balances before and after: deployer 1.4782204725 relayer 4.29370440875 2026-11-22T05:51:21.867Z / deployer 0.8170779725 relayer 4.07570540875 2026-11-22T05:54:43.236Z (deployer funds 0.1 QOR went to the builder QA recipient Pocket; 0.22 QOR swept back).
 
 ## QoreSeal key, relayer refill and relay smoke test (23 Nov 2026, LIVE, Diana testnet)
 
@@ -360,11 +360,11 @@ v5 = v4 with a stricter PqcLib (exact 2592-byte ML-DSA-87 keys and 4627-byte sig
 
 ## v5.1 deploy and live smoke (26 Nov 2026, our own accounts, Diana testnet, v5.1 prod instance)
 
-v5.1 = v5 + F1 (the bind signs feeTo), F2/F4 (ERC-1271 and PqGuard approvals tagged and bound to the account and chain), F3 (the router holds no value), the Stage 4 cleanups and NatSpec; see docs/V5_1.md. v5.1 PROD: router `0x99711daaa39f2f03901950486c70641eca5261cb`, factory `0x2783b00467e98498eb1ca2f980670d11f241c9f2`, vault implementation `0x4d16e0effbf21764520de3dfafeaefbcec9915c5`, PocketDrop `0xf85e1d470b9e23ed632d8036adc37d66233e20ed`, DropPool `0xeaf7b161c1d82615d96a01c3e32602be4b1c92e7`. Run: `node script/smoke-v51.mjs` (2026-11-26T00:33:38.967Z). Submitter: the deployer EVM account. Every account is a team test account; the recipient and the interceptor started with 0 QOR. feeTo = the relayer 0xF6e6fb2d33Bef3043682658E2b69F3a2F8616cCD (what the app signs). F1, I3 and I5 are mined transactions sent with a fixed gas limit so the refusal is on chain. E1 to E3 are eth_calls against the live Pocket. Deployer spend: 1.4656 QOR (fees plus the 0.75 QOR Pocket funding). A second run, `node script/self-relay-v51.mjs`, did the same journey with no relayer: each test account opened its own router-only window and submitted its own txs (frontend/evidence/v4/e2e/self-relay-v51.json, checked by reverify).
+v5.1 = v5 + F1 (the bind signs feeTo), F2/F4 (ERC-1271 and PqGuard approvals tagged and bound to the account and chain), F3 (the router holds no value), the Stage 4 cleanups and NatSpec; see docs/V5_1.md. v5.1 PROD: router `0x99711daaa39f2f03901950486c70641eca5261cb`, factory `0x2783b00467e98498eb1ca2f980670d11f241c9f2`, vault implementation `0x4d16e0effbf21764520de3dfafeaefbcec9915c5`, PocketDrop `0xf85e1d470b9e23ed632d8036adc37d66233e20ed`, DropPool `0xeaf7b161c1d82615d96a01c3e32602be4b1c92e7`. Run: `node script/smoke-v51.mjs` (2026-11-26T00:33:38.967Z). Submitter: the deployer EVM account. Every account is a builder test account; the recipient and the interceptor started with 0 QOR. feeTo = the relayer 0xF6e6fb2d33Bef3043682658E2b69F3a2F8616cCD (what the app signs). F1, I3 and I5 are mined transactions sent with a fixed gas limit so the refusal is on chain. E1 to E3 are eth_calls against the live Pocket. Deployer spend: 1.4656 QOR (fees plus the 0.75 QOR Pocket funding). A second run, `node script/self-relay-v51.mjs`, did the same journey with no relayer: each test account opened its own router-only window and submitted its own txs (frontend/evidence/v4/e2e/self-relay-v51.json, checked by reverify).
 
 | step | status | outcome / custom error | tx |
 |---|---|---|---|
-| team test accounts (fresh, empty) | info | recipient 0x5C649c5EAb0acCb5e8a2d30696ae2D4A8d64Daf4, interceptor 0x71bf03a6c17892C2d81FAFfF5A731382Dd6A0B46; balances 0 / 0 QOR | none (not mined) |
+| builder test accounts (fresh, empty) | info | recipient 0x5C649c5EAb0acCb5e8a2d30696ae2D4A8d64Daf4, interceptor 0x71bf03a6c17892C2d81FAFfF5A731382Dd6A0B46; balances 0 / 0 QOR | none (not mined) |
 | S1 fund the sender Pocket address before it exists (0.75 QOR) | success | gas 21000, fee 0.00307 QOR | [0xcb68bb0863...](https://pocket-drop.vercel.app/check/0xcb68bb08639aeb09fbe5ff77826f43766c47b568a404f41e2adaf877f1628c98) |
 | D1 router.deployAndRelay: deploys the v5.1 Pocket and creates an Open drop link (0.1 QOR, 0.1 drip, 0.05 delivery fee) by ML-DSA-87 intent | success | gas 647429, fee 0.09469 QOR | [0xcab8371364...](https://pocket-drop.vercel.app/check/0xcab837136432220af8711b54bee445a981bebe88ee8d9dc5ffa852eaaf991a0d) |
 | link created | info | v5.1 prod link id 1 (app link id r1), sender Pocket 0xF495671492FCF3ad57bf9E54F6EDf70aff41B7d8 | none (not mined) |
@@ -390,12 +390,12 @@ v5.1 = v5 + F1 (the bind signs feeTo), F2/F4 (ERC-1271 and PqGuard approvals tag
 
 ## v5.2 deploy and live smoke (26 Nov 2026, our own accounts, Diana testnet, v5.2 prod and lab instances)
 
-v5.2 = v5.1 + finalize access control (the owner, a guardian or the approved new owner signs a finalize authorization with ML-DSA-87; the unanimous path refuses the old owner), a vault reentrancy lock on the external-call functions, a Payout lock assertion, explicit drip bounds, zero-address and target checks and NatSpec on every external function; see docs/V5_2.md. v5.2 PROD: router `0xe0a2679ae760a843880489c8cf8da15c00559a88`, factory `0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`, vault implementation `0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`, PocketDrop `0xf0103854937897d6d117f947046d53fbc66a2639`, DropPool `0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`. v5.2 LAB: router `0xa52d5c5eeb65e564f5a76cc6cc8f518c735c7bee`, factory `0x40e163c011197ea2de23bcbffc64e7150a8e2a20`. Run: `node script/smoke-v52.mjs` (2026-11-26T02:01:09.878Z). Submitter: the deployer EVM account. Every account is a team test account; the recipient and the interceptor started with 0 QOR. F1, I3, I5, R3, R4, R5 and U2 are mined transactions sent with a fixed gas limit so the refusal is on chain; each revert was decoded by replaying the call at the previous block. E1 to E3 and R6 are eth_calls. R0 to U3 run on the LAB instance (60 s recovery, 180 s unanimous delay) through the lab router, the way the relayer submits them. Deployer spend: 2.9563 QOR (fees, the 0.75 QOR Pocket funding and 0.3 QOR for three key registrations). The deployer closed its EVM window at the end.
+v5.2 = v5.1 + finalize access control (the owner, a guardian or the approved new owner signs a finalize authorization with ML-DSA-87; the unanimous path refuses the old owner), a vault reentrancy lock on the external-call functions, a Payout lock assertion, explicit drip bounds, zero-address and target checks and NatSpec on every external function; see docs/V5_2.md. v5.2 PROD: router `0xe0a2679ae760a843880489c8cf8da15c00559a88`, factory `0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`, vault implementation `0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`, PocketDrop `0xf0103854937897d6d117f947046d53fbc66a2639`, DropPool `0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`. v5.2 LAB: router `0xa52d5c5eeb65e564f5a76cc6cc8f518c735c7bee`, factory `0x40e163c011197ea2de23bcbffc64e7150a8e2a20`. Run: `node script/smoke-v52.mjs` (2026-11-26T02:01:09.878Z). Submitter: the deployer EVM account. Every account is a builder test account; the recipient and the interceptor started with 0 QOR. F1, I3, I5, R3, R4, R5 and U2 are mined transactions sent with a fixed gas limit so the refusal is on chain; each revert was decoded by replaying the call at the previous block. E1 to E3 and R6 are eth_calls. R0 to U3 run on the LAB instance (60 s recovery, 180 s unanimous delay) through the lab router, the way the relayer submits them. Deployer spend: 2.9563 QOR (fees, the 0.75 QOR Pocket funding and 0.3 QOR for three key registrations). The deployer closed its EVM window at the end.
 
 | step | status | outcome / custom error | tx |
 |---|---|---|---|
 | deployer opens a 40-tx EVM window (hybrid-signed native tx) | success | native tx, code 0 | [9EA139D4D939...](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/9EA139D4D93910851B34FAA9BD508FB1DA01DFA39C3E8714DAD9037DDC7FA2CC) |
-| team test accounts (fresh, empty) | info | recipient 0x549742778076E62d1E64D46B42e283e5581f5a0b, interceptor 0xD4feCE33E2cC619231eEDC804cf9C67B1F0E4B3A; balances 0 / 0 QOR | none (not mined) |
+| builder test accounts (fresh, empty) | info | recipient 0x549742778076E62d1E64D46B42e283e5581f5a0b, interceptor 0xD4feCE33E2cC619231eEDC804cf9C67B1F0E4B3A; balances 0 / 0 QOR | none (not mined) |
 | S1 fund the sender Pocket address before it exists (0.75 QOR) | success | gas 21000, fee 0.00307 QOR | [0x3947fbbdd3...](https://pocket-drop.vercel.app/check/0x3947fbbdd3b7364596e7a1ad242fd5708126a77865830305b136e14c032878fd) |
 | D1 router.deployAndRelay: deploys the v5.2 Pocket and creates an Open drop link (0.1 QOR, 0.1 drip, 0.05 delivery fee) by ML-DSA-87 intent | success | gas 650067, fee 0.09507 QOR | [0x94ffb825b1...](https://pocket-drop.vercel.app/check/0x94ffb825b164747f4c8f7e055b167d5d25bb9da87f238b19a7ae652adab85878) |
 | link created | info | v5.2 prod link id 1 (app link id s1), sender Pocket 0x1197A9CE91edeFb09E2855925CBc8EBC3DF4B081 | none (not mined) |

@@ -2,7 +2,7 @@
 // optionally close the previous one so its unclaimed slots return to the host Pocket.
 //   SLOTS=20 PER=1 DAYS=14 CLOSE=5 QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<.env> QORE_POOL_SECRET=<out json> node script/host-pool-v52.mjs
 // Why: a public-pool slot must be enough for a newcomer to send one drop of their own (gift + receiver setup + delivery
-// fee, about 0.58 QOR in Confirmed mode), so the free onboarding never dead-ends. Host Pocket: the team's existing
+// fee, about 0.58 QOR in Confirmed mode), so the free onboarding never dead-ends. Host Pocket: the project's existing
 // v5.2 host (owner = the deployer's registered ML-DSA-87 key); every call is an ML-DSA-87 intent relayed through the
 // PocketRouter inside the deployer's scoped EVM window. The pool link seed is written to the secrets file BEFORE the
 // create transaction, so it cannot be lost. Nothing secret is printed; the bearer link (#k=) is public by design.
