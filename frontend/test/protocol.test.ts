@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { unifiedAccountFromSeed } from '@qorechain/sdk';
 import { mldsa } from '@qorechain/pqc';
-import { bindMessage, claimMessage, fingerprint, buildClaimUrl, parseClaimFragment, whatsappUrl, shareMessage, hexToBytes, bytesToHex, keyHashOf } from '../src/lib/protocol';
-import { cosmosAddressOf, parseQor, fmtQor } from '../src/lib/chain';
+import { bindMessage, claimMessage, fingerprint, buildClaimUrl, parseClaimFragment, parsePayToParam, whatsappUrl, shareMessage, hexToBytes, bytesToHex, keyHashOf } from '../src/lib/protocol';
+import { cosmosAddressOf, evmAddressOf, parseQor, fmtQor } from '../src/lib/chain';
 
 const C = '0x29f53b4b8031e7ba1785dc8c7a1c0be413a4bd97' as const;
 const R = '0xbeCce1e181BD39C0E2aD32E82D71DF04b7a701AE' as const;
@@ -63,6 +63,17 @@ describe('account helpers', () => {
     const seed = Uint8Array.from({ length: 32 }, (_, i) => i + 1);
     const a = await unifiedAccountFromSeed(seed, { pqcSecret: Uint8Array.from({ length: 32 }, (_, i) => 100 + i) });
     expect(cosmosAddressOf(a.evm)).toBe(a.cosmos);
+    expect(evmAddressOf(a.cosmos)).toBe(a.evm);
+  });
+  it('evmAddressOf and parsePayToParam accept a live qor1 wallet address', () => {
+    const qor = 'qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp';
+    const evm = '0xc7eC877AF111ec4c769eb1704896F6C16535B2dc';
+    expect(evmAddressOf(qor)).toBe(evm);
+    expect(cosmosAddressOf(evm).toLowerCase()).toBe(qor);
+    expect(parsePayToParam(qor)).toBe(evm);
+    expect(parsePayToParam(evm.toLowerCase())).toBe(evm);
+    expect(parsePayToParam('0xnot-an-address')).toBeNull();
+    expect(parsePayToParam('')).toBeNull();
   });
   it('QOR amount parsing', () => {
     expect(parseQor('0.3')).toBe(300000000000000000n);
