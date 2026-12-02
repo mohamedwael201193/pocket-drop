@@ -553,17 +553,19 @@ Stage 6 audited [`docs/audit/stage6/PocketRequest-flattened.sol`](docs/audit/sta
 
 ## Verify it yourself
 
-Two scripts re-check what this README claims, with plain Node and no install. Both only read from Diana.
+Three scripts re-check what this README claims, with plain Node and no install. All only read from Diana.
 
 ```bash
 node frontend/scripts/reverify.mjs          # about 1 to 2 minutes
 node scripts/delta-verify.mjs               # a few seconds
+node scripts/verify-release.mjs releases/release-manifest-2026-12-02.json   # a few seconds
 ```
 
 | Script | What it checks | Expected last line |
 |---|---|---|
 | [`frontend/scripts/reverify.mjs`](frontend/scripts/reverify.mjs) | The chain id is 9800. For v5.2, v5.1, v5 and v4 (prod and lab): every contract has code whose keccak256 equals the recorded build, the router points at the recorded factory, drop and pool, and the vault's delays read back as recorded. Then every recorded EVM transaction (status, and the decoded error for attacks) and every Cosmos transaction (code, height, `pqc_hybrid_verify` on hybrid relays, EVM window scope), the five Q-Day baits (balances, key status, every attempt reverted) and the intercept and self-relay runs | `883 passed, 0 failed. 419 EVM transactions and 224 Cosmos transactions checked against the chain.` (run of 30 Nov 2026; the total moves when runs are added or the live `/api/qday` log grows) |
 | [`scripts/delta-verify.mjs`](scripts/delta-verify.mjs) | The measured delta in [`docs/DELTA_RUN.md`](docs/DELTA_RUN.md). Path A, 5 accounts: the link create, bind, key registration, claim and first spend are on chain and succeeded, the recipient's Pocket has code, and its key is registered with proof of possession. Path B, 5 accounts: the direct transfer is on chain, no spend was accepted, the account still holds the 0.1 QOR, and it still has no registered ML-DSA-87 key (LIVE) | `5 of 5 fresh accounts made a first PQ-signed spend; 0 of 5 could spend the direct transfer.` then `45 passed, 0 failed.` |
+| [`scripts/verify-release.mjs`](scripts/verify-release.mjs) | The signed release of 2 Dec 2026: [`releases/release-manifest-2026-12-02.json`](releases/release-manifest-2026-12-02.json) lists the SHA-256 of all 1,688 files at commit `e97eec3`; the script re-hashes each file from git, recomputes the manifest hash (`8967a5ac…e2e19b`) and reads the Diana anchor tx [`003899C9…CDBA`](https://explore.qore.network/tx/003899C96BC153851DAD0BB95D589BBC4689D3F474351390CAA05471E242CDBA) (block 11,149,209): code 0, the memo carries the manifest hash, and the chain's own `pqc_hybrid_verify` event says `verified`, so the release was signed with secp256k1 and ML-DSA-87 together | `6 passed, 0 failed.` |
 
 Another read-only check, which needs Foundry: `node contracts-v4/script/flatten-v52.mjs --check` confirms that the audited flattened file is exactly `src/` concatenated, that it compiles alone to the same bytecode as the repo build, and that the runtime code at the 10 v5.2 prod and lab addresses equals that build (17 `ok` lines). (`deploy-v52.mjs --check` does the same against your local build but reads the deployer file first, so it only runs for whoever deployed.) In the browser, [`/check`](https://pocket-drop.vercel.app/check) fetches any transaction from Diana and re-verifies its ML-DSA-87 signatures with `@qorechain/qoresign`, and `/check/<Pocket address>` shows who can do what with a Pocket.
 
