@@ -1,5 +1,5 @@
 name: qday-bot
-# TEAM-RUN Q-Day attacker bot (ours; labelled as such on /qday). Every hour it tries every classical-key path against the
+# Q-Day attacker bot (run by us; labelled as such on /qday). Every hour it tries every classical-key path against the
 # five bait Pockets, read-only. Every 6th hour it also puts one attempt on chain through the relayer (marker QDAYBOT1).
 # Diana testnet only. A failed run means a breach signal: someone (or something) got further than a revert.
 on:

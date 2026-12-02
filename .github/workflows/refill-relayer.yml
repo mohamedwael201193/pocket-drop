@@ -1,6 +1,6 @@
 name: refill-relayer
 # Relayer auto-refill (Diana testnet only). Every 3 hours: if the relayer holds less than 3 QOR, the dedicated refill
-# wallet (qor17ur48yaln4f2pemfzzh9j028uame2kgvhqfg2r, TEAM-RUN) sends a hybrid-signed (secp256k1 + ML-DSA-87) MsgSend
+# wallet (qor17ur48yaln4f2pemfzzh9j028uame2kgvhqfg2r, our own wallet) sends a hybrid-signed (secp256k1 + ML-DSA-87) MsgSend
 # that brings it up to 4 QOR. Caps (backend/src/refill.ts): 1.5 QOR per send, 3 QOR in any rolling 24 h (summed from the
 # chain), and the refill wallet keeps a 0.3 QOR fee reserve. /api/health shows relayer.refill (last refill, 24 h total).
 # Secrets: REFILL_SECP_KEY, REFILL_PQC_SECRET (the refill wallet only; it holds no other funds and no relayer key).

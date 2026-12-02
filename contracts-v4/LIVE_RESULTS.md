@@ -135,7 +135,7 @@ Summary: {
   "relayerNetQor": "1.81292655375"
 }
 
-## Q-Day drill: "Steal this Pocket" baits (PROD instance, 20 Nov 2026, TEAM-RUN)
+## Q-Day drill: "Steal this Pocket" baits (PROD instance, 20 Nov 2026, run with our own accounts)
 Five bait Pockets whose classical secp256k1 keys are published on `/qday` (owner-approved, testnet). Each ML-DSA-87 secret is independent random entropy. Record: `deployments/qday-baits.json`; attack script: `script/qday/attack.mjs`; page: https://pocket-drop.vercel.app/qday.
 
 | Bait | Setup | Key account | Pocket |
@@ -177,7 +177,7 @@ First team-bot run after publishing (https://github.com/mohamedwael201193/pocket
 First attempt mined through the relayer (Try-it marker `QDAYTRY1`, B1 spend signed with an attacker ML-DSA key): `0xd0aede1a9056a76ea3b1ea477984646f59c94e8a6ce04dac509a9bc1e5fb7a0a`, status 0 (reverted), gasUsed 254,140, B1 still holds 0.2 QOR.
 
 
-## Depth round, 20 Nov 2026 (TEAM-RUN, Diana testnet)
+## Depth round, 20 Nov 2026 (run with our own accounts, Diana testnet)
 
 ### Old-key team Pockets emptied to main (prod, 10:13 Cairo)
 Six prod Pockets deployed before the v2 key release block (10412597) still held QOR, all team-owned. Each was emptied by its owner's ML-DSA-87 spend intent, relayed by `POST /api/route` to main `0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd`. Evidence: `frontend/evidence/v4/oldkey-drain-2026-11-20.json`.
@@ -244,7 +244,7 @@ This step used the QoreX extension 0.4.3 itself, running headless with a team te
 | main funds the counterfactual Pocket `0x088e8f3240523d73E5d6b14C48B3996685e5eD22` 0.05 | `809127BDA39D9CEC9B2BE698EA0F64D56C7E8AD4742B69DB65A93D4F753AB8F2` | cosmos code 0 |
 | QoreX-signed intent: deploy Pocket + spend 0.02 to main | `0xf98daf5ec7aecb3b82666c25ce10704f251e54460e066a6bc3733a6635286d1a` | success (503,790 gas) |
 
-## Hybrid relay lane, 22 Nov 2026 (TEAM-RUN, Diana testnet, prod instance)
+## Hybrid relay lane, 22 Nov 2026 (run with our own accounts, Diana testnet, prod instance)
 The relayer stopped sending ECDSA-only EVM transactions. Each relay is now a native `MsgCrossVMCall` (`@qorechain/sdk` `crossvm.crossVmCall`) to the PocketRouter, signed with secp256k1 + ML-DSA-87. The chain checks both signatures and records `pqc_hybrid_verify status=verified` in the transaction. The deployed contracts did not change. A cross-VM call leaves no EVM log: `/api/xvm` rebuilds the drop and pool events from the native lane, and `/api/stats` adds them in. Evidence: `frontend/evidence/v4/e2e/hybrid-relay-2026-11-22.json` (local build, 11 relays) and `hybrid-relay-live-2026-11-22.json` (deployed app, 11 relays). `reverify.mjs` section 9 re-checks every row and the closed window.
 
 First probe (04:08 Cairo): `router.relay(V, executeQueued(1))` as a hybrid cross-VM call, `93FC5B4B3704CF84F6C587FB4B543294793A0FDC4CC95F8D4EA0843C5345C192`, code 0, height 10527710; V's queued spend #1 went from Pending to Executed. A probe that reverts inside the EVM (`B05749E6C1CAED0CB2605B420D959B6D9984581F804F15A7BD077E7019B16B70`) fails with code 14 and still pays its fee, so the API always runs a dry run first.
@@ -313,7 +313,7 @@ The relayer was topped up again with 2.5 QOR from the main wallet (`8478BC95B906
 
 Anyone can re-check any of these in the app: Proof > Check a transaction fetches the transaction from the chain and re-verifies each ML-DSA-87 signature in the browser, with the keys read from the chain.
 
-### Isolated ML-DSA-87 signer, 22 Nov 2026 (TEAM-RUN, Diana testnet, prod instance)
+### Isolated ML-DSA-87 signer, 22 Nov 2026 (run with our own accounts, Diana testnet, prod instance)
 
 The relayer's ML-DSA-87 seed moved to a separate Vercel project (`signer/`, `https://pocketdrop-pqsigner.vercel.app/api/pq-sign`). The API keeps the secp256k1 key, builds the relay, asks the signer for the ML-DSA half over HMAC, and broadcasts. The signer signs only a policy-checked relay (one `MsgCrossVMCall` from the relayer, allowlisted target and selector, no funds, memo `pd `, fee at most 0.6 QOR, gas at most 4,000,000, 600 an hour). `/api/health` reports `relay.pqSigner: isolated`; `reverify.mjs` checks that the signer and the API name the same PQ key.
 
@@ -333,7 +333,7 @@ The link's `relayerFee` read back from the chain was 0.38 QOR (the new delivery 
 
 | Step | Tx | Result |
 |---|---|---|
-| relay smoke: TEAM-RUN Pocket `0xc9e3…472D` spends 0.01 QOR through `/api/route` | `2F9E84FC9D5AC13F4CAE91132B4485FAFB5EBFC45F7DEA2D22D1C81A16D52424` | code 0, hybrid MsgCrossVMCall, pqc_hybrid_verify verified, crossvm_response executed, fee 0.106 QOR |
+| relay smoke: own Pocket `0xc9e3…472D` spends 0.01 QOR through `/api/route` | `2F9E84FC9D5AC13F4CAE91132B4485FAFB5EBFC45F7DEA2D22D1C81A16D52424` | code 0, hybrid MsgCrossVMCall, pqc_hybrid_verify verified, crossvm_response executed, fee 0.106 QOR |
 | deployer registers its ML-KEM-1024 key (MsgRegisterKEMKey) | `D53D4B3B3568AEF0437295333A9E88F8EC50AEF608FE2EBF358FBAE5BD76191B` | code 0, height 10625147, pqc_kem_key_registered, fee 0.105 QOR |
 | burner funds the refill wallet `qor17ur48…fg2r` with 3 QOR | `7982974FFCE83475CF1660BC71A5AB3C4D9D48E403A0782020364C18A6FC367D` | code 0 |
 | refill wallet registers its ML-DSA-87 key (PoP) | `6539F50705728FA08FC07D644E2A037D666875FD5D8FD11E2D300864BB1B5195` | code 0 |
@@ -439,7 +439,7 @@ v5.2 = v5.1 + finalize access control (the owner, a guardian or the approved new
 | check: unanimous finalize | info | owner 0x392f50b1955a827458A320205e19acf7C664f116; RecoveryFinalizeAuthorized(authorizer 0xF12308b2986551aBCFe12ebd63f949F650B7e448, nonce 2, unanimous true) | none (not mined) |
 | deployer closes its EVM window (hybrid-signed native tx) | success | live after: false | [B4801EB371F7...](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B4801EB371F7F836B2DAF776684CD3006A4CC0922F1BF2A480BFF1B2A0F0DE54) |
 
-### v5.2 relay it yourself (TEAM-RUN)
+### v5.2 relay it yourself (run with our own accounts)
 
 `node script/self-relay-v52.mjs` then `node script/self-relay-v52-finish.mjs` (the 0.3 QOR drip left the recipient 0.004 QOR short of its last fee, as on v5.1; the main test wallet topped it up by 0.08 QOR, logged below; the script now uses a 0.4 QOR drip). Each test account opened its own router-only EVM window and closed it. Evidence: frontend/evidence/v4/e2e/self-relay-v52.json.
 
