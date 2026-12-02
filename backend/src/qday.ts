@@ -158,7 +158,7 @@ export async function baitState(b: Bait, ch: Chain, cfg: QdayConfig, keys: Recor
   const alarm: string[] = [];
   if (liveKeyHash && liveKeyHash.toLowerCase() !== b.ownerKeyHash.toLowerCase()) alarm.push('registered post-quantum key changed');
   if (wl === true) alarm.push('an EVM window is live on the key account (the classical key could use it)');
-  if (pw < BigInt(b.expectedMinWei)) alarm.push('Pocket balance dropped below what the team left in it');
+  if (pw < BigInt(b.expectedMinWei)) alarm.push('Pocket balance dropped below what the builder left in it');
   for (const e of events) if (!e.planned) alarm.push(`unplanned ${e.name} event (${e.tx})`);
   return {
     id: b.id, description: b.description, keyAccount: b.keyAccount, keyAccountCosmos: b.keyAccountCosmos, pocket: b.pocket, deployed, config: b.config,
@@ -253,7 +253,7 @@ export async function getQday(ch: Chain, env: Record<string, string | undefined>
   ]);
   const alarm = baits.flatMap((b) => b.alarm.map((a) => `${b.id}: ${a}`));
   const breach = (attempts ?? []).filter((a) => a.source !== 'team-setup' && !a.failed);
-  for (const a of breach) alarm.push(`${a.bait}: a non-team transaction touching the bait SUCCEEDED (${a.tx}); check it`);
+  for (const a of breach) alarm.push(`${a.bait}: a transaction from outside the builder’s accounts touching the bait SUCCEEDED (${a.tx}); check it`);
   const body = {
     ok: true, label: 'LIVE', network: 'Diana testnet (EVM 9800). QOR here has no value.', keysPublished: !!keys,
     baits, alarm: { raised: alarm.length > 0, reasons: alarm },

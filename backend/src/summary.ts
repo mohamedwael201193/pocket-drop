@@ -110,7 +110,7 @@ export function buildSummary(s: SummaryInput) {
       poolClaimersOutside: s.accounts.poolClaimers.external, linkRecipientsOutside: s.accounts.dropRecipients.external, pockets: s.pockets,
       note: 'Addresses, not people. outside = not listed in config/own-accounts.json.',
     },
-    outsideLinkClaims: { count: s.ledger.outsideClaims.length, claims: s.ledger.outsideClaims, note: 'LinkClaimed events whose recipient key account is outside the team list. Each claim carried the recipient ML-DSA-87 signature, checked on chain by pqcVerify (0x0A01).' },
+    outsideLinkClaims: { count: s.ledger.outsideClaims.length, claims: s.ledger.outsideClaims, note: 'LinkClaimed events whose recipient key account is outside the project’s own list. Each claim carried the recipient ML-DSA-87 signature, checked on chain by pqcVerify (0x0A01).' },
     qorexAppClaims: { label: 'RECORDED', count: s.qorex.filter((q) => q.onChain).length, claims: s.qorex, note: 'The chain cannot show which app was used. Each entry is a claim the person made inside the QoreX mobile app (testnet), paid to their QoreX wallet; onChain = a LinkClaimed for that link paid exactly that address.' },
     postQuantum: {
       scheme: 'ML-DSA-87 (FIPS 204), pqcVerify precompile 0x0A01',

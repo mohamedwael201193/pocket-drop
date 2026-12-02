@@ -86,7 +86,7 @@ export async function keyEras(deployed: EvLog[], own: OwnMap, balance: (a: Addre
     v2ReleaseBlock: V2_RELEASE_BLOCK.toString(),
     v1Era: { total: v1.length, ...split(v1), stillHoldingQor: holding.length, stillHoldingExternal: holding.filter((d) => !isOwn(String(d.args.owner))).length, unreadable: bal.filter((b) => b === null).length },
     v2Era: { total: v2.length, ...split(v2) },
-    method: 'Classified by the block each Pocket was deployed in, against the first block after the v2 key derivation went live in production. The chain cannot show how a key was derived: v1-era Pockets made by the app use v1 keys; team scripts (own) may use independent keys; a v1 browser can still deploy a counterfactual Pocket after the release, so v2-era is "made after v2 shipped", not proof of v2. Pockets never deployed are not visible.',
+    method: 'Classified by the block each Pocket was deployed in, against the first block after the v2 key derivation went live in production. The chain cannot show how a key was derived: v1-era Pockets made by the app use v1 keys; builder scripts (own) may use independent keys; a v1 browser can still deploy a counterfactual Pocket after the release, so v2-era is "made after v2 shipped", not proof of v2. Pockets never deployed are not visible.',
   };
 }
 

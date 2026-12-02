@@ -141,7 +141,7 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
     note: truncated
       ? 'Scan was capped; counts are a lower bound. Set POCKETDROP_DEPLOY_BLOCK to index from deployment.'
       : cfg.deployBlock !== null ? 'v3 logs read in full, from the v3 deploy block to head.' : `v3 logs read for the last ${cfg.statsLookback} blocks (POCKETDROP_DEPLOY_BLOCK not set).`,
-    ownAccountsNote: 'Addresses listed in config/own-accounts.json (team/test accounts) are marked own; all others are external. Counts are addresses, not users.',
+    ownAccountsNote: 'Addresses listed in config/own-accounts.json (the builder’s own and test accounts) are marked own; all others are external. Counts are addresses, not users.',
     // How many addresses the deployed function actually loaded; 0 means the list was not bundled and every address reads as external.
     ownAccountsListed: own.size,
     // v3 (the legacy PocketDrop above) and v4 (Pockets, drops, pools) are reported separately; never summed.
