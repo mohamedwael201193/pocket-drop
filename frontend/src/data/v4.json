@@ -2045,13 +2045,13 @@
   "stage6Triage": "docs/audit/stage6/QCAI_POCKETREQUEST_TRIAGE.md"
  },
  "tests": {
-  "total": 294,
-  "unit": 260,
+  "total": 295,
+  "unit": 261,
   "fuzz": 30,
   "invariantFns": 18,
-  "passed": 294,
+  "passed": 295,
   "failed": 0,
   "coverage": "100% line, statement, branch and function on src/",
-  "verifiedBy": "FOUNDRY_PROFILE=ci forge test: 294 passed, 0 failed (contracts-v4/COVERAGE.md)"
+  "verifiedBy": "FOUNDRY_PROFILE=ci forge test: 295 passed, 0 failed (contracts-v4/COVERAGE.md)"
  }
 }

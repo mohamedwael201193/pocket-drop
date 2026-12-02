@@ -1,6 +1,6 @@
 // RECORDED facts for the landing. Counts are read from the repo's data files where one exists, so they move with them:
 //  - Foundry total: FOUNDRY below, equal to data/v4.json "tests.passed" (contracts-v4/COVERAGE.md, FOUNDRY_PROFILE=ci forge test;
-//    re-run 1 Dec 2026: 294 passed, 0 failed). A constant, not an import, so the landing does not download v4.json.
+//    re-run 2 Dec 2026: 295 passed, 0 failed). A constant, not an import, so the landing does not download v4.json.
 //  - app + API unit tests: data/tests.json (node frontend/scripts/count-tests.mjs)
 //  - reverify: the last full run of node frontend/scripts/reverify.mjs, from data/numbers.json (the one file README and llms.txt are checked against)
 //  - real-crypto and live-precompile counts: README "Numbers" table (contracts-v4/test-real, contracts-v4/test-live, CI jobs)
@@ -8,7 +8,7 @@
 import appTests from '../../data/tests.json';
 import numbers from '../../data/numbers.json';
 
-export const FOUNDRY = { passed: 294, failed: 0 } as const;
+export const FOUNDRY = { passed: 295, failed: 0 } as const;
 const R = numbers.reverify;
 export const REVERIFY = { passed: R.passed, failed: R.failed, evm: R.evm, cosmos: R.cosmos, ranOn: R.ranOn } as const;
 export const RECORDED_ON = '1 Dec 2026';
