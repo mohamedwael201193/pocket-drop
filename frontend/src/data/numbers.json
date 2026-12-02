@@ -10,18 +10,18 @@
   },
   "ownAccounts": 467,
   "v52Accounts": {
-    "readAtUtc": "2026-12-01T20:21:49Z",
+    "readAtUtc": "2026-12-02T12:52:00Z",
     "source": "totals: /api/stats v4.prod.distinctAccounts (own + external); outside: backend/scripts/list-external.ts against backend/config/own-accounts.json. Views show an outside figure only where it is above 0.",
-    "all": 61,
+    "all": 62,
     "poolClaimers": 28,
-    "dropRecipients": 21,
+    "dropRecipients": 22,
     "dropSenders": 21,
     "pocketOwners": 30,
     "poolHosts": 4,
     "outside": {
-      "all": 19,
+      "all": 20,
       "poolClaimers": 16,
-      "dropRecipients": 3,
+      "dropRecipients": 4,
       "dropSenders": 1,
       "pocketOwners": 1,
       "poolHosts": 0
