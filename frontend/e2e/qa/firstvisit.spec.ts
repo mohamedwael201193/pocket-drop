@@ -38,7 +38,7 @@ test('receive: the public sample pool is offered and opens with its label', asyn
   await page.getByTestId('sample-pool-open').click();
   await expect(page).toHaveURL(/\/pool\/s\d+#k=[0-9a-f]{64}$/);
   await expect(page.getByTestId('pool-team-hosted')).toBeVisible();
-  await expect(page.getByTestId('pool-slots-left')).toContainText('(the PocketDrop team)', { timeout: 60_000 });
+  await expect(page.getByTestId('pool-slots-left')).toContainText('(the PocketDrop project)', { timeout: 60_000 });
   await expect(page).toHaveTitle('Drop Pool · Pocket Drop');
   await page.screenshot({ path: `${SHOTS}/sample-pool-${page.viewportSize()!.width}.png`, fullPage: true });
 });

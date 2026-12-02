@@ -185,7 +185,7 @@ export default function SendPage() {
               <dt className="font-semibold text-zinc-900">Total from your Pocket</dt><dd className="text-right font-mono font-semibold text-zinc-900">{total !== null ? fmtQor(total) : '…'} QOR</dd>
             </dl>
             {sponsor?.enabled && <p className="mt-2 text-zinc-600" data-testid="drop-sponsor-note">Our sponsor pays the key setup for new senders and for Drop Pool claimers, not for people who open a drop link, so this setup fee is still needed here. A Drop Pool has no extra fees.</p>}
-            <p className="mt-2 text-zinc-600" data-testid="who-pays">Who pays the rest: creating this link and every other Pocket action are relayed at the team&apos;s cost on testnet. <Link to="/judges#costs" className="underline">Measured cost of every action</Link>.</p>
+            <p className="mt-2 text-zinc-600" data-testid="who-pays">Who pays the rest: creating this link and every other Pocket action are relayed at the project&apos;s cost on testnet. <Link to="/judges#costs" className="underline">Measured cost of every action</Link>.</p>
             <p className="mt-2 text-zinc-600">Cancel before the link is opened and all of it comes back. Gift limits: {fmtQor(inst.minEscrow)} to {fmtQor(inst.maxAmount)} QOR.</p>
           </div>
         </StepCard>

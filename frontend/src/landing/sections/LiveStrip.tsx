@@ -31,7 +31,7 @@ export function LiveStrip() {
         </div>
         <motion.div className="pd-accts" {...rise(items.length + 1)}>
           <span className="pd-accts__lead"><Count to={A.all} className="pd-accts__n" /> distinct accounts on the v5.2 contracts</span>
-          {A.outside.all > 0 && <span className="pd-accts__out"><b>{A.outside.all}</b> outside the team’s accounts</span>}
+          {A.outside.all > 0 && <span className="pd-accts__out"><b>{A.outside.all}</b> outside the project’s own accounts</span>}
           {ROLES.map(([n, r]) => <span key={r} className="pd-accts__role"><b>{n}</b> {r}</span>)}
           <Tag kind="RECORDED" title={`src/data/numbers.json, read ${READ_ON}`} />
         </motion.div>

@@ -47,7 +47,7 @@ export default function TestersPage() {
   return (
     <Page narrow testId="testers-page">
       <PageTitle eyebrow={<>Proof · Public pool testers <SourceBadge kind="RECORDED" /></>} title="Public pool testers">
-        {claims.length} addresses outside the team&apos;s accounts claimed from the v5.2 public pool. The builder's own accounts are listed in own-accounts.json and are never counted as outside.
+        {claims.length} addresses outside the project&apos;s own accounts claimed from the v5.2 public pool. The builder's own accounts are listed in own-accounts.json and are never counted as outside.
         Anyone can re-verify each transaction.
       </PageTitle>
 
@@ -98,7 +98,7 @@ export default function TestersPage() {
 
       <section className="mt-5 space-y-3 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6" data-testid="testers-list">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} pool claimers outside the team&apos;s accounts</h2>
+          <h2 className="font-serif text-2xl text-zinc-900">{claims.length} pool claimers outside the project&apos;s own accounts</h2>
           <SourceBadge kind="RECORDED" />
         </div>
         <p className="text-sm text-zinc-700">All {claims.length} are v5.2 production pool claimers, each a distinct address. Totals per role are live on Radar.</p>

@@ -51,7 +51,7 @@ function Bar({ label, value, max, tone = 'bg-zinc-900' }: { label: string; value
 const RoleRow = ({ label, n, out }: { label: string; n: number; out: number }) => (
   <div className="flex items-center justify-between gap-3 border-b border-zinc-100 py-2 text-sm last:border-0" data-testid="role-row">
     <span className="text-zinc-700">{label}</span>
-    <span className="font-mono text-sm text-zinc-900">{n}{out > 0 && <span className="ml-2 font-sans text-xs text-emerald-800" title="Not in backend/config/own-accounts.json">({out} outside the team&apos;s accounts)</span>}</span>
+    <span className="font-mono text-sm text-zinc-900">{n}{out > 0 && <span className="ml-2 font-sans text-xs text-emerald-800" title="Not in backend/config/own-accounts.json">({out} outside the project&apos;s own accounts)</span>}</span>
   </div>
 );
 
@@ -163,7 +163,7 @@ export default function RadarPage() {
       <Reveal>
         <div className={cx(card, 'mt-5')} data-testid="usage">
           <h2 className="font-serif text-2xl text-zinc-900">Accounts that used it</h2>
-          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="accounts-distinct">{allIn ? accDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once. Addresses, not people.{allIn && outDistinct > 0 && <> Of them, <span className="font-mono" data-testid="accounts-outside">{outDistinct}</span> are outside the team&apos;s accounts.</>}</p>
+          <p className="mt-1 text-sm text-zinc-700"><span className="font-mono text-2xl" data-testid="accounts-distinct">{allIn ? accDistinct : <span className="inline-block h-6 w-10 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> distinct accounts across all eight instances (v5.2, v5.1, v5 and v4, production and lab). One account that, say, owns a Pocket and also claimed a pool slot counts once. Addresses, not people.{allIn && outDistinct > 0 && <> Of them, <span className="font-mono" data-testid="accounts-outside">{outDistinct}</span> are outside the project&apos;s own accounts.</>}</p>
           <p className="mt-1 text-xs text-zinc-600"><span className="font-mono" data-testid="accounts-roles-total">{allIn ? roleTotal : <span className="inline-block h-3 w-6 animate-pulse rounded bg-stoneCard align-middle motion-reduce:animate-none" aria-label="loading" />}</span> account roles in total (an account counted once per role: Pocket owner, drop sender, drop recipient, pool host, pool claimer).</p>
         </div>
       </Reveal>
@@ -179,7 +179,7 @@ export default function RadarPage() {
                 <Bar label="Before v2 and still holding QOR" value={eras.v1Era.stillHoldingQor} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-red-700" />
                 <Bar label="After v2" value={eras.v2Era.total} max={Math.max(1, eras.v1Era.total + eras.v2Era.total)} tone="bg-emerald-600" />
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-zinc-600">Classified by the block each Pocket was deployed in, against block {V2_RELEASE_BLOCK.toString()}, the first block after the v2 key derivation went live. The chain cannot show how a key was derived: Pockets the app made before that block use v1 keys (the ML-DSA key follows from the classical key, so they are not quantum-safe); team scripts may use independent keys; a v1 browser can still deploy a Pocket later, so &quot;after v2&quot; means made after v2 shipped, not proof of v2. Pockets that were never deployed are not visible. Legacy users see a banner with a one-tap move to a new key.</p>
+              <p className="mt-3 text-xs leading-relaxed text-zinc-600">Classified by the block each Pocket was deployed in, against block {V2_RELEASE_BLOCK.toString()}, the first block after the v2 key derivation went live. The chain cannot show how a key was derived: Pockets the app made before that block use v1 keys (the ML-DSA key follows from the classical key, so they are not quantum-safe); builder scripts may use independent keys; a v1 browser can still deploy a Pocket later, so &quot;after v2&quot; means made after v2 shipped, not proof of v2. Pockets that were never deployed are not visible. Legacy users see a banner with a one-tap move to a new key.</p>
             </>
           ) : <p className="mt-2 text-sm text-zinc-500">Reading Pocket deployments… <Dash /></p>}
           <p className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-700" data-testid="api-agrees">

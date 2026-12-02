@@ -77,7 +77,7 @@ test('Send: the delivery fee covers the measured relays of the link, and says wh
   await page.getByTestId('mode-Open').click();
   await expect(page.getByTestId('delivery-fee')).toHaveText('0.26 QOR');
   await expect(page.getByTestId('delivery-line')).toContainText('2 relays this link needs (bind, claim');
-  await expect(page.getByTestId('who-pays')).toContainText("relayed at the team's cost");
+  await expect(page.getByTestId('who-pays')).toContainText("relayed at the project's cost");
   await page.getByTestId('who-pays').getByRole('link').click();
   await expect(page).toHaveURL(/\/judges#costs$/);
   await expect(page.getByTestId('cost-table')).toBeInViewport({ timeout: 20_000 });

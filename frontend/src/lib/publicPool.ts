@@ -1,6 +1,6 @@
 import pub from '../data/public-pool.json';
 
-/** The team's current public Drop Pool (v5.2 prod). /pool (no id) opens this. */
+/** The project's current public Drop Pool (v5.2 prod). /pool (no id) opens this. */
 export const PUBLIC_POOL = pub;
 export const PUBLIC_POOL_PATH = '/pool';
 export const PUBLIC_POOL_ENV = pub.env as 'prod';

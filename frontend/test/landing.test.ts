@@ -89,7 +89,7 @@ describe('v5.2 accounts line on the landing', () => {
     const a = numbers.v52Accounts;
     const t = text(html(createElement(LiveCtx.Provider, { value: SNAPSHOT }, createElement(LiveStrip))));
     expect(t).toContain(`${a.all} distinct accounts on the v5.2 contracts`);
-    if (a.outside.all > 0) expect(t).toContain(`${a.outside.all} outside the team’s accounts`);
+    if (a.outside.all > 0) expect(t).toContain(`${a.outside.all} outside the project’s own accounts`);
     expect(t).toContain(`${a.poolClaimers} pool claimers`);
     expect(t).not.toMatch(/\b0 (pool claimers|link recipients|drop senders|Pocket owners|outside)/);
   });

@@ -1,4 +1,4 @@
-// Ready-to-send share texts for the two things a visitor can pass on without an account: the team's sample Drop Pool and
+// Ready-to-send share texts for the two things a visitor can pass on without an account: the project's sample Drop Pool and
 // the Q-Day bait challenge. Nothing is posted by the app: the visitor taps Share / Copy / WhatsApp themselves.
 import { PUBLIC_POOL, PUBLIC_POOL_PATH } from './publicPool';
 

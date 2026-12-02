@@ -1,6 +1,6 @@
 // The delivery fee (PocketDrop relayerFee) is set from what the relays of one link really cost on Diana (RECORDED,
 // src/data/relayCosts.json built from the QA evidence), so the relayer is paid back for the relays the receiver's side
-// needs: bind and claim, plus the sender's confirm in Confirmed mode. Everything else is relayed at the team's cost.
+// needs: bind and claim, plus the sender's confirm in Confirmed mode. Everything else is relayed at the project's cost.
 import { parseEther } from 'viem';
 import costs from '../data/relayCosts.json' with { type: 'json' };
 
