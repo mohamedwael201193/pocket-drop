@@ -1,8 +1,9 @@
 name: warm-stats
-# Keeps the slow on-chain reads warm on the CDN. /api/stats reads Diana logs newer than the committed log snapshot
-# (config/v4-log-snapshot.json) and the native tx index;
-# it is served from the edge for 60 s, then stale for up to an hour while the edge refreshes it in the background.
-# This job reads it every 10 minutes, so a first visitor does not wait for a cold scan. Read-only: no keys, no writes.
+# Keeps the slow on-chain reads warm. /api/stats answers inside a 40 s budget: a finished scan when it is ready,
+# otherwise the last complete scan marked `freshness.stale` with its age, while the scan finishes and refreshes the
+# shared copy. The edge keeps a fresh answer 60 s and serves the last one for up to a day while it refreshes.
+# This job reads it every 10 minutes and writes what it got to the run summary. Read-only: no keys, no writes.
+# It turns red when an endpoint does not answer 200, or when /api/stats has been serving a copy older than 6 hours.
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -15,16 +16,27 @@ concurrency:
 jobs:
   warm:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Read the slow endpoints
         run: |
           fail=0
+          echo "| endpoint | status | ms | freshness |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
           for u in https://pocket-drop-api.vercel.app/api/stats https://pocket-drop-api.vercel.app/api/qday https://pocket-drop-api.vercel.app/api/health; do
-            s=$(date +%s%N)
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$u" || echo 000)
-            echo "$u -> $code in $(( ($(date +%s%N) - s) / 1000000 )) ms"
+            for try in 1 2; do
+              s=$(date +%s%N)
+              code=$(curl -s -o body.json -w '%{http_code}' --max-time 70 "$u" || echo 000)
+              ms=$(( ($(date +%s%N) - s) / 1000000 ))
+              [ "$code" = "200" ] && break
+              echo "$u -> $code in $ms ms (try $try)"; sleep 5
+            done
+            fresh=$(jq -c '.freshness // empty' body.json 2>/dev/null || true)
+            echo "$u -> $code in $ms ms $fresh"
+            echo "| $u | $code | $ms | ${fresh:--} |" >> "$GITHUB_STEP_SUMMARY"
             # A timeout or error must turn the run red, not hide behind a green check.
-            if [ "$code" != "200" ]; then echo "::error::$u answered $code"; fail=1; fi
+            if [ "$code" != "200" ]; then echo "::error::$u answered $code"; fail=1; continue; fi
+            age=$(jq -r 'if .freshness.stale then (.freshness.ageSec // 0) else 0 end' body.json 2>/dev/null || echo 0)
+            if [ "${age:-0}" -gt 21600 ]; then echo "::error::$u has served a copy ${age}s old"; fail=1; fi
           done
           exit $fail
