@@ -7,6 +7,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0b6b4b"></a>
   <a href="#tests"><img alt="Tests: 295 Foundry, 30 real ML-DSA-87, 37 live" src="https://img.shields.io/badge/foundry-295%20%C2%B7%2030%20real%20crypto%20%C2%B7%2037%20live-0b6b4b"></a>
   <a href="#verify-it-yourself"><img alt="reverify: 883 checks, 0 failed" src="https://img.shields.io/badge/reverify-883%20checks%20%C2%B7%200%20failed-0b6b4b"></a>
+  <a href="#hostile-calls-on-the-live-contracts"><img alt="Hostile calls on the live contracts, hourly" src="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/hostile-campaign.yml/badge.svg?branch=main"></a>
   <a href="#how-the-chain-checks-the-post-quantum-signature"><img alt="Signatures: ML-DSA-87 (FIPS 204), checked on chain by pqcVerify 0x0A01" src="https://img.shields.io/badge/ML--DSA--87-FIPS%20204%20%C2%B7%20pqcVerify%200x0A01-0b6b4b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Contracts: v5.2, no owner, admin, pause or upgrade" src="https://img.shields.io/badge/contracts-v5.2%20%C2%B7%20no%20admin%20%C2%B7%20no%20upgrade-18181b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Network: QoreChain Diana testnet, EVM 9800" src="https://img.shields.io/badge/QoreChain-Diana%20testnet%20%C2%B7%20EVM%209800-18181b"></a>
@@ -570,6 +571,19 @@ node scripts/verify-release.mjs releases/release-manifest-2026-12-02.json   # a 
 | [`scripts/verify-release.mjs`](scripts/verify-release.mjs) | The signed release of 2 Dec 2026: [`releases/release-manifest-2026-12-02.json`](releases/release-manifest-2026-12-02.json) lists the SHA-256 of all 1,688 files at commit `e97eec3`; the script re-hashes each file from git, recomputes the manifest hash (`8967a5ac…e2e19b`) and reads the Diana anchor tx [`003899C9…CDBA`](https://explore.qore.network/tx/003899C96BC153851DAD0BB95D589BBC4689D3F474351390CAA05471E242CDBA) (block 11,149,209): code 0, the memo carries the manifest hash, and the chain's own `pqc_hybrid_verify` event says `verified`, so the release was signed with secp256k1 and ML-DSA-87 together | `6 passed, 0 failed.` |
 
 Another read-only check, which needs Foundry: `node contracts-v4/script/flatten-v52.mjs --check` confirms that the audited flattened file is exactly `src/` concatenated, that it compiles alone to the same bytecode as the repo build, and that the runtime code at the 10 v5.2 prod and lab addresses equals that build (17 `ok` lines). (`deploy-v52.mjs --check` does the same against your local build but reads the deployer file first, so it only runs for whoever deployed.) In the browser, [`/check`](https://pocket-drop.vercel.app/check) fetches any transaction from Diana and re-verifies its ML-DSA-87 signatures with `@qorechain/qoresign`, and `/check/<Pocket address>` shows who can do what with a Pocket.
+
+### Hostile calls on the live contracts
+
+`node contracts-v4/script/campaign/hostile-campaign.mjs` (run it from `contracts-v4/`) takes the accepted relayed router calls recorded in this README and `docs/` (54 of them on 2 Dec 2026: binds, confirms, claims, pool claims and Pocket intents, each a hybrid `MsgCrossVMCall` with code 0), finds every ML-DSA-87 signature inside the calldata, and replays the call with one hostile change as a free `eth_call` at the height just before the original landed. The hostile change is the only difference from a call the chain accepted.
+
+| Run (2 Dec 2026, seed 20261202) | Result |
+|---|---|
+| Calls | 1,000 |
+| Hostile: one bit flipped in a signature, random bytes of the right length, a valid signature lifted from another accepted call | 473, **0 accepted**; every one refused with the signature error of the contract it reached (`BadSignature`, `BadLinkSignature`, `BadRecipientSignature`) |
+| Hostile: the recorded call replayed today | 166, **0 accepted**; refused by state (`Expired`, `InvalidState`, `AlreadyClaimed`, `PoolClosedError`) |
+| Controls: the recorded call unchanged, and the same call sent by a random stranger | 361, all accepted |
+
+The controls show that the live `pqcVerify` precompile is doing the checking and that who relays does not matter, only the post-quantum signature. Evidence: [`docs/evidence/campaign/2026-12-02.json`](docs/evidence/campaign/2026-12-02.json). Reproduce: `cd contracts-v4 && npm ci && node script/campaign/hostile-campaign.mjs --n 1000 --seed 20261202`. GitHub Actions runs 200 more with a fresh seed every hour ([`hostile-campaign.yml`](.github/workflows/hostile-campaign.yml), keyless).
 
 ## Threats at a glance
 
