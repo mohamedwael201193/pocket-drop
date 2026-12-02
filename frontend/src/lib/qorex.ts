@@ -13,7 +13,7 @@ import {
   isQorexUnrecognizedChainError, qorexSignAndBroadcast, type QorexSignAndBroadcastResult,
 } from '@qorechain/qorex-types';
 import { COSMOS_CHAIN_ID, COSMOS_REST } from './config';
-import { pub } from './chain';
+import { evmAddressOf, pub } from './chain';
 
 export const QOREX_CHAIN = COSMOS_CHAIN_ID;
 export { QOREX_DOWNLOAD_URLS };
@@ -55,7 +55,7 @@ async function build(cosmos: string, prompt: boolean): Promise<QorexIdentity> {
   const n = nativeOf()!;
   const capabilities = [...(n.capabilities ?? [])];
   return {
-    cosmos, evm: await evmAddress(prompt), capabilities,
+    cosmos, evm: (await evmAddress(prompt)) ?? evmAddressOf(cosmos), capabilities,
     canFund: hasCapability(n, 'signAndBroadcast') && typeof n.signAndBroadcast === 'function',
     canSignMessage: hasCapability(n, 'signArbitrary') && typeof n.signArbitrary === 'function',
   };
