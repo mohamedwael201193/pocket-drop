@@ -51,6 +51,15 @@
 | Who has used it? | **62** distinct accounts on the v5.2 production contracts (addresses, not people), **20** of them outside the team's accounts. Per role: 28 pool claimers (16 outside the team's accounts), 22 link recipients (4 outside the team's accounts, each claimed a personal Confirmed link), 17 drop senders (1 outside the team's accounts), 30 Pocket owners (1 outside the team's accounts), 4 pool hosts. `/api/stats` counts each role from its own event: a pool claim (`PoolClaimed`) pays to a Pocket address, and that address only counts as a Pocket owner once the Pocket is deployed (`PocketDeployed`). | [Who has used it](#who-has-used-it), [`/radar`](https://pocket-drop.vercel.app/radar) |
 | Audit and tests? | QCAI audit on every contract generation (Stage 5 on v5.2: 78 / MEDIUM; Stage 6 on the new `PocketRequest`: 72 / MEDIUM, 0 valid; every finding triaged), Foundry unit, fuzz and invariant tests, real ML-DSA-87 tests, tests against the live precompiles; `reverify.mjs` re-reads every recorded hash on Diana. | [Audit](#audit), [Verify it yourself](#verify-it-yourself) |
 
+### Post-Quantum dApp requirements, one proof each
+
+| Track requirement | Where it is | One proof on Diana |
+|---|---|---|
+| Sensitive actions get post-quantum protection | Every spend, bind, confirm and claim is an ML-DSA-87 (FIPS 204) intent the contracts check with `pqcVerify` 0x0A01 and `pqcKeyStatus` 0x0A02: [`PqcLib.sol`](contracts-v4/src/PqcLib.sol), [`PocketDrop.claim`](contracts-v4/src/PocketDrop.sol) | Outside claim of link 20 [`40A0FDFF…`](https://pocket-drop.vercel.app/check/40A0FDFFABB5306E6953F41F113AFF4D95BDD760507B3653067619C35F60AD04); live count `summary.postQuantum` in [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) |
+| Scoped EVM window | "Relay it yourself": the user's own window, scoped to the router only, about 9 minutes and 3 transactions ([`selfRelay.ts`](frontend/src/lib/selfRelay.ts)); the relayer's own window is closed | Window [`858D6C83…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/858D6C836B683DF28DCA3694481888C2B9FD432BC1A8B8FB62301437D889C395), own claim [`0xeb1c8529…`](https://pocket-drop.vercel.app/check/0xeb1c8529d6b8bd21a757a1a42b43ee692f17c14d2c7a84040ebac0d495e90190), window closed [`EF7A97BC…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/EF7A97BCB4D48FFDDEC5A0A4DF3F41372318063DA505584FC6AE134107DA6168) |
+| Two-stage QCAI audit | Stage 1 and Stage 2 on v4, then Stages 3 to 6 on every later generation, each finding triaged: [Audit](#audit), [docs/AUDIT.md](docs/AUDIT.md) | Stage 5 on the deployed v5.2: [public report](https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865) |
+| Foundry tests | 294 Foundry tests, 30 with real ML-DSA-87 signatures, 37 against the live Diana precompiles; CI on every push: [tests](#tests) | [CI runs](https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml) |
+
 ### By judging criterion
 
 | Criterion (weight) | Where the evidence is |
