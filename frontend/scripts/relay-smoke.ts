@@ -1,4 +1,4 @@
-// Live relay smoke test (Diana testnet, TEAM-RUN): one tiny owner-signed spend from a team QA Pocket, sent through the
+// Live relay smoke test (Diana testnet, BUILDER-RUN): one tiny owner-signed spend from a project QA Pocket, sent through the
 // public API exactly like the app does it (ML-DSA-87 intent -> /api/route -> hybrid MsgCrossVMCall via the isolated signer).
 // Usage (from frontend/): [ENV=prodV4|prodV5|prod] npx vite-node scripts/relay-smoke.ts -- <path to a JSON file with {"root":"pd2:..."}> [amountQOR=0.01]
 // The root is read from the file and never printed. Costs one relay (paid by the relayer) and moves amountQOR from the

@@ -131,7 +131,7 @@ async function nonceBefore(d: CheckDeps, vault: Hex, height: bigint): Promise<bi
 }
 
 /** Who sent an EVM-lane transaction: the Pocket Drop relayer, or the account's own scoped EVM window ("Relay it yourself",
- *  a team script, or an attacker trying on its own). The relayer is not the only possible sender: the router has no caller check. */
+ *  a project script, or an attacker trying on its own). The relayer is not the only possible sender: the router has no caller check. */
 export function evmSender(from: string | undefined, relayer: string): 'relayer' | 'own' {
   return from && from.toLowerCase() === relayer.toLowerCase() ? 'relayer' : 'own';
 }

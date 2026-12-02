@@ -191,7 +191,7 @@
    },
    {
     "id": "B2",
-    "description": "Guarded: 2 team guardians, threshold 2, daily limit 0.05 QOR",
+    "description": "Guarded: 2 builder guardians, threshold 2, daily limit 0.05 QOR",
     "pocket": "0x31368D55a0fD1983397ffc5D85dB3bdd482a11cE",
     "pocketWei": "200000000000000000",
     "deployed": true,

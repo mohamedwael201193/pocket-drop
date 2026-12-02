@@ -32,7 +32,7 @@ export function defenceFor(call: string): string {
   if (call.startsWith('drop.')) return 'The drop link pays only the recipient bound with the link\'s and the recipient\'s ML-DSA-87 keys.';
   return 'The Pocket accepts this only with a 4,627-byte ML-DSA-87 signature from the owner\'s registered key; the classical key cannot make one.';
 }
-const SRC: Record<string, string> = { 'try-it': 'a visitor (Try it)', 'team-bot': 'our attacker bot', anyone: 'anyone', 'team-setup': 'team setup' };
+const SRC: Record<string, string> = { 'try-it': 'a visitor (Try it)', 'team-bot': 'our attacker bot', anyone: 'anyone', 'team-setup': 'builder setup' };
 export interface IntruderRow { key: string; when: string | null; height: number | null; bait: string; call: string; who: string; where: 'on chain (EVM)' | 'on chain (hybrid lane)' | 'refused before sending'; result: string; defence: string; tx: string | null }
 /** Every refused attempt on one list (the intruder file): mined reverts from any source plus relayer refusals, newest first. */
 /** Time and block of one refused row, the same shape on every row: mined rows have both, rows refused before sending were never mined. */
@@ -44,7 +44,7 @@ export function whenLine(r: Pick<IntruderRow, 'when' | 'height'>, fmt: (t: strin
 /**
  * The refused-attempts list. Counting rules (metrics honesty): a mined transaction is counted once even if it shows up in
  * more than one source list (deduplicated by tx hash); `refused` counts attempts, never people; `fromAccounts` is the
- * number of distinct sending accounts behind the mined attempts (team-run and visitor-relayed rows share our relayer).
+ * number of distinct sending accounts behind the mined attempts (builder-run and visitor-relayed rows share our relayer).
  */
 export function intruderFile(s: Pick<QdayState, 'log'>): { rows: IntruderRow[]; refused: number; succeeded: number; fromAccounts: number } {
   const seenTx = new Set<string>();

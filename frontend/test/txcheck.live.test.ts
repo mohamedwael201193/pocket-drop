@@ -58,7 +58,7 @@ describe('checkTx on a refused attack', () => {
   }, 60_000);
 });
 
-// v5.2 signed recovery finalize (TEAM-RUN, lab instance, 26 Nov 2026; README "Check our claims"): the approved new owner's
+// v5.2 signed recovery finalize (BUILDER-RUN, lab instance, 26 Nov 2026; README "Check our claims"): the approved new owner's
 // authorization verifies; the forged signature and the unrelated account are refused by the signature check itself.
 describe('checkTx on v5.2 finalizeRecovery (signed authorization)', () => {
   it('the new owner finishing it: signature valid', async () => {
@@ -80,7 +80,7 @@ describe('checkTx on v5.2 finalizeRecovery (signed authorization)', () => {
   }, 60_000);
 });
 
-// Valid signature, reverted transaction (v5 prod, link 11, TEAM-RUN 26 Nov 2026): the interceptor bound the link with its
+// Valid signature, reverted transaction (v5 prod, link 11, BUILDER-RUN 26 Nov 2026): the interceptor bound the link with its
 // own key and signed a claim with it; the contract refused the claim. The verdict must not read as an accepted transaction.
 describe('checkTx on a reverted transaction with a valid signature', () => {
   it('the intercepted-link claim: signature valid, transaction reverted, verdict reverted', async () => {

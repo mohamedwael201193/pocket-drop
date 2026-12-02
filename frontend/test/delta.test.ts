@@ -5,7 +5,7 @@ import own from '../src/data/own.json';
 const ownSet = new Set(Object.values(own.accounts as Record<string, string>).map((a) => a.toLowerCase()));
 const hash = /^(0x[0-9a-f]{64}|[0-9A-F]{64})$/;
 
-describe('measured-delta run (TEAM-RUN, delta-run-2026-11-26.json)', () => {
+describe('measured-delta run (BUILDER-RUN, delta-run-2026-11-26.json)', () => {
   it('Path A: every fresh test account started empty and made a first spend, with every tx recorded', () => {
     expect(delta.pathA).toHaveLength(delta.n);
     for (const r of delta.pathA) {

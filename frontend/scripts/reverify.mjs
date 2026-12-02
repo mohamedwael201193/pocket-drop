@@ -213,7 +213,7 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^sponsor-liv
 for (const [dir, re] of [['e2e', /^(flow-d-|qorex-|hybrid-[acd]-).*\.json$/], ['.', /^oldkey-drain-.*\.json$/]]) {
   for (const f of fs.readdirSync(path.join(ev, dir)).filter((f) => re.test(f)).sort()) {
     const J = JSON.parse(fs.readFileSync(path.join(ev, dir, f), 'utf8'));
-    evidenceSets.push([`team run (${f})`, Object.entries(J.txs ?? {}).map(([k, h]) => [h, `${f.replace(/-2026.*$/, '')}: ${k}`])]);
+    evidenceSets.push([`builder run (${f})`, Object.entries(J.txs ?? {}).map(([k, h]) => [h, `${f.replace(/-2026.*$/, '')}: ${k}`])]);
   }
 }
 // ---- 9. hybrid relays: MsgCrossVMCall into a v4 router, code 0, pqc_hybrid_verify = verified ----
@@ -386,7 +386,7 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
-// 15. real phone + real SMS on v5.2 (evidence/v4/e2e/real-phone-sms-v52.json, TEAM-RUN): every native tx has code 0 and
+// 15. real phone + real SMS on v5.2 (evidence/v4/e2e/real-phone-sms-v52.json, BUILDER-RUN): every native tx has code 0 and
 //     the recorded height; LIVE link s16 is Claimed (4).
 {
   const f = path.join(ev, 'e2e', 'real-phone-sms-v52.json');
@@ -403,7 +403,7 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
-// 16. Ask by link (evidence/v4/e2e/ask-by-link-v52.json, TEAM-RUN; contracts-v4/deployments/diana.json `ask`): the
+// 16. Ask by link (evidence/v4/e2e/ask-by-link-v52.json, BUILDER-RUN; contracts-v4/deployments/diana.json `ask`): the
 //     PocketRequest contract has the recorded runtime and points at the v5.2 prod factory; every hybrid relay (ask, pay,
 //     cancel) is a MsgCrossVMCall into the v5.2 router with code 0 and pqc_hybrid_verify = verified; every refusal is a
 //     mined EVM tx to PocketRequest with status 0; LIVE request #1 is Paid, #2 Cancelled and #3 refuses payment (Expired).
@@ -454,7 +454,7 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
-// 17. outside Confirmed claims on v5.2 (docs/evidence/outside-confirmed-v52.json; s20 and s21 from the team, s24 the first
+// 17. outside Confirmed claims on v5.2 (docs/evidence/outside-confirmed-v52.json; s20 and s21 from the builder, s24 the first
 //     outside-to-outside transfer, also checked to come from the outside sender's Pocket): every native tx has code 0 and the
 //     recorded height; LIVE each link is Claimed (4) and bound to the recorded key hash (the 4 words come from it). The
 //     payTo balance is not re-checked: it is the claimer's money to spend.

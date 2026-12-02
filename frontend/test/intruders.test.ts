@@ -7,7 +7,7 @@ const state = (on: AttemptRow[], bot: AttemptRow[], refused: QdayState['log']['r
 });
 
 describe('intruder file', () => {
-  it('lists mined reverts from every source and relayer refusals, newest block first, team setup excluded', () => {
+  it('lists mined reverts from every source and relayer refusals, newest block first, builder setup excluded', () => {
     const f = intruderFile(state(
       [row({ tx: 'A', height: 10 }), row({ tx: 'S', height: 50, source: 'team-setup', failed: false, call: 'drop.bind' })],
       [row({ tx: 'H'.repeat(64), height: 30, source: 'team-bot', lane: 'hybrid', time: '2026-11-22T03:40:00Z' })],
