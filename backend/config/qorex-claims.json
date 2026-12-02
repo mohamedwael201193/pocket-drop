@@ -1,0 +1,7 @@
+{
+  "label": "RECORDED",
+  "what": "Claims a person outside the team made from inside the official QoreX mobile app (dApp browser, testnet qorechain-diana), paid to their own QoreX wallet. The chain cannot show the app; /api/stats checks each entry against a LinkClaimed that paid exactly this address.",
+  "claims": [
+    { "linkId": "22", "payTo": "0xc7eC877AF111ec4c769eb1704896F6C16535B2dc", "date": "2026-12-02", "note": "s22, 2 QOR, Confirmed link; wallet qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp (same 20 bytes)" }
+  ]
+}
