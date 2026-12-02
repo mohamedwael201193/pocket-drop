@@ -615,6 +615,21 @@ The five Q-Day bait Pockets on `/qday` are v4 Pockets on purpose: they show that
 
 </details>
 
+## Tests, mutation and re-checks
+
+| Suite | Result | How to run | Evidence |
+|---|---|---|---|
+| Foundry, default profile | **295 passed, 0 failed** (unit, fuzz and invariant suites; v5.1, v5.2 and QCAI regressions; Ask by link) | `cd contracts-v4 && forge test` | [CI](https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml), job `contracts` |
+| Foundry, real ML-DSA-87 signatures | **30 passed** (an accept-all verifier fails 22 of them) | `FOUNDRY_PROFILE=realcrypto forge test` | CI job `contracts-realcrypto` |
+| Foundry, against the live Diana precompiles and a fork | **37 passed** | `FOUNDRY_PROFILE=live forge test` | CI job `contracts-live` |
+| Precompile conformance | 43 `eth_call` cases on 0x0A01 and 0x0A02, 0 anomalies against FIPS 204 | see the doc | [`docs/PRECOMPILE_CONFORMANCE.md`](docs/PRECOMPILE_CONFORMANCE.md), [`docs/precompile-conformance.json`](docs/precompile-conformance.json) |
+| Mutation check | **20 of 20** hand-written mutants of the post-quantum and access checks killed | `cd contracts-v4 && python3 script/mutants.py` | [`docs/evidence/mutants-v52.json`](docs/evidence/mutants-v52.json) |
+| Hostile calls on the live contracts | 1,000 calls, 639 hostile, **0 accepted**, 1,000 of 1,000 as predicted | `node script/campaign/hostile-campaign.mjs --n 1000 --seed 20261202` (in `contracts-v4/`) | [`docs/evidence/campaign/2026-12-02.json`](docs/evidence/campaign/2026-12-02.json), [hourly runs](https://github.com/mohamedwael201193/pocket-drop/actions/workflows/hostile-campaign.yml) |
+| Unit tests | frontend 343, backend 246 (9 more need live keys and are skipped in CI) | `npm test` in `frontend/` and `backend/` | [CI](https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml) |
+| Re-read every recorded transaction on Diana | **910 passed, 0 failed** (423 EVM, 233 Cosmos transactions) | `node frontend/scripts/reverify.mjs` (no keys, no install) | [Verify it yourself](#verify-it-yourself), [`frontend/src/data/numbers.json`](frontend/src/data/numbers.json) |
+
+Re-run for this README on 2 Dec 2026: the three Foundry profiles gave 295, 30 and 37 passed with 0 failed, and `reverify.mjs` ended `910 passed, 0 failed.` The unit-test counts are from the CI run on commit `f4b4c61`.
+
 ## Audit
 
 Six QCAI runs (QoreChain's AI audit): five on four generations of the core contracts, and Stage 6 on the new Ask by link contract `PocketRequest`. None of the runs found a real vulnerability. The last three runs, on v5, v5.1 and v5.2, scored 85, 82 and 78 while the code got stricter: the same finding titles return after the checks they ask for exist (for example `_pay` now reverts `PayoutOutsideLock` outside the lock, and the old owner is refused on the unanimous finalize path). Every finding is mapped to a verdict, a code line and named Foundry tests that run against the deployed source.
