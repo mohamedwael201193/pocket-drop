@@ -513,6 +513,33 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
+// 19. open builder-run test links (docs/evidence/open-test-links-2026-12-02.json): each listed link is either still
+//     still Open (1; past its expiry it is refundable by anyone, which nobody is obliged to do) or Refunded (6) after
+//     its expiry; the recorded amount, expiry and sender Pocket match getLink. Claimed, cancelled or bound fails.
+{
+  const f = path.join(repo, 'docs', 'evidence', 'open-test-links-2026-12-02.json');
+  if (fs.existsSync(f)) {
+    section('open builder-run test links, v5.2 (docs/evidence/open-test-links-2026-12-02.json)');
+    b = { e: evmTxs, c: cosmosTxs };
+    const J = JSON.parse(fs.readFileSync(f, 'utf8'));
+    try {
+      const now = Number(BigInt((await rpc('eth_getBlockByNumber', ['latest', false])).timestamp));
+      for (const l of J.links) {
+        const g = await rpc('eth_call', [{ to: J.drop, data: selector('getLink(uint256)') + BigInt(l.id).toString(16).padStart(64, '0') }, 'latest']);
+        const w = (i) => BigInt('0x' + g.slice(2 + 64 * i, 2 + 64 * (i + 1)));
+        const state = Number(w(2)), expiry = Number(w(4));
+        const expUtc = new Date(expiry * 1000).toISOString().replace('.000Z', 'Z');
+        check(eq(asAddress('0x' + g.slice(2, 66)), l.senderPocket) && expUtc === l.expiryUtc && w(5) === BigInt(Math.round(Number(l.amountQor) * 1e6)) * 10n ** 12n,
+          `LIVE: link ${l.id} sender Pocket, expiry ${l.expiryUtc} and ${l.amountQor} QOR match the record`);
+        const ok = state === 1 || (state === 6 && now >= expiry);
+        const what = state === 1 ? (now < expiry ? 'Open, before its expiry' : 'Open, past its expiry (refundable by anyone)') : state === 6 ? 'Refunded after its expiry' : `in state ${state}`;
+        check(ok, `LIVE: link ${l.id} is ${what}`);
+      }
+    } catch (e) { check(false, `open test links not readable (${e.message})`); }
+    mark('open builder-run test links', b);
+  }
+}
+
 evidenceSets.push(['spend ledger (evidence/v4/spend.json)', JSON.parse(fs.readFileSync(path.join(ev, 'spend.json'), 'utf8')).entries.map((e) => [e.hash, `spend: ${e.note}`])]);
 for (const [name, list] of evidenceSets) {
   section(name);
