@@ -46,13 +46,13 @@ describe('numbers drift (src/data/numbers.json is the source)', () => {
     const rows = [['Pool claimers', a.poolClaimers, o.poolClaimers], ['Link recipients (personal links)', a.dropRecipients, o.dropRecipients], ['Drop senders', a.dropSenders, o.dropSenders], ['Pocket owners (deployed Pockets)', a.pocketOwners, o.pocketOwners], ['Pool hosts', a.poolHosts, o.poolHosts]] as const;
     for (const [label, n, out] of rows) {
       expect(out).toBeLessThanOrEqual(n);
-      expect(README).toContain(out > 0 ? `| ${label} | ${n} (${out} outside the team's accounts) |` : `| ${label} | ${n} |`);
+      expect(README).toContain(out > 0 ? `| ${label} | ${n} (${out} outside the project's own accounts) |` : `| ${label} | ${n} |`);
     }
     expect(o.poolClaimers).toBeGreaterThan(0);
-    expect(README).toContain(`**${a.all}** distinct accounts have used the v5.2 production contracts, **${o.all}** of them outside the team's accounts`);
-    expect(LLMS).toContain(`${a.all} in total, ${o.all} outside the team's accounts; ${a.poolClaimers} pool claimers (${o.poolClaimers} outside the team's accounts)`);
+    expect(README).toContain(`**${a.all}** distinct accounts have used the v5.2 production contracts, **${o.all}** of them outside the project's own accounts`);
+    expect(LLMS).toContain(`${a.all} in total, ${o.all} outside the project's own accounts; ${a.poolClaimers} pool claimers (${o.poolClaimers} outside the project's own accounts)`);
     // no zeros on display
-    for (const doc of [README, LLMS]) expect(doc).not.toMatch(/\b0 outside|\(0 outside|none yet|No one outside the team/);
+    for (const doc of [README, LLMS]) expect(doc).not.toMatch(/\b0 outside|\(0 outside|none yet|No one outside the (team|project)/);
   });
   it('the neutral own-accounts line stays', () => {
     expect(README).toContain('The builder\'s own accounts are listed in [`own-accounts.json`](backend/config/own-accounts.json) and are never counted as outside.');
