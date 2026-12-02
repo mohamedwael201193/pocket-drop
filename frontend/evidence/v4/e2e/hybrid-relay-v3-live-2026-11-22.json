@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN. A v3 Giveaway link (#29 on the v3 PocketDrop 0x29f53b4b8031e7ba1785dc8c7a1c0be413a4bd97, created by the team deployer with an EVM tx) claimed in WebKit 390 on the deployed app https://pocketdrop-app.vercel.app. POST /api/bind and POST /api/claim were relayed as MsgCrossVMCall into the v3 contract, signed by the relayer with secp256k1 + ML-DSA-87 (pqc_hybrid_verify=verified), after the relayer EVM window closed. The recipient registered its own ML-DSA-87 key (proof of possession) from the drip. Read back from https://api-testnet.qore.host.",
+  "note": "BUILDER-RUN. A v3 Giveaway link (#29 on the v3 PocketDrop 0x29f53b4b8031e7ba1785dc8c7a1c0be413a4bd97, created by the project deployer with an EVM tx) claimed in WebKit 390 on the deployed app https://pocketdrop-app.vercel.app. POST /api/bind and POST /api/claim were relayed as MsgCrossVMCall into the v3 contract, signed by the relayer with secp256k1 + ML-DSA-87 (pqc_hybrid_verify=verified), after the relayer EVM window closed. The recipient registered its own ML-DSA-87 key (proof of possession) from the drip. Read back from https://api-testnet.qore.host.",
   "relayer": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
   "v3Contract": "0x29f53b4b8031e7ba1785dc8c7a1c0be413a4bd97",
   "linkId": "29",

@@ -107,5 +107,5 @@
   "/workspace/qore/QORE/qa/shots-d-rerun/flow-d-pocket-lab-17-newowner2-owns-pocket-chromium-390.png"
  ],
  "at": "2026-11-20T08:26:39.657Z",
- "note": "TEAM-RUN LAB flow d rerun on the live app (Diana testnet, LAB instance: 60 s timelock and recovery, 120 s freeze, 180 s unanimous recovery). Limit, queue+veto+execute, guardians, Q-Day rescue, threshold recovery veto + finish, guardian freeze, and unanimous recovery while frozen (all three guardians) to a fresh key. Playwright: 1 passed (11.9 min), 0 issues. Spec: qa-scratch flows.spec.ts test d (outside the repo)."
+ "note": "BUILDER-RUN LAB flow d rerun on the live app (Diana testnet, LAB instance: 60 s timelock and recovery, 120 s freeze, 180 s unanimous recovery). Limit, queue+veto+execute, guardians, Q-Day rescue, threshold recovery veto + finish, guardian freeze, and unanimous recovery while frozen (all three guardians) to a fresh key. Playwright: 1 passed (11.9 min), 0 issues. Spec: qa-scratch flows.spec.ts test d (outside the repo)."
 }

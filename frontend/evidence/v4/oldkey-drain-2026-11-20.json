@@ -1,5 +1,5 @@
 {
- "note": "Old-key (v1-era, deployed before block 10412597) prod team Pockets emptied back to main by their owners' ML-DSA-87 intents, relayed by POST /api/route (TEAM-RUN). V's daily limit is 0.05, so its remaining 0.15 is a queued spend (24 h timelock; anyone may executeQueued after unlock). P20 has no retained key (browser key from a wrong-port run), so its 0.04 stays.",
+ "note": "Old-key (v1-era, deployed before block 10412597) prod team Pockets emptied back to main by their owners' ML-DSA-87 intents, relayed by POST /api/route (BUILDER-RUN). V's daily limit is 0.05, so its remaining 0.15 is a queued spend (24 h timelock; anyone may executeQueued after unlock). P20 has no retained key (browser key from a wrong-port run), so its 0.04 stays.",
  "main": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
  "at": "2026-11-20T08:13:24.178Z",
  "relayerGasQor": 0.26631891,

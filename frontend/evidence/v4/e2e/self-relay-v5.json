@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+  "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
   "startedAt": "2026-11-25T23:30:11.967Z",
   "instance": "v5.prod",
   "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",
@@ -157,7 +157,7 @@
   ],
   "abortedAttempts": [
     {
-      "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+      "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
       "startedAt": "2026-11-25T23:28:51.638Z",
       "instance": "v5.prod",
       "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",
@@ -245,7 +245,7 @@
       "outcome": "aborted (the operator process stopped); the link key lived only in memory, so the link refunds to the sender Pocket after expiry"
     },
     {
-      "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+      "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
       "startedAt": "2026-11-25T23:29:23.369Z",
       "instance": "v5.prod",
       "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",

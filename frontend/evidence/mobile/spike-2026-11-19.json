@@ -1,11 +1,11 @@
 {
-  "label": "TEAM-RUN",
+  "label": "BUILDER-RUN",
   "recordedAt": "2026-11-19",
   "verifiedAt": "2026-11-27T02:50:00Z",
   "app": "https://pocketdrop-spike.vercel.app",
   "network": "QoreChain Diana testnet (EVM chain id 9800). QOR there has no monetary value.",
   "claimProbe": "0xe250d23b3b8c71793bdbed2a0886ff7c4d5096bd",
-  "note": "These are the 19 Nov 2026 phone-spike runs (register, EVM window, an ML-DSA-87 claim that succeeded, and a wrong-signature claim that reverted). Team devices and team test accounts only; they are never counted as external users. Every hash was re-read on Diana on 27 Nov 2026: Cosmos REST code 0 for register and window, EVM receipts for the two ClaimProbe calls (status 0x1 and 0x0). Prefunding was an operator transfer from the team burner, not a phone action.",
+  "note": "These are the 19 Nov 2026 phone-spike runs (register, EVM window, an ML-DSA-87 claim that succeeded, and a wrong-signature claim that reverted). Team devices and builder test accounts only; they are never counted as external users. Every hash was re-read on Diana on 27 Nov 2026: Cosmos REST code 0 for register and window, EVM receipts for the two ClaimProbe calls (status 0x1 and 0x0). Prefunding was an operator transfer from the project burner, not a phone action.",
   "caveats": [
     "The runs used the spike page (ClaimProbe), not the Pocket Drop app.",
     "The two iPhone runs used BrowserStack iPhone 16, iOS 18.0. Whether that session was a real device or a simulator is not confirmed.",

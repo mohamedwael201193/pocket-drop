@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN. Q-Day drill attempts put on chain through the deployed API (POST /api/qday, the Try it button) after the relayer EVM window closed. The relayer sends each as a hybrid-signed MsgCrossVMCall (secp256k1 + ML-DSA-87, pqc_hybrid_verify=verified); the bait Pocket reverts it, so each is a mined tx with code 14 and no EVM tx. /api/qday finds them by fee payer and lists them on /qday under Refused attempts. Read back from https://api-testnet.qore.host.",
+  "note": "BUILDER-RUN. Q-Day drill attempts put on chain through the deployed API (POST /api/qday, the Try it button) after the relayer EVM window closed. The relayer sends each as a hybrid-signed MsgCrossVMCall (secp256k1 + ML-DSA-87, pqc_hybrid_verify=verified); the bait Pocket reverts it, so each is a mined tx with code 14 and no EVM tx. /api/qday finds them by fee payer and lists them on /qday under Refused attempts. Read back from https://api-testnet.qore.host.",
   "relayer": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
   "readBackAt": "2026-11-22T03:36:42.804210+00:00",
   "txs": [

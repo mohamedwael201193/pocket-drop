@@ -1,5 +1,5 @@
 {
- "note": "TEAM-RUN. QA flows a (confirmed drop) and c (pool) driven in Chromium and WebKit at 390 and 1440 against a local build of this commit with RELAY_MODE=hybrid. Every relayed intent went out as a MsgCrossVMCall signed with secp256k1 + ML-DSA-87 by the relayer; the chain records pqc_hybrid_verify=verified for each. The rows were read back from https://api-testnet.qore.host when this file was written.",
+ "note": "BUILDER-RUN. QA flows a (confirmed drop) and c (pool) driven in Chromium and WebKit at 390 and 1440 against a local build of this commit with RELAY_MODE=hybrid. Every relayed intent went out as a MsgCrossVMCall signed with secp256k1 + ML-DSA-87 by the relayer; the chain records pqc_hybrid_verify=verified for each. The rows were read back from https://api-testnet.qore.host when this file was written.",
  "relayer": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
  "router": "0xb0d8fd2379e06ed5d48371b41baa6dd0a31cf209",
  "flows": [

@@ -1,5 +1,5 @@
 {
- "note": "TEAM-RUN persona campaign, 20 Nov 2026, Diana testnet. No link keys (#k) or roots.",
+ "note": "BUILDER-RUN persona campaign, 20 Nov 2026, Diana testnet. No link keys (#k) or roots.",
  "medianFirstQorS": {
   "all": 16.085,
   "receivers": 15.964,
@@ -185,7 +185,7 @@
   {
    "id": 6,
    "name": "QoreX-style sender",
-   "profile": "scripted QoreX provider (window.qorex, testnet) whose sends are signed by the team deployer",
+   "profile": "scripted QoreX provider (window.qorex, testnet) whose sends are signed by the project deployer",
    "device": "chromium 1440 + mock QoreX",
    "flow": "connect QoreX, top up from QoreX, create drop, cancel before bind",
    "startedAt": "2026-11-20T06:40:51.223Z",

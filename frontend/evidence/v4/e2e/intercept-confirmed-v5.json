@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN test accounts on Diana testnet. Someone who intercepts a Confirmed link can bind it but cannot claim it; the sender cancels and gets the amount back.",
+  "note": "BUILDER-RUN test accounts on Diana testnet. Someone who intercepts a Confirmed link can bind it but cannot claim it; the sender cancels and gets the amount back.",
   "instance": "v5.prod",
   "drop": "0xcD52c8D2E812Ca386fA2F864ba69C1Cf63d5d798",
   "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",

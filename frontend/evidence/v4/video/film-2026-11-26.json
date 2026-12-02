@@ -1,5 +1,5 @@
 {
-  "label": "TEAM-RUN",
+  "label": "BUILDER-RUN",
   "note": "Demo film recording (26 Nov 2026), Diana testnet (EVM 9800). Team test accounts only; QOR has no monetary value. Every take was a real on-chain run; take A4 is the one in the film. Gas for relayed steps was paid by the relayer.",
   "ownAccountKeys": {
     "video-sender-key-87D629": "0x87D629D6051e396BDB0e36961239FE4AD9374f52",

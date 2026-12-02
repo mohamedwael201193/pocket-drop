@@ -1,7 +1,7 @@
 {
  "kind": "RECORDED",
- "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800). s20 and s21: two people outside the team each opened a personal Confirmed link from the team on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR. s24: the first outside-to-outside Confirmed transfer: the s21 recipient sent 0.5 QOR from their own Pocket to a second outside person, compared the words and confirmed with their own ML-DSA-87 key. s22: a later team-sent Confirmed link, opened in the official QoreX app's in-app dApp browser on a phone (per the user's report; the chain cannot prove the device) and paid to a given QoreX wallet.",
- "honesty": "s20, s21 and s22 were created and confirmed by a builder-run Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the team deployer key). s24 was created and confirmed by an outside Pocket (0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4, owner 0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65, the s21 recipient); the team did not sign it. For all four the team relayer submitted the relays and was paid from the prepaid 0.38 QOR delivery fee. s22's 2 QOR was paid to QoreX wallet qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp (0xc7eC877AF111ec4c769eb1704896F6C16535B2dc), not to a Pocket; the user reported opening the link in the QoreX in-app browser, and saw a warning that the connected QoreX account differed from that payTo, then continued. The chain shows only the payTo, the in-page recipient key, and the txs; it cannot prove the device. The outside accounts are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside. Addresses, not people; no names, phone numbers or link keys are recorded.",
+ "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800). s20 and s21: two people outside the team each opened a personal Confirmed link from the builder on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR. s24: the first outside-to-outside Confirmed transfer: the s21 recipient sent 0.5 QOR from their own Pocket to a second outside person, compared the words and confirmed with their own ML-DSA-87 key. s22: a later team-sent Confirmed link, opened in the official QoreX app's in-app dApp browser on a phone (per the user's report; the chain cannot prove the device) and paid to a given QoreX wallet.",
+ "honesty": "s20, s21 and s22 were created and confirmed by a builder-run Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the project deployer key). s24 was created and confirmed by an outside Pocket (0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4, owner 0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65, the s21 recipient); the builder did not sign it. For all four the project relayer submitted the relays and was paid from the prepaid 0.38 QOR delivery fee. s22's 2 QOR was paid to QoreX wallet qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp (0xc7eC877AF111ec4c769eb1704896F6C16535B2dc), not to a Pocket; the user reported opening the link in the QoreX in-app browser, and saw a warning that the connected QoreX account differed from that payTo, then continued. The chain shows only the payTo, the in-page recipient key, and the txs; it cannot prove the device. The outside accounts are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside. Addresses, not people; no names, phone numbers or link keys are recorded.",
  "date": "2026-12-01",
  "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
  "drop": "0xf0103854937897d6d117f947046d53fbc66a2639",
@@ -29,9 +29,9 @@
    "payTo": "0x5E116886F377D7Ef9A1633B6de7436EC33ADfF63",
    "rows": [
     {
-     "step": "team Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
+     "step": "project Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "2D05754737E0A6884C69EF79A7712A7E42B91B7B4F7B0D8C3841354725468FAB",
      "height": 11054571,
      "atUtc": "2026-11-30T23:11:23Z",
@@ -41,7 +41,7 @@
     {
      "step": "friend opens the link on their own phone: bind (link-key ML-DSA-87 signature; PocketDrop.bind)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "A919AA6B9674F25ABD87E71560CD141714FE55F2FDC0BB7860E34C52CD0DAA68",
      "height": 11054775,
      "atUtc": "2026-11-30T23:16:20Z",
@@ -61,7 +61,7 @@
     {
      "step": "sender compares the friend's 4 words with the bound key and confirms (Pocket intent, ML-DSA-87; vault.confirmDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "152B41997B71AFEDA1968868241F9434BF9C1B92AB6E1FD945A108352B7C6735",
      "height": 11054837,
      "atUtc": "2026-11-30T23:17:51Z",
@@ -71,7 +71,7 @@
     {
      "step": "friend claims into their Pocket address (ML-DSA-87 claim signature; PocketDrop.claim)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "40A0FDFFABB5306E6953F41F113AFF4D95BDD760507B3653067619C35F60AD04",
      "height": 11054841,
      "atUtc": "2026-11-30T23:17:57Z",
@@ -98,9 +98,9 @@
    "payTo": "0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4",
    "rows": [
     {
-     "step": "team Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
+     "step": "project Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "59ECB817C7E14A417D0135AC612F6C5519C6966BE270385890048BD5120914E1",
      "height": 11054575,
      "atUtc": "2026-11-30T23:11:29Z",
@@ -110,7 +110,7 @@
     {
      "step": "friend opens the link on their own phone: bind (link-key ML-DSA-87 signature; PocketDrop.bind)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "4D59BE2BD578AC0D5C50AA570FCA42A141C31B1D114142737528B50EC43746FD",
      "height": 11055248,
      "atUtc": "2026-11-30T23:27:49Z",
@@ -130,7 +130,7 @@
     {
      "step": "sender compares the friend's 4 words with the bound key and confirms (Pocket intent, ML-DSA-87; vault.confirmDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "8F80C9FF151FCC0690D25C626BBCF03591DB7FD3CBB397B55FDE8C563384B2E3",
      "height": 11055290,
      "atUtc": "2026-11-30T23:28:50Z",
@@ -140,7 +140,7 @@
     {
      "step": "friend claims into their Pocket address (ML-DSA-87 claim signature; PocketDrop.claim)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "038933B24E2FD8B9214757CEC3B17ED08642AA6EE4354867D77BE5F8B8D3C596",
      "height": 11055293,
      "atUtc": "2026-11-30T23:28:54Z",
@@ -173,7 +173,7 @@
     {
      "step": "outside sender (the s21 recipient) deploys their own Pocket and creates Confirmed link s24, 0.5 QOR, in one relay (their ML-DSA-87 intent; router.deployAndRelay -> vault.createDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "9ABB4F592A24C9FC6B444BFB9F79A6E5C843C5AA52AAB438D7B4F4AC8857C5A7",
      "height": 11055995,
      "atUtc": "2026-11-30T23:45:58Z",
@@ -183,7 +183,7 @@
     {
      "step": "second outside person opens the link on their own phone: bind (link-key ML-DSA-87 signature; PocketDrop.bind)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "CACFF78AEF95A4FF4E10B6D4760D6D2BC91AA4757C15FE71861E8826B3505B15",
      "height": 11056067,
      "atUtc": "2026-11-30T23:47:43Z",
@@ -201,9 +201,9 @@
      "hybridVerify": null
     },
     {
-     "step": "sender compares the 4 words and confirms with their own ML-DSA-87 intent (outside sender's Pocket; vault.confirmDrop), not the team",
+     "step": "sender compares the 4 words and confirms with their own ML-DSA-87 intent (outside sender's Pocket; vault.confirmDrop), not the builder",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "3AADD0AC89B7771E5AD4CA788F11024F349E04DDAE270BC8A7C8BDAB2952B189",
      "height": 11056093,
      "atUtc": "2026-11-30T23:48:20Z",
@@ -213,7 +213,7 @@
     {
      "step": "friend claims into their Pocket address (ML-DSA-87 claim signature; PocketDrop.claim)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "CB688F58D9FDFB740A944B5318EC0108AC6CBC29D74BD13D9D9B9D8DFCEBE121",
      "height": 11056095,
      "atUtc": "2026-11-30T23:48:23Z",
@@ -244,9 +244,9 @@
    "payToCosmos": "qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp",
    "rows": [
     {
-     "step": "team Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
+     "step": "project Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "21E9DAD32CBA5CB041A09856F57C1747CB54C5FB0711F4AF8A0C0C5FD71B2B6D",
      "height": 11054580,
      "atUtc": "2026-11-30T23:11:36Z",
@@ -256,7 +256,7 @@
     {
      "step": "friend opens the link in the QoreX in-app browser (per their report): bind, payTo the given QoreX wallet (link-key ML-DSA-87 signature; PocketDrop.bind)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "29055729B00BBF2349A9DB50FCC72A93EA7434DC90A322AB1E528CDE080D7951",
      "height": 11147371,
      "atUtc": "2026-12-02T12:50:05Z",
@@ -276,7 +276,7 @@
     {
      "step": "sender compares the 4 words with the bound key and confirms (Pocket intent, ML-DSA-87; vault.confirmDrop)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "4A0A8B2653448610C7A64052D7C6F3064C675F3CB90D67286B363B2394F1B479",
      "height": 11147402,
      "atUtc": "2026-12-02T12:50:50Z",
@@ -286,7 +286,7 @@
     {
      "step": "friend claims; 2 QOR paid to the given QoreX wallet (ML-DSA-87 claim signature; PocketDrop.claim)",
      "lane": "cosmos",
-     "submittedBy": "team relayer",
+     "submittedBy": "project relayer",
      "hash": "EB899AE3C3D8352EBA00BF4F8E62BC7AC89F90B998E5AE7CDF5DC09ABFEB66BE",
      "height": 11147405,
      "atUtc": "2026-12-02T12:50:54Z",

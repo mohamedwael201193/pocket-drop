@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+  "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
   "startedAt": "2026-11-26T00:35:03.615Z",
   "instance": "v5.prod",
   "router": "0x99711dAaa39f2f03901950486C70641eCA5261CB",

@@ -1,5 +1,5 @@
 {
-  "note": "Relay smoke test (frontend/scripts/relay-smoke.ts): one owner-signed spend of 0.01 QOR from TEAM-RUN QA Pocket persona-5 to its own key, through the public /api/route. Hybrid MsgCrossVMCall signed by the isolated ML-DSA-87 signer.",
+  "note": "Relay smoke test (frontend/scripts/relay-smoke.ts): one owner-signed spend of 0.01 QOR from BUILDER-RUN QA Pocket persona-5 to its own key, through the public /api/route. Hybrid MsgCrossVMCall signed by the isolated ML-DSA-87 signer.",
   "relayer": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
   "txs": [
     {

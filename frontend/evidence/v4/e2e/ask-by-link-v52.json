@@ -1,6 +1,6 @@
 {
  "startedAt": "2026-11-30T21:53:53.640Z",
- "label": "TEAM-RUN",
+ "label": "BUILDER-RUN",
  "network": "QoreChain Diana testnet (EVM 9800)",
  "requestContract": "0x81e0fad0e0799877a695b3c7df35fe164769a284",
  "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
@@ -11,7 +11,7 @@
    "step": "builder test accounts",
    "hash": null,
    "status": "info",
-   "outcome": "asker 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6 (fresh, 0 QOR), asker Pocket 0x5aBd95Adb19764118D866164326C4c3A38693CfB, payer Pocket 0x7B077B57217fc42DAc56db73cC720E849b55920E (owner = team deployer)"
+   "outcome": "asker 0xBd1DBAD970F1Cd695883fcDB04DC25CE3B9400b6 (fresh, 0 QOR), asker Pocket 0x5aBd95Adb19764118D866164326C4c3A38693CfB, payer Pocket 0x7B077B57217fc42DAc56db73cC720E849b55920E (owner = project deployer)"
   },
   {
    "step": "A0 fund the fresh asker 0.1 QOR for its key registration (native MsgSend)",

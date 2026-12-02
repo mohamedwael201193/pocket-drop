@@ -1,5 +1,5 @@
 {
- "note": "TEAM-RUN. QA flows a (confirmed drop) and c (pool) in Chromium and WebKit at 390 and 1440 against the deployed app https://pocketdrop-app.vercel.app and API https://pocketdrop-api.vercel.app with RELAY_MODE=hybrid. Flow c ran after the relayer EVM window was closed. Every relay is a MsgCrossVMCall signed by the relayer with secp256k1 + ML-DSA-87; the chain records pqc_hybrid_verify=verified. Read back from https://api-testnet.qore.host.",
+ "note": "BUILDER-RUN. QA flows a (confirmed drop) and c (pool) in Chromium and WebKit at 390 and 1440 against the deployed app https://pocketdrop-app.vercel.app and API https://pocketdrop-api.vercel.app with RELAY_MODE=hybrid. Flow c ran after the relayer EVM window was closed. Every relay is a MsgCrossVMCall signed by the relayer with secp256k1 + ML-DSA-87; the chain records pqc_hybrid_verify=verified. Read back from https://api-testnet.qore.host.",
  "relayer": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
  "windowClose": {
   "step": "relayer replaces its EVM window with a 10-block, 1-tx window scoped to the prod router (hybrid-signed MsgOpenEVMWindow); it expired at height 10529379",
@@ -14,7 +14,7 @@
   }
  },
  "relayerTopUp": {
-  "what": "main wallet sends 2 QOR to the relayer (hybrid MsgSend; moves team QOR, not spent)",
+  "what": "main wallet sends 2 QOR to the relayer (hybrid MsgSend; moves project QOR, not spent)",
   "hash": "D1A2C4CDA911F75C2A2BF37D25167CF522CA5AFEE0354801A3F6ED2E3F376AA5"
  },
  "flows": [

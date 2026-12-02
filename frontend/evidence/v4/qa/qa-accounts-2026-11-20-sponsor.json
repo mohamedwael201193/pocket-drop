@@ -3,7 +3,7 @@
  "run": "2026-11-20-sponsor",
  "accounts": [
   {
-   "label": "TEAM-RUN sponsor wallet (/api/sponsor)",
+   "label": "BUILDER-RUN sponsor wallet (/api/sponsor)",
    "address": "0x1e32e2B8e04d48a5b88bdE27d7D1072A3B0A8221"
   },
   {

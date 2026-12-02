@@ -1,5 +1,5 @@
 {
- "label": "RECORDED, TEAM-RUN internal top-up between own wallets (Diana testnet, no monetary value)",
+ "label": "RECORDED, BUILDER-RUN internal top-up between own wallets (Diana testnet, no monetary value)",
  "script": "contracts-v4/script/topup-ops.mjs",
  "from": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
  "fromEvm": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",

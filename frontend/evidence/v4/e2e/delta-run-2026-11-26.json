@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN. Every account is a team test account (fresh keys that start with 0 QOR); counts are accounts, not people. Path A is relayed by the public Pocket Drop API; Path B is the control.",
+  "note": "BUILDER-RUN. Every account is a builder test account (fresh keys that start with 0 QOR); counts are accounts, not people. Path A is relayed by the public Pocket Drop API; Path B is the control.",
   "network": "diana-testnet",
   "instance": "v5.prod",
   "api": "https://pocketdrop-api.vercel.app",

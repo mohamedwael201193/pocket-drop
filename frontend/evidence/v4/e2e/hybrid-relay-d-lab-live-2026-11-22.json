@@ -1,5 +1,5 @@
 {
-  "note": "TEAM-RUN. QA flow d (LAB Pocket: limit, queue+veto+execute, guardians, Q-Day rescue, threshold recovery veto+finish, guardian freeze, unanimous recovery while frozen) in Chromium 1440 and WebKit 390 against the deployed app https://pocketdrop-app.vercel.app and API https://pocketdrop-api.vercel.app with RELAY_MODE=hybrid, after the relayer EVM window closed. Every relay is a MsgCrossVMCall signed by the relayer with secp256k1 + ML-DSA-87; the chain records pqc_hybrid_verify=verified. Read back from https://api-testnet.qore.host.",
+  "note": "BUILDER-RUN. QA flow d (LAB Pocket: limit, queue+veto+execute, guardians, Q-Day rescue, threshold recovery veto+finish, guardian freeze, unanimous recovery while frozen) in Chromium 1440 and WebKit 390 against the deployed app https://pocketdrop-app.vercel.app and API https://pocketdrop-api.vercel.app with RELAY_MODE=hybrid, after the relayer EVM window closed. Every relay is a MsgCrossVMCall signed by the relayer with secp256k1 + ML-DSA-87; the chain records pqc_hybrid_verify=verified. Read back from https://api-testnet.qore.host.",
   "relayer": "qor17mn0ktfnhmesgd5zvk8zk60n5tuxzmxdc8ymnl",
   "flows": [
     "hybrid-d-lab-live-2026-11-22.json"
