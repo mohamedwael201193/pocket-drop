@@ -7,6 +7,7 @@ import { parseAbi, type Address, type Hex } from 'viem';
 import { V4_INSTANCES, type V4Env } from './v4.js';
 import type { OwnMap } from './stats.js';
 import { ranges } from './limit.js';
+import { buildSummary, checkQorexClaims, linkLedger, loadQorexClaims, poolLedger, type QorexClaim } from './summary.js';
 
 /** First Diana block at or after the moment the v2 browser derivation went live in production
  *  (frontend deployment dpl_ELW885X5Vs2sNUwyzQwp1guDVtwR, ready 2026-11-20 04:24:18 UTC, commit 0643538 contains 43cc149). */
@@ -89,9 +90,10 @@ export async function keyEras(deployed: EvLog[], own: OwnMap, balance: (a: Addre
   };
 }
 
-export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own: OwnMap) {
+export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own: OwnMap, qorex: QorexClaim[] = loadQorexClaims()) {
   const head = await r.head();
   const out: Record<string, unknown> = {};
+  let summary: ReturnType<typeof buildSummary> | null = null;
   await Promise.all((['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as V4Env[]).map(async (env) => {
     const i = V4_INSTANCES[env]; const f = V4_FROM[env];
     const names: [Address, EvName, bigint][] = [
@@ -103,9 +105,20 @@ export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own
     const l = Object.fromEntries(names.map(([, n], k) => [n, res[k]])) as Record<EvName, EvLog[]>;
     const hy = await hyP;
     const merged = mergeHybrid(l, hy ?? []);
-    out[env] = { ...buildV4Env(env, merged, own), keyEras: await keyEras(merged.PocketDeployed, own, r.balance), hybridRelayEvents: hy === null ? null : hy.length };
+    const built = buildV4Env(env, merged, own);
+    out[env] = { ...built, keyEras: await keyEras(merged.PocketDeployed, own, r.balance), hybridRelayEvents: hy === null ? null : hy.length };
+    if (env === 'prod') {
+      const [drop, pool] = await Promise.all([r.balance(i.drop as Address).catch(() => null), r.balance(i.pool as Address).catch(() => null)]);
+      summary = buildSummary({
+        headBlock: head.toString(), contracts: { router: i.router, factory: i.factory, drop: i.drop, pool: i.pool },
+        ledger: linkLedger(merged, own), pool: poolLedger(merged), balances: { drop, pool },
+        accounts: { all: built.distinctAccounts.all, poolClaimers: built.distinctAccounts.poolClaimers, dropRecipients: built.distinctAccounts.dropRecipients }, pockets: built.pockets,
+        pqEvents: { bound: merged.LinkBound.length, claimed: merged.LinkClaimed.length, poolClaimed: merged.PoolClaimed.length },
+        hybridRelays: hy === null ? null : hy.length, qorex: checkQorexClaims(qorex, merged), generatedAt: new Date().toISOString(),
+      });
+    }
   }));
-  return { headBlock: head.toString(), prod: out.prod, lab: out.lab, prodV51: out.prodV51, labV51: out.labV51, prodV5: out.prodV5, labV5: out.labV5, prodV4: out.prodV4, labV4: out.labV4, current: 'v5.2', ...(r.scanInfo ? { scan: r.scanInfo() } : {}), note: 'prod/lab = current v5.2 contracts, prodV51/labV51 = previous v5.1 contracts, prodV5/labV5 = previous v5 contracts, prodV4/labV4 = previous v4 contracts (reported separately, never summed here). Same method as /radar: factory, drop and pool logs since deployment, plus the events of hybrid relays (MsgCrossVMCall, which leaves no EVM log) rebuilt from the native lane; own = listed in config/own-accounts.json. Counts are addresses, not people.' };
+  return { ...(summary ? { summary } : {}), headBlock: head.toString(), prod: out.prod, lab: out.lab, prodV51: out.prodV51, labV51: out.labV51, prodV5: out.prodV5, labV5: out.labV5, prodV4: out.prodV4, labV4: out.labV4, current: 'v5.2', ...(r.scanInfo ? { scan: r.scanInfo() } : {}), note: 'prod/lab = current v5.2 contracts, prodV51/labV51 = previous v5.1 contracts, prodV5/labV5 = previous v5 contracts, prodV4/labV4 = previous v4 contracts (reported separately, never summed here). Same method as /radar: factory, drop and pool logs since deployment, plus the events of hybrid relays (MsgCrossVMCall, which leaves no EVM log) rebuilt from the native lane; own = listed in config/own-accounts.json. Counts are addresses, not people.' };
 }
 
 /** Add hybrid-relay events to the log lists. A PocketDeployed for a Pocket already in the logs is dropped (never counted twice). */
