@@ -82,6 +82,22 @@ describe('eventsOf', () => {
   });
 });
 
+describe('eventsOf: only this environment\'s drop and pool', () => {
+  it('ignores createDrop / confirmDrop / cancelDrop / createPool aimed at another contract (Ask by link, older drops)', async () => {
+    const OTHER = '0x00000000000000000000000000000000000000dd' as Hex;
+    const relays = [
+      R({ height: 1n, inner: encodeFunctionData({ abi: VAULT_CALLS, functionName: 'createDrop', args: [OTHER, H32, 0x41, 9n, 2n, 0n, 0n, 1n, '0x'] }), result: { linkId: '1' } }),
+      R({ height: 2n, inner: encodeFunctionData({ abi: VAULT_CALLS, functionName: 'confirmDrop', args: [OTHER, 1n, H32, 1n, '0x'] }) }),
+      R({ height: 3n, inner: encodeFunctionData({ abi: VAULT_CALLS, functionName: 'cancelDrop', args: [OTHER, 1n, 1n, '0x'] }) }),
+      R({ height: 4n, inner: encodeFunctionData({ abi: VAULT_CALLS, functionName: 'createPool', args: [OTHER, H32, 3, 7n, 9n, 1n, '0x'] }), result: { poolId: '2' } }),
+      R({ height: 5n, inner: encodeFunctionData({ abi: VAULT_CALLS, functionName: 'createDrop', args: [P.drop as Hex, H32, 1, 9n, 2n, 3n, 105n, 1n, '0x'] }), result: { linkId: '1' } }),
+    ];
+    const ev = await eventsOf('prodV4', relays, new Set([POCKET.toLowerCase()]), async () => null);
+    expect(ev.map((e) => e.eventName)).toEqual(['LinkCreated']);
+    expect(ev[0].args).toMatchObject({ linkId: 1n, amount: 100n });
+  });
+});
+
 describe('mergeHybrid', () => {
   it('appends hybrid events and drops a duplicate Pocket deployment', () => {
     const empty = { PocketDeployed: [{ args: { pocket: POCKET, owner: OWNER }, blockNumber: 1n, transactionHash: '0x1' as Hex }], LinkCreated: [], LinkBound: [], LinkConfirmed: [], LinkClaimed: [], LinkCancelled: [], PoolCreated: [], PoolClaimed: [] };

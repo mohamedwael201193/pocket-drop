@@ -90,6 +90,10 @@ export async function eventsOf(env: V4Env, relays: HybridRelay[], deployedByLog:
     }
     // otherwise the target is a Pocket (the router only forwards to Pockets, the drop and the pool)
     let c; try { c = decodeFunctionData({ abi: VAULT_CALLS, data: r.inner }); } catch { continue; } // spends, guardians, limits: no stats event
+    // createDrop / confirmDrop / cancelDrop also serve Ask by link (PocketRequest, its own contract) and older drops: only
+    // calls whose first argument is THIS environment's drop (or pool) are this environment's links and pools.
+    const on = String(c.args[0]).toLowerCase();
+    if (c.functionName === 'createPool' ? on !== i.pool.toLowerCase() : on !== i.drop.toLowerCase()) continue;
     if (c.functionName === 'createDrop' && r.result.linkId) {
       const [, linkKeyHash, mode, expiry, drip, relayerFee, value] = c.args;
       ev(r, 'LinkCreated', { linkId: BigInt(r.result.linkId), sender: r.target, mode, amount: value - BigInt(drip) - BigInt(relayerFee), drip: BigInt(drip), relayerFee: BigInt(relayerFee), expiry, linkKeyHash });
