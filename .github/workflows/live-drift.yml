@@ -1,0 +1,22 @@
+name: live-drift
+# Once a day (and on demand): does the deployed site ship the numbers this repo records? Read-only, no keys.
+# Red when the production bundle's Foundry total differs from frontend/src/data/v4.json, which means a
+# deploy is missing or stale.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node frontend/scripts/live-drift.mjs | tee drift.txt
+      - if: always()
+        run: cat drift.txt >> "$GITHUB_STEP_SUMMARY" || true
