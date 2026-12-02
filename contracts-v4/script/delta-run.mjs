@@ -1,4 +1,4 @@
-// Measured-delta run (QoreChain Diana TESTNET, EVM 9800). TEAM-RUN: every account here is a team test account.
+// Measured-delta run (QoreChain Diana TESTNET, EVM 9800). BUILDER-RUN: every account here is a builder test account.
 //   QORE_ENV_FILE=<file with seed=<funded testnet mnemonic>> QORE_SECRET_FILE=<scratch json> node script/delta-run.mjs [--n 5]
 //   (or from the repo root: node scripts/delta-run.mjs). Read-only re-check of a recorded run: node scripts/delta-verify.mjs
 // Same amount, two paths, N fresh keys that start with 0 QOR:
@@ -52,7 +52,7 @@ async function route(body, label) {
   }
 }
 
-const out = { note: 'TEAM-RUN. Every account is a team test account (fresh keys that start with 0 QOR); counts are accounts, not people. Path A is relayed by the public Pocket Drop API; Path B is the control.', network: 'diana-testnet', instance: 'v5.prod', api: API, startedAt: new Date().toISOString(), n: N, amountQor: formatEther(AMT), dripQor: formatEther(DRIP), deliveryFeeQor: formatEther(FEE), firstSpendQor: formatEther(SPEND), funding: [], pathA: [], pathB: [] };
+const out = { note: 'BUILDER-RUN. Every account is a builder test account (fresh keys that start with 0 QOR); counts are accounts, not people. Path A is relayed by the public Pocket Drop API; Path B is the control.', network: 'diana-testnet', instance: 'v5.prod', api: API, startedAt: new Date().toISOString(), n: N, amountQor: formatEther(AMT), dripQor: formatEther(DRIP), deliveryFeeQor: formatEther(FEE), firstSpendQor: formatEther(SPEND), funding: [], pathA: [], pathB: [] };
 const date = new Date().toLocaleDateString('sv-SE', { timeZone: process.env.TZ || 'Africa/Cairo' }); // YYYY-MM-DD
 const evFile = path.join(HERE, '..', '..', 'frontend', 'evidence', 'v4', 'e2e', `delta-run-${date}.json`);
 const save = () => fs.writeFileSync(evFile, JSON.stringify(out, (k, v) => (typeof v === 'bigint' ? v.toString() : v), 2) + '\n');

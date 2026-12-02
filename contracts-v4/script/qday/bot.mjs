@@ -1,4 +1,4 @@
-// TEAM-RUN Q-Day attacker bot (ours, clearly labelled on /qday). Runs hourly from GitHub Actions:
+// BUILDER-RUN Q-Day attacker bot (ours, clearly labelled on /qday). Runs hourly from GitHub Actions:
 //   1. every classical-key path against every bait, read-only (CometBFT check_tx + eth_call);
 //   2. every 6th hour (or MINE=1), one Pocket attempt put on chain through the relayer with the QDAYBOT1 marker.
 // Exit code 2 = a breach signal (an attempt would succeed, a key changed, or a window is live). Diana testnet only.
@@ -17,7 +17,7 @@ const hour = new Date().getUTCHours();
 const mine = process.env.MINE === '1' || hour % 6 === 0;
 const order = ['E1', 'E3', 'E4', 'E2', 'E5'];
 
-summary(`## Q-Day team bot (TEAM-RUN), ${new Date().toISOString()}`);
+summary(`## Q-Day builder bot (BUILDER-RUN), ${new Date().toISOString()}`);
 const all = []; const attempts = {};
 for (const b of baits) {
   const key = secretKeys[b.id] ?? b.classicalKey;

@@ -1,4 +1,4 @@
-// Refunds expired v5 PRODUCTION links (TEAM-RUN cleanup; anyone may call refund after expiry). Default: links 3 and 4, the
+// Refunds expired v5 PRODUCTION links (BUILDER-RUN cleanup; anyone may call refund after expiry). Default: links 3 and 4, the
 // two aborted self-relay attempts (expiry 26 Nov 2026 04:29 Cairo). The escrow returns to each link's sender Pocket.
 //   QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<.env> node script/refund-expired-v5.mjs [ids=3,4]
 // Results: deployments/diana.json -> v5.refunds (tx hash, status, sender Pocket balance change).

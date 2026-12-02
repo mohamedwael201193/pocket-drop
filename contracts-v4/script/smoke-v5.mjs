@@ -1,4 +1,4 @@
-// v5 live smoke (QoreChain Diana TESTNET, EVM 9800, TEAM-RUN): one drop link sent and claimed, one Drop Pool hosted,
+// v5 live smoke (QoreChain Diana TESTNET, EVM 9800, BUILDER-RUN): one drop link sent and claimed, one Drop Pool hosted,
 // claimed and closed, on the v5 PRODUCTION instance, with real ML-DSA-87 intents checked by pqcVerify on-chain.
 //   QORE_SECRET_FILE=<deployer json> node script/smoke-v5.mjs
 // Submitter: the deployer's EVM account (an any-submitter of router calls; it holds no user authority). Sender Pocket

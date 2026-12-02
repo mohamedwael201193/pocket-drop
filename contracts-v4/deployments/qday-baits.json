@@ -1,5 +1,5 @@
 {
-  "note": "Q-Day drill bait Pockets. TEAM-RUN accounts on Diana testnet; QOR has no value. ML-DSA secrets are independent random entropy and are not published.",
+  "note": "Q-Day drill bait Pockets. BUILDER-RUN accounts on Diana testnet; QOR has no value. ML-DSA secrets are independent random entropy and are not published.",
   "network": "qorechain-diana / EVM 9800",
   "instance": "v4 PROD",
   "baits": [
@@ -22,7 +22,7 @@
     },
     {
       "id": "B2",
-      "description": "Guarded: 2 team guardians, threshold 2, daily limit 0.05 QOR",
+      "description": "Guarded: 2 builder guardians, threshold 2, daily limit 0.05 QOR",
       "keyAccount": "0x17d3D6A9ddb1Da525D4A3a1a26ED9Fb369EBc754",
       "keyAccountCosmos": "qor1zlfad2wak8d9yh228gdzdmvlkd57h365vfk985",
       "pocket": "0x31368D55a0fD1983397ffc5D85dB3bdd482a11cE",
@@ -202,31 +202,31 @@
       "gasUsed": "374164"
     },
     {
-      "step": "team sender S key account funded 0.08 QOR (registration fee)",
+      "step": "builder sender S key account funded 0.08 QOR (registration fee)",
       "hash": "0x2683af1402425fc4a371e07ca789e228fccbee409f79a8d752d879f35ba2c549",
       "status": "success",
       "gasUsed": "21000"
     },
     {
-      "step": "team sender S registers its ML-DSA-87 key with PoP",
+      "step": "builder sender S registers its ML-DSA-87 key with PoP",
       "hash": "F43D60090BB7C5C2F19F062DD7DC58AEB06A7D84E13064C1BCBF5F647A9D35A3",
       "lane": "cosmos",
       "height": 10413184
     },
     {
-      "step": "team sender Pocket S deployed (limit 1 QOR)",
+      "step": "builder sender Pocket S deployed (limit 1 QOR)",
       "hash": "0x39456e7629dfb4bc31f625d89b4bad74e4b0515d9753bd23d17f66078c5231bb",
       "status": "success",
       "gasUsed": "212812"
     },
     {
-      "step": "team sender Pocket S funded 0.12 QOR",
+      "step": "builder sender Pocket S funded 0.12 QOR",
       "hash": "0xf050f576455a19d4d79cbc2d7b4eb356f4a091e9c07f3043d76d4f5dbfa5f5bd",
       "status": "success",
       "gasUsed": "30000"
     },
     {
-      "step": "B4 setup: team sender Pocket S creates a 0.1 QOR Confirmed drop (ML-DSA intent)",
+      "step": "B4 setup: builder sender Pocket S creates a 0.1 QOR Confirmed drop (ML-DSA intent)",
       "hash": "0x4b3b4439dd48a6b95a75ea44ed887b1e2e48b7643eedbb499d2d288577fc22ad",
       "status": "success",
       "gasUsed": "420363"

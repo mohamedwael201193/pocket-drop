@@ -1,10 +1,10 @@
 // Personal Confirmed links on v5.2 PRODUCTION for real people (QoreChain Diana TESTNET, EVM 9800).
-// The sender is a team Pocket owned by the team deployer key; every action is the deployer's ML-DSA-87 intent relayed by the
+// The sender is a project Pocket owned by the project deployer key; every action is the deployer's ML-DSA-87 intent relayed by the
 // LIVE relayer (/api/route, hybrid lane). The link secrets are written only to the secrets file below, never to the repo.
 //   create:  node script/personal-links-v52.mjs create <n> <amountQor> <origin>
 //   status:  node script/personal-links-v52.mjs status            (state of every link; the bound key's 4 words when Bound)
 //   confirm: node script/personal-links-v52.mjs confirm <sId> <w1> <w2> <w3> <w4>   (confirms ONLY if the words match)
-//   cancel:  node script/personal-links-v52.mjs cancel <sId>      (escrow back to the team Pocket)
+//   cancel:  node script/personal-links-v52.mjs cancel <sId>      (escrow back to the project Pocket)
 // Env: QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<env file>
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -46,7 +46,7 @@ const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'create') {
   const n = Number(args[0] ?? 4); const amount = parseEther(args[1] ?? '2'); const origin = args[2] ?? 'https://pocket-drop.vercel.app';
   const DRIP = parseEther('0.1'); const FEE = parseEther('0.38'); const TTL = 7 * 86400;
-  const st = load() ?? { kind: 'personal Confirmed links for real people (sender: team Pocket)', env: 'prod', drop: P.drop.address, router: P.router.address, links: [] };
+  const st = load() ?? { kind: 'personal Confirmed links for real people (sender: project Pocket)', env: 'prod', drop: P.drop.address, router: P.router.address, links: [] };
   if (!st.pocket) {
     const cfg = { owner: deployer.evm, guardians: [], threshold: 0, dailyLimit: parseEther('15'), userSalt: keccak256(toHex(crypto.randomBytes(32))) };
     st.cfg = cfg; st.pocket = await read(P.factory.address, A.factory, 'predict', [cfg.owner, cfg.guardians, cfg.threshold, cfg.dailyLimit, cfg.userSalt]);
@@ -59,7 +59,7 @@ if (cmd === 'create') {
     const uqor = (need - have) / 10n ** 12n + 100000n; // wei -> uqor (18 -> 6 decimals) + 0.1 margin
     const h = await fundFromMain(main, toBech32('qor', fromHex(st.pocket.slice(2))), uqor);
     st.fund = { tx: h, qor: Number(uqor) / 1e6, from: 'team main wallet (native MsgSend, hybrid-signed)' }; save(st);
-    console.log('funded team Pocket', st.pocket, Number(uqor) / 1e6, 'QOR', h);
+    console.log('funded project Pocket', st.pocket, Number(uqor) / 1e6, 'QOR', h);
     for (let i = 0; i < 20 && (await pub.getBalance({ address: st.pocket })) < need; i++) await sleep(2000);
   }
   for (let k = 0; k < n; k++) {

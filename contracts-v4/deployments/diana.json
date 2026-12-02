@@ -2896,7 +2896,7 @@
       "note": "deployerSpentQor = EVM fees + the 0.45 QOR Pocket funding; of that, 0.1 QOR (claim) + 0.1 QOR (drip) + 0.05 QOR (slot) went to the recipient and the rest stays in the Pocket."
     },
     "selfRelay": {
-      "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+      "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
       "startedAt": "2026-11-25T23:30:11.967Z",
       "instance": "v5.prod",
       "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",
@@ -3054,7 +3054,7 @@
       ],
       "abortedAttempts": [
         {
-          "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+          "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
           "startedAt": "2026-11-25T23:28:51.638Z",
           "instance": "v5.prod",
           "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",
@@ -3142,7 +3142,7 @@
           "outcome": "aborted (the operator process stopped); the link key lived only in memory, so the link refunds to the sender Pocket after expiry"
         },
         {
-          "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+          "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
           "startedAt": "2026-11-25T23:29:23.369Z",
           "instance": "v5.prod",
           "router": "0x13B8E379E50DA657b943781D2816FC17473AE376",
@@ -3551,7 +3551,7 @@
       "reproduce": "cd contracts-v4 && forge build && node script/deploy-v51.mjs --check"
     },
     "deployerTopUp": {
-      "from": "team test account 0x664a2B7d5541B31C5C8A17849B5e85618309359E (burner-testnet)",
+      "from": "builder test account 0x664a2B7d5541B31C5C8A17849B5e85618309359E (burner-testnet)",
       "amountQor": "2.4",
       "tx": "4D46F462DC67074A7290060684C862592BA96786E08EAE41BFB04D554B55AF26",
       "note": "the first run deployed prod and stopped on balance; the second run deployed lab and the counter"
@@ -3563,7 +3563,7 @@
       "submitter": "0x392f50b1955a827458A320205e19acf7C664f116",
       "rows": [
         {
-          "step": "team test accounts (fresh, empty)",
+          "step": "builder test accounts (fresh, empty)",
           "hash": null,
           "status": "info",
           "outcome": "recipient 0x5C649c5EAb0acCb5e8a2d30696ae2D4A8d64Daf4, interceptor 0x71bf03a6c17892C2d81FAFfF5A731382Dd6A0B46; balances 0 / 0 QOR"
@@ -3765,10 +3765,10 @@
       "confirmedLinkId": "2",
       "poolId": "1",
       "deployerSpentQor": "1.46561763",
-      "note": "TEAM-RUN on the v5.1 production instance. Every account is a team test account. deployerSpentQor = EVM fees + the 0.75 QOR Pocket funding (what is not paid out stays in the Pocket)."
+      "note": "BUILDER-RUN on the v5.1 production instance. Every account is a builder test account. deployerSpentQor = EVM fees + the 0.75 QOR Pocket funding (what is not paid out stays in the Pocket)."
     },
     "selfRelay": {
-      "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+      "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
       "startedAt": "2026-11-26T00:35:03.615Z",
       "instance": "v5.prod",
       "router": "0x99711dAaa39f2f03901950486C70641eCA5261CB",
@@ -4256,7 +4256,7 @@
           "native": true
         },
         {
-          "step": "team test accounts (fresh, empty)",
+          "step": "builder test accounts (fresh, empty)",
           "hash": null,
           "status": "info",
           "outcome": "recipient 0x549742778076E62d1E64D46B42e283e5581f5a0b, interceptor 0xD4feCE33E2cC619231eEDC804cf9C67B1F0E4B3A; balances 0 / 0 QOR"
@@ -4637,10 +4637,10 @@
       "confirmedLinkId": "2",
       "poolId": "1",
       "deployerSpentQor": "2.95631611375",
-      "note": "TEAM-RUN on the v5.2 production instance (journey, copied bind, intercept, pool, ERC-1271) and the v5.2 lab instance (finalize access control). Every account is a team test account. deployerSpentQor = EVM fees + the 0.75 QOR Pocket funding + 0.3 QOR key-registration funding (what is not paid out stays in the Pocket)."
+      "note": "BUILDER-RUN on the v5.2 production instance (journey, copied bind, intercept, pool, ERC-1271) and the v5.2 lab instance (finalize access control). Every account is a builder test account. deployerSpentQor = EVM fees + the 0.75 QOR Pocket funding + 0.3 QOR key-registration funding (what is not paid out stays in the Pocket)."
     },
     "selfRelay": {
-      "note": "TEAM-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
+      "note": "BUILDER-RUN test accounts. A claim and a spend submitted by the user's own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.",
       "startedAt": "2026-11-26T02:07:15.341Z",
       "instance": "v5.prod",
       "router": "0xe0A2679aE760A843880489C8cf8dA15c00559a88",

@@ -1,4 +1,4 @@
-// Ask by link, live end to end on QoreChain Diana TESTNET (EVM 9800, TEAM-RUN), real ML-DSA-87 everywhere:
+// Ask by link, live end to end on QoreChain Diana TESTNET (EVM 9800, BUILDER-RUN), real ML-DSA-87 everywhere:
 //   A  a fresh account (starts empty) registers its ML-DSA-87 key with proof of possession, then its v5.2 Pocket is
 //      deployed AND asks for 0.2 QOR in one relay through the LIVE Pocket Drop relayer (/api/route, unchanged backend):
 //      createDrop(PocketRequest, noteHash, 0x41, expiry, amount, 0, 0) signed by the asker's key
@@ -33,7 +33,7 @@ const read = (address, abi, functionName, args = []) => pub.readContract({ addre
 const hasCode = async (a) => ((await pub.getCode({ address: a })) ?? '0x') !== '0x';
 const chainTs = async () => Number((await pub.getBlock()).timestamp);
 const rows = [];
-const run = { startedAt: new Date().toISOString(), label: 'TEAM-RUN', network: 'QoreChain Diana testnet (EVM 9800)', requestContract: REQ, router: P.router.address, factory: P.factory.address, relayerApi: API, rows };
+const run = { startedAt: new Date().toISOString(), label: 'BUILDER-RUN', network: 'QoreChain Diana testnet (EVM 9800)', requestContract: REQ, router: P.router.address, factory: P.factory.address, relayerApi: API, rows };
 const save = () => fs.writeFileSync(OUT, JSON.stringify(run, null, 1) + '\n');
 const log = (...a) => console.log(...a);
 
@@ -76,14 +76,14 @@ const salt = () => keccak256(toHex(crypto.getRandomValues(new Uint8Array(32))));
 // accounts
 const secrets = readSecrets();
 secrets.askE2eAccounts ??= [];
-const { acc: ASK, record } = await newAccountRecord('Ask by link E2E asker (team test account, starts empty)');
+const { acc: ASK, record } = await newAccountRecord('Ask by link E2E asker (builder test account, starts empty)');
 secrets.askE2eAccounts.push(record); writeSecrets(secrets);
 const askCfg = { owner: ASK.evm, guardians: [], threshold: 0, dailyLimit: parseEther('1'), userSalt: salt() };
 const askPocket = await read(P.factory.address, A.factory, 'predict', [askCfg.owner, askCfg.guardians, askCfg.threshold, askCfg.dailyLimit, askCfg.userSalt]);
 const payCfg = { owner: deployer.evm, guardians: [], threshold: 0, dailyLimit: parseEther('1'), userSalt: salt() };
 const payPocket = await read(P.factory.address, A.factory, 'predict', [payCfg.owner, payCfg.guardians, payCfg.threshold, payCfg.dailyLimit, payCfg.userSalt]);
 run.accounts = { asker: ASK.evm, askerPocket: askPocket, payerOwner: deployer.evm, payerPocket: payPocket, submitter: evm.address };
-info('team test accounts', `asker ${ASK.evm} (fresh, ${formatEther(await pub.getBalance({ address: ASK.evm }))} QOR), asker Pocket ${askPocket}, payer Pocket ${payPocket} (owner = team deployer)`);
+info('builder test accounts', `asker ${ASK.evm} (fresh, ${formatEther(await pub.getBalance({ address: ASK.evm }))} QOR), asker Pocket ${askPocket}, payer Pocket ${payPocket} (owner = project deployer)`);
 
 // A0: asker gets registration money (native send) and registers its ML-DSA-87 key with proof of possession
 {

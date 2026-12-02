@@ -44,7 +44,7 @@ for (const p of PLAN) {
 }
 if (!dry) {
   const after = await bankUqor(main.cosmos);
-  const out = { label: 'RECORDED, TEAM-RUN internal top-up between own wallets (Diana testnet, no monetary value)', script: 'contracts-v4/script/topup-ops.mjs', from: main.cosmos, fromEvm: MAIN_EVM, mainBeforeQor: q(before), mainAfterQor: q(after), rows };
+  const out = { label: 'RECORDED, BUILDER-RUN internal top-up between own wallets (Diana testnet, no monetary value)', script: 'contracts-v4/script/topup-ops.mjs', from: main.cosmos, fromEvm: MAIN_EVM, mainBeforeQor: q(before), mainAfterQor: q(after), rows };
   const f = path.join(ROOT, '..', 'frontend', 'evidence', 'v4', 'refill', `topup-${new Date().toISOString().slice(0, 10)}.json`);
   fs.writeFileSync(f, JSON.stringify(out, null, 1) + '\n');
   console.log('wrote', path.relative(path.join(ROOT, '..'), f));

@@ -1,4 +1,4 @@
-// Deploy Q-Day bait B5 (TEAM-RUN, Diana testnet only). B5 was left counterfactual on purpose by create-baits.mjs:
+// Deploy Q-Day bait B5 (BUILDER-RUN, Diana testnet only). B5 was left counterfactual on purpose by create-baits.mjs:
 // 0.2 QOR waited at the predicted address. This step deploys it through the SAME factory/router the other baits use,
 // with the recorded config, so the address and the registered ML-DSA-87 key stay exactly as published.
 //   QORE_DIR=/path/to/QORE node script/qday/deploy-b5.mjs [--dry]

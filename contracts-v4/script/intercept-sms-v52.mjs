@@ -1,4 +1,4 @@
-// Fresh v5.2 PRODUCTION intercept drill for a link delivered by text message (QoreChain Diana TESTNET, EVM 9800, TEAM-RUN).
+// Fresh v5.2 PRODUCTION intercept drill for a link delivered by text message (QoreChain Diana TESTNET, EVM 9800, BUILDER-RUN).
 // Story: the sender texts a Confirmed link (the app's sms: URI, iOS `sms:&body=` / Android `sms:?body=`). Someone else
 // reads that text first (SIM swap, recycled number, forwarded chat). Every step is a real transaction:
 //   S1 fund a fresh sender Pocket address, L1 deployAndRelay: deploy it and create the Confirmed link by ML-DSA-87 intent
@@ -40,7 +40,7 @@ const words = (kh) => { const b = u8(kh); let acc = 0n; for (let i = 0; i < 6; i
 const smsBody = (amount, url) => `I sent you ${amount} testnet QOR on QoreChain. No wallet needed, just open this link: ${url} It shows you 4 words: send them back to me. The money moves only after I check them.`;
 const redact = (s) => s.replace(/(%23k%3D|#k=)[0-9a-f]{64}/gi, '$1<redacted>');
 const rows = [];
-const run = { kind: 'TEAM-RUN', drill: 'intercepted text message, Confirmed link, v5.2 production', startedAt: new Date().toISOString(), router: P.router.address, drop: P.drop.address, submitter: evm.address, rows };
+const run = { kind: 'BUILDER-RUN', drill: 'intercepted text message, Confirmed link, v5.2 production', startedAt: new Date().toISOString(), router: P.router.address, drop: P.drop.address, submitter: evm.address, rows };
 const save = () => fs.writeFileSync(OUT, JSON.stringify(run, null, 1) + '\n');
 async function tx(step, to, data, value = 0n, expect = 'success') {
   let gas;
@@ -61,8 +61,8 @@ if (!w.live || BigInt(w.remainingTxs ?? 0) < 12n) {
 }
 const secrets = readSecrets();
 secrets.interceptSmsV52Accounts ??= [];
-const { acc: X, record: xr } = await newAccountRecord('v5.2 SMS drill interceptor (team test account, starts empty)');
-const { acc: F, record: fr } = await newAccountRecord('v5.2 SMS drill friend (team test account, starts empty)');
+const { acc: X, record: xr } = await newAccountRecord('v5.2 SMS drill interceptor (builder test account, starts empty)');
+const { acc: F, record: fr } = await newAccountRecord('v5.2 SMS drill friend (builder test account, starts empty)');
 secrets.interceptSmsV52Accounts.push(xr, fr); writeSecrets(secrets);
 run.accounts = { interceptor: X.evm, friend: F.evm };
 

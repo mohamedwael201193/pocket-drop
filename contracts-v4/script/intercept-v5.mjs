@@ -1,4 +1,4 @@
-// "Intercepted link refused" demo on the deployed v5 contracts (QoreChain Diana TESTNET, EVM 9800). TEAM-RUN test accounts.
+// "Intercepted link refused" demo on the deployed v5 contracts (QoreChain Diana TESTNET, EVM 9800). BUILDER-RUN test accounts.
 //   QORE_ENV_FILE=<file with seed=<funded testnet mnemonic>> QORE_SECRET_FILE=<scratch json> node script/intercept-v5.mjs
 // The threat: someone sees a Confirmed (Someone I know) link before the friend does. With the link they can bind their own
 // key first, and the bind pays them the small drip. They cannot take the amount:
@@ -40,7 +40,7 @@ const FEE = parseEther('0.01') * BigInt(Math.ceil(((costOf('bind') + costOf('con
 const AMT = parseEther('0.1'); const DRIP = parseEther('0.1');
 
 const evFile = path.join(HERE, '..', '..', 'frontend', 'evidence', 'v4', 'e2e', 'intercept-confirmed-v5.json');
-const out = { note: 'TEAM-RUN test accounts on Diana testnet. Someone who intercepts a Confirmed link can bind it but cannot claim it; the sender cancels and gets the amount back.', instance: 'v5.prod', drop: DROP, router: ROUTER, api: API, startedAt: new Date().toISOString(), amountQor: formatEther(AMT), dripQor: formatEther(DRIP), deliveryFeeQor: formatEther(FEE), rows: [] };
+const out = { note: 'BUILDER-RUN test accounts on Diana testnet. Someone who intercepts a Confirmed link can bind it but cannot claim it; the sender cancels and gets the amount back.', instance: 'v5.prod', drop: DROP, router: ROUTER, api: API, startedAt: new Date().toISOString(), amountQor: formatEther(AMT), dripQor: formatEther(DRIP), deliveryFeeQor: formatEther(FEE), rows: [] };
 const save = () => fs.writeFileSync(evFile, JSON.stringify(out, (k, v) => (typeof v === 'bigint' ? v.toString() : v), 2) + '\n');
 const row = (r) => { out.rows.push(r); save(); console.log(r.step, r.hash ?? r.result ?? ''); };
 const linkState = async (id) => STATE[Number((await read(DROP, A.drop, 'getLink', [id])).state)];

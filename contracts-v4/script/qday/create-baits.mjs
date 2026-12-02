@@ -1,4 +1,4 @@
-// Create the 5 Q-Day bait Pockets on Diana (team-run). Spends testnet QOR from the main test wallet.
+// Create the 5 Q-Day bait Pockets on Diana (builder-run). Spends testnet QOR from the main test wallet.
 //   QORE_DIR=/path/to/QORE node script/qday/create-baits.mjs
 // Secrets (bait secp + independent ML-DSA secrets, submitter keys) go ONLY to $QORE_DIR/.secrets/qday-bait.json.
 // Public facts go to deployments/qday-baits.json (addresses, configs, key hashes, tx hashes). Idempotent: re-runs resume.
@@ -16,7 +16,7 @@ const SEC = path.join(SECRETS_DIR, 'qday-bait.json');
 const PUBF = path.join(C4, 'deployments', 'qday-baits.json');
 const LEDGER = path.join(QORE_DIR, 'story', 'spend-notes.json');
 const s = readJson(SEC, {});
-const out = readJson(PUBF, { note: 'Q-Day drill bait Pockets. TEAM-RUN accounts on Diana testnet; QOR has no value. ML-DSA secrets are independent random entropy and are not published.', network: 'qorechain-diana / EVM 9800', instance: 'v4 PROD', baits: [], txs: [] });
+const out = readJson(PUBF, { note: 'Q-Day drill bait Pockets. BUILDER-RUN accounts on Diana testnet; QOR has no value. ML-DSA secrets are independent random entropy and are not published.', network: 'qorechain-diana / EVM 9800', instance: 'v4 PROD', baits: [], txs: [] });
 const save = () => { writeSecret(SEC, s); fs.writeFileSync(PUBF, JSON.stringify(out, big, 2)); };
 const rec = (step, hash, extra = {}) => { out.txs.push({ step, hash, ...extra }); save(); console.log(step, hash ?? '', JSON.stringify(extra, big)); };
 const ledger = (e) => { const l = readJson(LEDGER, { entries: [] }); l.entries.push({ at: new Date().toISOString(), ...e }); fs.writeFileSync(LEDGER, JSON.stringify(l, null, 2)); };
@@ -24,7 +24,7 @@ const ledger = (e) => { const l = readJson(LEDGER, { entries: [] }); l.entries.p
 const NAMES = ['B1', 'B2', 'B3', 'B4', 'B5'];
 const DESC = {
   B1: 'Plain: no guardians, daily limit 0.05 QOR',
-  B2: 'Guarded: 2 team guardians, threshold 2, daily limit 0.05 QOR',
+  B2: 'Guarded: 2 builder guardians, threshold 2, daily limit 0.05 QOR',
   B3: 'Queued: the owner queued a 0.1 QOR spend to a team address (24 h timelock); nobody else can veto, redirect or add one',
   B4: 'Recipient: bound and confirmed recipient of a 0.1 QOR Confirmed drop; only its ML-DSA key can claim it',
   B5: 'Counterfactual: not deployed yet, 0.2 QOR waits at the predicted address; deploying it pins the real registered key',
@@ -107,20 +107,20 @@ if (!s.progress.queueB3) {
     encodeFunctionData({ abi: ABI.router, functionName: 'relay', args: [pocket.B3, encodeFunctionData({ abi: ABI.vault, functionName: 'spend', args: [X.evm, amt, it.dl, it.sig] })] }));
   s.progress.queueB3 = true; save();
 }
-// 5) B4: a team sender Pocket S (limit 1 QOR) creates a Confirmed drop, link key binds B4 (payTo = B4 Pocket), V confirms B4's key
+// 5) B4: a builder sender Pocket S (limit 1 QOR) creates a Confirmed drop, link key binds B4 (payTo = B4 Pocket), V confirms B4's key
 s.sender ??= { secp: rand32(), pq: rand32() }; save();
 const S = accountOf(s.sender);
 if (!(await keyStatus(S.evm)).registered) {
-  if ((await pub.getBalance({ address: S.evm })) < parseEther('0.07')) await xsend('team sender S key account funded 0.08 QOR (registration fee)', S.evm, '0x', parseEther('0.08'), 30000n);
+  if ((await pub.getBalance({ address: S.evm })) < parseEther('0.07')) await xsend('builder sender S key account funded 0.08 QOR (registration fee)', S.evm, '0x', parseEther('0.08'), 30000n);
   const pop = signProofOfPossession({ chainId: net.chainId, account: S.cosmos, keypair: S.pqc });
   const r = await nativeTx(S, 'classical', [buildRegisterPqcKeyMsg(S.cosmos, { pqcKeypair: S.pqc, ecdsaPubkey: hexb(S.publicKey), proofOfPossession: pop })], { mode: 'broadcast' });
   if (r.code !== 0) throw new Error('S register failed ' + JSON.stringify(r));
-  rec('team sender S registers its ML-DSA-87 key with PoP', r.hash, { lane: 'cosmos', height: r.height });
+  rec('builder sender S registers its ML-DSA-87 key with PoP', r.hash, { lane: 'cosmos', height: r.height });
 }
 const sArgs = [S.evm, [], 0, parseEther('1'), keccak256(toHex('pocketdrop-qday-sender-' + s.sender.secp.slice(0, 8)))];
 const VP = await pub.readContract({ address: PROD.factory.address, abi: ABI.factory, functionName: 'predict', args: sArgs });
-if (!s.progress.deployS) { await xsend('team sender Pocket S deployed (limit 1 QOR)', PROD.router.address, encodeFunctionData({ abi: ABI.router, functionName: 'deployAndRelay', args: [...sArgs, '0x'] })); s.progress.deployS = true; save(); }
-if (!s.progress.fundS) { await xsend('team sender Pocket S funded 0.12 QOR', VP, '0x', parseEther('0.12'), 60000n); s.progress.fundS = true; save(); }
+if (!s.progress.deployS) { await xsend('builder sender Pocket S deployed (limit 1 QOR)', PROD.router.address, encodeFunctionData({ abi: ABI.router, functionName: 'deployAndRelay', args: [...sArgs, '0x'] })); s.progress.deployS = true; save(); }
+if (!s.progress.fundS) { await xsend('builder sender Pocket S funded 0.12 QOR', VP, '0x', parseEther('0.12'), 60000n); s.progress.fundS = true; save(); }
 const V_ = S;
 const lk = mldsa.keygen(hexb(s.linkSeedB4));
 const lkHash = keccak256(toHex(lk.publicKey));
@@ -128,7 +128,7 @@ if (!s.progress.dropB4) {
   const amt = parseEther('0.1'); const MAXE = await pub.readContract({ address: PROD.drop.address, abi: ABI.drop, functionName: 'MAX_EXPIRY' });
   const exp = (await now()) + BigInt(MAXE) - 600n;
   const it = await ownerIntent('S', V_, VP, ACT.CREATE_DROP, params.createDrop(PROD.drop.address, lkHash, 0, exp, 0n, 0n, amt));
-  await xsend('B4 setup: team sender Pocket S creates a 0.1 QOR Confirmed drop (ML-DSA intent)', PROD.router.address,
+  await xsend('B4 setup: builder sender Pocket S creates a 0.1 QOR Confirmed drop (ML-DSA intent)', PROD.router.address,
     encodeFunctionData({ abi: ABI.router, functionName: 'relay', args: [VP, encodeFunctionData({ abi: ABI.vault, functionName: 'createDrop', args: [PROD.drop.address, lkHash, 0, exp, 0n, 0n, amt, it.dl, it.sig] })] }));
   s.linkIdB4 = String(await pub.readContract({ address: PROD.drop.address, abi: ABI.drop, functionName: 'linkCount' }));
   s.progress.dropB4 = true; save();

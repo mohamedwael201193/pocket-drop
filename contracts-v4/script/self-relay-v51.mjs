@@ -1,4 +1,4 @@
-// "Relay it yourself" live demo (QoreChain Diana TESTNET, EVM 9800, TEAM-RUN test accounts): a claim and a spend on the
+// "Relay it yourself" live demo (QoreChain Diana TESTNET, EVM 9800, BUILDER-RUN test accounts): a claim and a spend on the
 // v5.1 PRODUCTION instance submitted by the user's OWN account, without the Pocket Drop relayer or API.
 //   QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<.env> node script/self-relay-v51.mjs
 // How: PocketRouter.relay / deployAndRelay have no caller check (authority is the ML-DSA-87 signature inside the call),
@@ -39,7 +39,7 @@ const TX_GAS_CAP = 1_200_000n;
 
 const rows = [];
 const prev = dep.v5_1.selfRelay && !dep.v5_1.selfRelay.finishedAt ? [...(dep.v5_1.selfRelay.abortedAttempts ?? []), { ...dep.v5_1.selfRelay, abortedAttempts: undefined, outcome: 'aborted before the end (operator process stopped or a step failed); the unclaimed link refunds to the deployed sender Pocket after it expires' }] : (dep.v5_1.selfRelay?.abortedAttempts ?? []);
-const run = { note: 'TEAM-RUN test accounts. A claim and a spend submitted by the user\'s own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.', startedAt: new Date().toISOString(), instance: 'v5.prod', router: ROUTER, rows, abortedAttempts: prev };
+const run = { note: 'BUILDER-RUN test accounts. A claim and a spend submitted by the user\'s own account through its own scoped EVM window; the Pocket Drop relayer and API are not used.', startedAt: new Date().toISOString(), instance: 'v5.prod', router: ROUTER, rows, abortedAttempts: prev };
 const evidence = path.join(HERE, '..', '..', 'frontend', 'evidence', 'v4', 'e2e', 'self-relay-v51.json');
 const save = () => { dep.v5_1.selfRelay = run; writeDeployments(dep); fs.writeFileSync(evidence, JSON.stringify(run, (k, v) => (typeof v === 'bigint' ? v.toString() : v), 2) + '\n'); };
 const nativeRow = async (step, hash, extra = {}) => {
@@ -80,10 +80,10 @@ async function evmTx(ev, who, step, data) {
 }
 
 const main = await loadMain();
-const S = await loadDeployer(); // sender: team test account
+const S = await loadDeployer(); // sender: builder test account
 const sEvm = new Evm(S);
 
-// 0. sender top-up from the main test wallet when low (moves team QOR; logged)
+// 0. sender top-up from the main test wallet when low (moves project QOR; logged)
 if ((await bankUqor(S.cosmos)) < 1_200_000n) {
   const r = await cosmosTx(main, 'hybrid', [bank.send({ fromAddress: main.cosmos, toAddress: S.cosmos, amount: [{ denom: 'uqor', amount: '1500000' }] })]);
   await nativeRow('main test wallet tops up the sender test account (1.5 QOR, hybrid MsgSend)', r.transactionHash);

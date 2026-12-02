@@ -3,7 +3,7 @@
 // through its own router-only window, then closes the window.
 //   QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<.env> node script/self-relay-v52-finish.mjs
 // Original header:
-// "Relay it yourself" live demo (QoreChain Diana TESTNET, EVM 9800, TEAM-RUN test accounts): a claim and a spend on the
+// "Relay it yourself" live demo (QoreChain Diana TESTNET, EVM 9800, BUILDER-RUN test accounts): a claim and a spend on the
 // v5.2 PRODUCTION instance submitted by the user's OWN account, without the Pocket Drop relayer or API.
 //   QORE_SECRET_FILE=<deployer json> QORE_ENV_FILE=<.env> node script/self-relay-v52.mjs
 // How: PocketRouter.relay / deployAndRelay have no caller check (authority is the ML-DSA-87 signature inside the call),
@@ -86,7 +86,7 @@ async function evmTx(ev, who, step, data) {
 }
 
 const main = await loadMain();
-const S = await loadDeployer(); // sender: team test account
+const S = await loadDeployer(); // sender: builder test account
 const sEvm = new Evm(S);
 
 

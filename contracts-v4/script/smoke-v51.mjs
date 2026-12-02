@@ -1,4 +1,4 @@
-// v5.1 live smoke (QoreChain Diana TESTNET, EVM 9800, TEAM-RUN) on the v5.1 PRODUCTION instance, real ML-DSA-87 everywhere:
+// v5.1 live smoke (QoreChain Diana TESTNET, EVM 9800, BUILDER-RUN) on the v5.1 PRODUCTION instance, real ML-DSA-87 everywhere:
 //   D  an Open link sent, bound (fee to the signed feeTo) and claimed by a fresh empty account (journey)
 //   F1 a copied bind with feeTo changed to the copier is refused on chain (BadLinkSignature): the front-runner gains nothing
 //   I  intercept: a Confirmed link bound by an interceptor cannot be claimed before the sender's check; the sender cancels
@@ -78,11 +78,11 @@ const relay = (target, data) => encodeFunctionData({ abi: A.router, functionName
 // accounts: a fresh recipient and a fresh interceptor, both start with nothing
 const secrets = readSecrets();
 secrets.v51SmokeAccounts ??= [];
-const { acc: R, record } = await newAccountRecord('v5.1 smoke recipient (team test account, starts empty)');
-const { acc: X, record: xr } = await newAccountRecord('v5.1 smoke interceptor (team test account, starts empty)');
+const { acc: R, record } = await newAccountRecord('v5.1 smoke recipient (builder test account, starts empty)');
+const { acc: X, record: xr } = await newAccountRecord('v5.1 smoke interceptor (builder test account, starts empty)');
 secrets.v51SmokeAccounts.push(record, xr); writeSecrets(secrets);
 run.accounts = { recipient: R.evm, interceptor: X.evm, feeTo: FEE_TO };
-info('team test accounts (fresh, empty)', `recipient ${R.evm}, interceptor ${X.evm}; balances ${formatEther(await pub.getBalance({ address: R.evm }))} / ${formatEther(await pub.getBalance({ address: X.evm }))} QOR`);
+info('builder test accounts (fresh, empty)', `recipient ${R.evm}, interceptor ${X.evm}; balances ${formatEther(await pub.getBalance({ address: R.evm }))} / ${formatEther(await pub.getBalance({ address: X.evm }))} QOR`);
 
 await tx('S1 fund the sender Pocket address before it exists (0.75 QOR)', PS, '0x', parseEther('0.75'));
 
@@ -198,6 +198,6 @@ const endBal = await pub.getBalance({ address: evm.address });
 run.finishedAt = new Date().toISOString();
 run.pocket = getAddress(PS); run.linkId = String(linkId); run.confirmedLinkId = String(cId); run.poolId = String(poolId);
 run.deployerSpentQor = formatEther(startBal - endBal);
-run.note = 'TEAM-RUN on the v5.1 production instance. Every account is a team test account. deployerSpentQor = EVM fees + the 0.75 QOR Pocket funding (what is not paid out stays in the Pocket).';
+run.note = 'BUILDER-RUN on the v5.1 production instance. Every account is a builder test account. deployerSpentQor = EVM fees + the 0.75 QOR Pocket funding (what is not paid out stays in the Pocket).';
 save();
 console.log(JSON.stringify({ pocket: run.pocket, linkId: run.linkId, confirmedLinkId: run.confirmedLinkId, poolId: run.poolId, deployerSpentQor: run.deployerSpentQor }));
