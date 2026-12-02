@@ -33,8 +33,12 @@ export const REQUIREMENTS: Requirement[] = [
     live: [
       { label: 'claim into a key without proof of possession: reverted PossessionNotProven', hash: '0x4664a69a207575641d38bcf3af724d9f81753c275dd8312c2a66fb3b18be5b5b' },
       { label: 'claim into an account with no PQ key: reverted NotRegistered', hash: '0x634daabad61a5506cee38d3d7e262a9fd83d901e39445fd1eb07ce87a2073e26' },
+      { label: 'owner rotates its x/pqc key A → B (MsgRotatePQCKey: both keys sign; hybrid tx signed with A)', hash: 'ADA977548DE0FB0FB9BBDC2DC2431F3F25E7236B5292F9D86AF802E57016AD47' },
+      { label: 'after the rotation, a spend signed with the new key B: reverted BadSignature (the Pocket keeps the key it pinned)', hash: '0xdccf3c811fae86cf0e540dfaa5c6ff66f20f40e44eeeac0a454ee95329112f55' },
+      { label: 'the same spend signed with the retired key A: reverted BadSignature (x/pqc no longer holds A)', hash: '0x030fc7c1b27ca4937f61ab5253619da45b4f4d4cf349de2fbd61e3019e1b35ec' },
+      { label: 'only the guardians can move the Pocket to key B: recovery proposed, 2 of 2, timelocked', hash: '0x4dd1196e0fbad4035bebb32252b70c16b2716eedbe7223c5d6967d753f88ab53' },
     ],
-    tests: ['test_claim_key_requirements', 'test_account_without_pop_cannot_claim', 'test_deploy_requires_registered_proven_owner_key', 'test_requireKey_reverts_per_code', 'test_owner_key_status_is_re_read_on_every_intent', 'test_every_vector_decodes_as_recorded', 'test_live_diana_return_is_canonical_and_usable', 'frontend test/keystatus.test.ts (strict decoder, same vectors)'],
+    tests: ['test_claim_key_requirements', 'test_account_without_pop_cannot_claim', 'test_deploy_requires_registered_proven_owner_key', 'test_requireKey_reverts_per_code', 'test_owner_key_status_is_re_read_on_every_intent', 'test_every_vector_decodes_as_recorded', 'test_live_diana_return_is_canonical_and_usable', 'frontend test/keystatus.test.ts (strict decoder, same vectors)', 'reverify.mjs section 18 (key rotation, docs/evidence/rotation-pin-v52.json)'],
   },
   {
     id: 'key-registration',

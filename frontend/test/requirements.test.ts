@@ -15,6 +15,11 @@ const selfRelay = new Map<string, { status?: string; code?: number }>(
     .flatMap((f) => (JSON.parse(fs.readFileSync(path.join(repo, 'frontend/evidence/v4/e2e', f), 'utf8')).rows as { hash?: string; status?: string; code?: number }[]).filter((r) => r.hash).map((r) => [r.hash!.toLowerCase(), r] as const)),
 );
 const recorded = new Map(v4.liveRows.filter((r) => r.hash).map((r) => [r.hash!.toLowerCase(), r]));
+// The key-rotation run (reverify.mjs section 18 re-checks every step of it on chain).
+const rotation = new Map<string, { lane: string; status?: string; code?: number }>(
+  (JSON.parse(fs.readFileSync(path.join(repo, 'docs/evidence/rotation-pin-v52.json'), 'utf8')).steps as { hash?: string; lane: string; status?: string; code?: number }[])
+    .filter((s) => s.hash).map((s) => [s.hash!.toLowerCase(), s] as const),
+);
 const testNames = new Set(
   fs.readdirSync(path.join(repo, 'contracts-v4/test')).filter((f) => f.endsWith('.t.sol'))
     .flatMap((f) => [...fs.readFileSync(path.join(repo, 'contracts-v4/test', f), 'utf8').matchAll(/function (test\w+)/g)].map((m) => m[1])),
@@ -29,6 +34,8 @@ describe('/judges requirement table', () => {
       if (hy) { expect(hy.code !== 0, `${r.id}: ${t.label}`).toBe(/refused/i.test(t.label)); continue; }
       const sr = selfRelay.get(h);
       if (sr) { expect(sr.status === 'success' || sr.code === 0, `${r.id}: ${t.label}`).toBe(true); continue; }
+      const rot = rotation.get(h);
+      if (rot) { expect(rot.lane === 'evm' ? rot.status === 'reverted' : rot.code !== 0, `${r.id}: ${t.label}`).toBe(/reverted|refused/i.test(t.label)); continue; }
       const row = recorded.get(h);
       if (!row) { expect(qorex, `${r.id}: ${t.hash} is in the evidence`).toContain(h); continue; }
       const claimsRevert = /reverted/i.test(t.label);
