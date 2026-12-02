@@ -1,4 +1,4 @@
-import { createPublicClient, formatEther, parseEther, type Hex } from 'viem';
+import { createPublicClient, formatEther, getAddress, parseEther, type Hex } from 'viem';
 import { bech32 } from '@scure/base';
 import { dianaChain } from './config';
 import { evmReadTransport } from './rpc';
@@ -23,6 +23,19 @@ export const parseQor = (s: string): bigint | null => {
 export function cosmosAddressOf(evm: string): string {
   const bytes = Uint8Array.from(evm.replace(/^0x/, '').match(/../g) ?? [], (x) => parseInt(x, 16));
   return bech32.encode('qor', bech32.toWords(bytes));
+}
+
+/** Inverse of cosmosAddressOf: the 0x form of a qor1... address, or null if it is not a 20-byte qor address. */
+export function evmAddressOf(cosmos: string): Hex | null {
+  try {
+    const { prefix, words } = bech32.decode(cosmos.trim() as Parameters<typeof bech32.decode>[0]);
+    if (prefix !== 'qor') return null;
+    const bytes = bech32.fromWords(words);
+    if (bytes.length !== 20) return null;
+    return getAddress(`0x${[...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')}`);
+  } catch {
+    return null;
+  }
 }
 
 export async function chainNow(): Promise<number> {
