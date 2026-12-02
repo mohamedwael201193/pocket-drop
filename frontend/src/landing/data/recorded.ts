@@ -34,6 +34,8 @@ export const TXS: Tx[] = [
   { hash: '0xd4ca2455271a6a0a2f16862632dda34da026789985089753ecab209fdd86f416', what: 'thief spends while frozen: Frozen', result: 'reverted' },
   { hash: '0x97aa69e5597e70fcccd49ad012f85b4ab8bf29ff010317186c5c99135ee05494', what: 'unanimous recovery moves the Pocket to a new key', result: 'accepted' },
   { hash: '0x3aee0b0293126ddb74e2698b733ee83edbb2f9f5881327275fc8837f3af54f4c', what: 'old key after recovery: BadSignature', result: 'reverted' },
+  { hash: '0xdccf3c811fae86cf0e540dfaa5c6ff66f20f40e44eeeac0a454ee95329112f55', what: 'key rotated on x/pqc, new key spends: BadSignature', result: 'reverted' },
+  { hash: '0x030fc7c1b27ca4937f61ab5253619da45b4f4d4cf349de2fbd61e3019e1b35ec', what: 'same spend with the retired key: BadSignature', result: 'reverted' },
   { hash: '0x0c260ee46f71ab773de52868e6cb22ed8c90a91e10bc6e11be357a19064537ef', what: 'v5 pool slot claimed', result: 'accepted' },
   { hash: '04AA17839F57179DA8EC58454F1CD1CEBDDA4D883C86376B4CD92720AF56D445', what: 'relay signed secp256k1 + ML-DSA-87, checked by the chain', result: 'verified' },
   { hash: 'FB826A14E7E1A8A6271E9489E2BA12BF17075CC793479720F981594F758F00D3', what: 'Q-Day attempt with a published key: refused', result: 'refused' },

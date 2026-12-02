@@ -36,7 +36,7 @@ function Parts() {
 }
 
 export function Proof() {
-  const a = TXS.slice(0, 7), b = TXS.slice(7);
+  const half = Math.ceil(TXS.length / 2), a = TXS.slice(0, half), b = TXS.slice(half);
   return (
     <section className="pd-proof" id="proof">
       <div className="pd-wrap">
