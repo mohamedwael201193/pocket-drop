@@ -15,6 +15,12 @@ export interface LiveState {
   relayHybrid: boolean; classicalOpen: boolean;
   pockets: number; linksClaimed: number; slotsClaimed: number; hybridEvents: number;
   baits: Bait[]; refused: Row[]; alarm: boolean;
+  /** `summary` of /api/stats (current v5.2 production only); null until the API answers with it. */
+  v52: V52 | null;
+}
+export interface V52 {
+  linksFunded: string; linksPaid: string; heldNow: string | null; reconciles: boolean | null;
+  outsideClaims: number; qorexClaims: number; pqChecks: number; poolPaid: string;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- API payloads are read defensively field by field */
@@ -35,6 +41,16 @@ export const derive = (h: any, s: any, q: any, source: LiveState['source'], capt
     relayHybrid: h?.relay?.mode === 'hybrid', classicalOpen: !!h?.relay?.classicalPathOpen,
     pockets: sum((i) => i.pockets), linksClaimed: sum((i) => i.drops?.claimed), slotsClaimed: sum((i) => i.pools?.slotsClaimed), hybridEvents: sum((i) => i.hybridRelayEvents ?? 0),
     baits: Array.isArray(q?.baits) ? q.baits : [], refused: refusedRows(q), alarm: !!q?.alarm?.raised,
+    v52: v52Of(s?.summary),
+  };
+};
+/** The plain v5.2 block of /api/stats, read defensively; null when absent or malformed. */
+export const v52Of = (m: any): V52 | null => {
+  const e = m?.escrow?.links;
+  if (!m || m.label !== 'LIVE' || !e || typeof e.funded !== 'string') return null;
+  return {
+    linksFunded: e.funded, linksPaid: String(e.paidToRecipients ?? '0'), heldNow: typeof e.heldNow === 'string' ? e.heldNow : null, reconciles: typeof e.reconciles === 'boolean' ? e.reconciles : null,
+    outsideClaims: Number(m.outsideLinkClaims?.count ?? 0), qorexClaims: Number(m.qorexAppClaims?.count ?? 0), pqChecks: Number(m.postQuantum?.onChainChecksPassed ?? 0), poolPaid: String(m.escrow?.pools?.paidToClaimers ?? '0'),
   };
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -42,8 +58,8 @@ export const derive = (h: any, s: any, q: any, source: LiveState['source'], capt
 export const SNAPSHOT: LiveState = derive(snapshot.health, snapshot.stats, snapshot.qday, 'snapshot', snapshot.capturedAt);
 const get = (p: string, signal: AbortSignal) => fetch(API_BASE + p, { signal }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
 
-type Counts = Pick<LiveState, 'pockets' | 'linksClaimed' | 'slotsClaimed' | 'hybridEvents' | 'countsSource'>;
-const countsOf = (l: LiveState): Counts => ({ pockets: l.pockets, linksClaimed: l.linksClaimed, slotsClaimed: l.slotsClaimed, hybridEvents: l.hybridEvents, countsSource: l.countsSource });
+type Counts = Pick<LiveState, 'pockets' | 'linksClaimed' | 'slotsClaimed' | 'hybridEvents' | 'countsSource' | 'v52'>;
+const countsOf = (l: LiveState): Counts => ({ pockets: l.pockets, linksClaimed: l.linksClaimed, slotsClaimed: l.slotsClaimed, hybridEvents: l.hybridEvents, countsSource: l.countsSource, v52: l.v52 });
 
 /** Merge: health + qday make the page LIVE on their own; the stats counts join when /api/stats answers (it is the slowest
  *  read). Until then the counts keep their last value and their own SNAPSHOT label. */
