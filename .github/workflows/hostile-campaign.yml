@@ -1,0 +1,38 @@
+# Every hour: 200 hostile calls against the live v5.2 contracts, built from accepted relayed
+# router calls with one hostile change to an ML-DSA-87 signature, replayed as free eth_calls.
+# Keyless and read-only. A red run means the chain did something the oracle did not predict.
+name: hostile-campaign
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hostile-campaign
+  cancel-in-progress: false
+jobs:
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: contracts-v4 } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci --no-audit --no-fund
+      - name: 200 hostile calls, fresh random seed
+        run: node script/campaign/hostile-campaign.mjs --n 200 --seed $(( $(date +%s) % 2147483647 )) --out ../campaign.json | tee ../campaign.txt
+      - name: Summary
+        if: always()
+        working-directory: .
+        run: |
+          echo '### Hostile campaign against the live v5.2 contracts' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat campaign.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hostile-campaign
+          path: campaign.json
