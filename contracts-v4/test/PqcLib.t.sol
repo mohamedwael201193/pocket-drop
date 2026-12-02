@@ -35,6 +35,16 @@ contract PqcLibHarness {
     }
 }
 
+/// @dev A precompile stand-in that REVERTS but returns one word equal to 1 as its revert data.
+contract RevertsWithTrue {
+    fallback() external {
+        assembly {
+            mstore(0, 1)
+            revert(0, 32)
+        }
+    }
+}
+
 /// @notice PqcLib must be fail-closed: any failure or malformed precompile output => false / ok == false, never a revert.
 contract PqcLibTest is Test {
     address internal constant VERIFY_ADDR = address(uint160(0x0a01));
@@ -82,6 +92,12 @@ contract PqcLibTest is Test {
         assertFalse(h.verify(P, S, "c"), "64 bytes");
         rawVerify.set(abi.encode(uint256(1)), true);
         assertFalse(h.verify(P, S, "c"), "reverting precompile");
+    }
+
+    /// A failed call is invalid even when its revert data looks like `true` (found by script/mutants.py).
+    function test_verify_false_when_precompile_reverts_with_a_true_word() public {
+        vm.etch(VERIFY_ADDR, address(new RevertsWithTrue()).code);
+        assertFalse(h.verify(P, S, "c"), "reverted call with a 1-word revert payload");
     }
 
     function test_verify_false_when_precompile_has_no_code() public {
