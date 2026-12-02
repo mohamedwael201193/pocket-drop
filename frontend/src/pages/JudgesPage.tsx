@@ -12,6 +12,7 @@ import { fmtQor, pub } from '../lib/chain';
 import { useHealth } from '../lib/queries';
 import tests from '../data/tests.json';
 import { SamplePoolCard } from '../components/samplePool';
+import { V52Live } from '../components/V52Live';
 import { REQUIREMENTS } from '../data/requirements';
 import selfRelay from '../../evidence/v4/e2e/self-relay-v5.json';
 import delta from '../../evidence/v4/e2e/delta-run-2026-11-26.json';
@@ -133,6 +134,7 @@ export default function JudgesPage() {
       </PageTitle>
 
       <OpsStatus h={h} />
+      <V52Live />
       <div className="space-y-3">
         <Item n={1} title="Start here: the Q-Day Drill" action={<SourceBadge kind="LIVE" />}>
           <p>Five real Pockets on Diana have their classical (secp256k1) keys published on the page, as if a quantum computer had already broken them. Each Pocket holds a little QOR. Try to take it, from your own tab: the chain refuses, because only the post-quantum key can move funds. The page lists every attempt the chain refused (EVM reverts and hybrid relays that failed), and a live breach check.</p>
