@@ -1,6 +1,10 @@
 <p align="center">
-  <img alt="Pocket Drop. Text it. Only they can claim it. Send QOR to a friend with no wallet by text message, WhatsApp or Telegram; their browser makes a post-quantum Pocket on QoreChain. ML-DSA-87 checked on chain by pqcVerify 0x0A01, real outside users on testnet, 0 Q-Day thefts." src="docs/readme/banner.png" width="100%">
+  <img alt="Pocket Drop. Text it. Only they can claim it. Send QOR to a friend with no wallet; their browser makes a post-quantum Pocket. ML-DSA-87 checked on chain by pqcVerify 0x0A01, 0 Q-Day thefts." src="docs/assets/cover.png" width="100%">
 </p>
+
+<h1 align="center">Pocket Drop</h1>
+
+<p align="center"><b>Text it. Only they can claim it.</b><br>Send testnet QOR by link to someone with no wallet. Their browser makes a post-quantum Pocket that only their ML-DSA-87 key can move.</p>
 
 <p align="center">
   <a href="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/pocket-drop/actions/workflows/ci.yml/badge.svg?branch=main"></a>
@@ -25,7 +29,10 @@
   <a href="https://pocket-drop.vercel.app/qday">Q-Day drill</a> ·
   <a href="https://pocket-drop-api.vercel.app/api/health">API health</a> ·
   <a href="docs/AUDIT.md">Audit</a> ·
-  <a href="#demo">Demo film</a>
+  <a href="#demo">Demo film</a> ·
+  <a href="https://build.qorechain.io/p/pocket-drop">Submission page</a> ·
+  <a href="https://explore.qore.network/address/0xe0a2679ae760a843880489c8cf8da15c00559a88">Explorer (switch to Testnet)</a> ·
+  <a href="#proofs-and-evidence">Proofs</a>
 </p>
 
 **Send QOR to someone who has no wallet.** You share a link. Their browser makes an ML-DSA-87 (FIPS 204) key and a **Pocket**: a smart account that only that key can move.
