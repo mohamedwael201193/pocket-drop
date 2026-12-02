@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import snapshot from './data/snapshot.json';
 import { API_BASE } from './links';
+import { v52Of, type V52 } from '../lib/v52';
+export { v52Of, type V52 };
 
 type Inst = { pockets: number; drops: { claimed: number; created: number }; pools: { created: number; slotsClaimed: number }; hybridRelayEvents?: number };
 export type Bait = { id: string; description: string; pocket: string; pocketWei: string; deployed: boolean; alarm: unknown[]; classicalKey?: string };
@@ -18,10 +20,7 @@ export interface LiveState {
   /** `summary` of /api/stats (current v5.2 production only); null until the API answers with it. */
   v52: V52 | null;
 }
-export interface V52 {
-  linksFunded: string; linksPaid: string; heldNow: string | null; reconciles: boolean | null;
-  outsideClaims: number; qorexClaims: number; pqChecks: number; poolPaid: string;
-}
+
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- API payloads are read defensively field by field */
 /** Every refused attempt /api/qday reports: anyone's on-chain attempts plus the team bot's hourly attacks (both use the
@@ -42,15 +41,6 @@ export const derive = (h: any, s: any, q: any, source: LiveState['source'], capt
     pockets: sum((i) => i.pockets), linksClaimed: sum((i) => i.drops?.claimed), slotsClaimed: sum((i) => i.pools?.slotsClaimed), hybridEvents: sum((i) => i.hybridRelayEvents ?? 0),
     baits: Array.isArray(q?.baits) ? q.baits : [], refused: refusedRows(q), alarm: !!q?.alarm?.raised,
     v52: v52Of(s?.summary),
-  };
-};
-/** The plain v5.2 block of /api/stats, read defensively; null when absent or malformed. */
-export const v52Of = (m: any): V52 | null => {
-  const e = m?.escrow?.links;
-  if (!m || m.label !== 'LIVE' || !e || typeof e.funded !== 'string') return null;
-  return {
-    linksFunded: e.funded, linksPaid: String(e.paidToRecipients ?? '0'), heldNow: typeof e.heldNow === 'string' ? e.heldNow : null, reconciles: typeof e.reconciles === 'boolean' ? e.reconciles : null,
-    outsideClaims: Number(m.outsideLinkClaims?.count ?? 0), qorexClaims: Number(m.qorexAppClaims?.count ?? 0), pqChecks: Number(m.postQuantum?.onChainChecksPassed ?? 0), poolPaid: String(m.escrow?.pools?.paidToClaimers ?? '0'),
   };
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
