@@ -61,7 +61,36 @@
 
 **What you do not have to trust.** No server signs, attests or approves a claim. The link secret stays in the browser (after `#k=`), the contracts check the ML-DSA-87 signatures through `pqcVerify` themselves, and the relayer only pays gas: it can delay a relay, never forge one, and anyone can relay it themselves. The release is pinned too: every file of commit `e97eec3` is hashed in a manifest whose hash sits in a hybrid-signed Diana transaction, and 20 of 20 hand-written mutants of the post-quantum checks fail the tests ([Verify it yourself](#verify-it-yourself), [mutation check](#mutants)). Limits: testnet only, browser-held keys, and the rest in [Known issues](#known-issues).
 
-**Contents:** [For judges in 60 seconds](#for-judges-in-60-seconds) · [Demo](#demo) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How a Confirmed link works](#how-a-confirmed-link-works) · [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature) · [Ask by link (30 Nov 2026)](#ask-by-link-30-nov-2026) · [What a link costs](#what-a-link-costs) · [Real test: real phone, real SMS](#real-test-real-phone-real-sms) · [Who has used it](#who-has-used-it) · [Screens](#screens) · [The story](#the-story) · [Manual](#manual) · [Contracts on Diana (v5.2)](#contracts-on-diana-v52) · [Numbers](#numbers) · [Audit](#audit) · [Verify it yourself](#verify-it-yourself) · [Threats at a glance](#threats-at-a-glance) · [Trust model and custody](#trust-model-and-custody) · [Security and cryptographic inventory](#security-and-cryptographic-inventory) · [Known issues](#known-issues) · [FAQ](#faq) · [Milestones](#milestones) · [Credits](#credits)
+## Contents
+
+- **[For judges in 60 seconds](#for-judges-in-60-seconds)**: [Post-Quantum dApp requirements, one proof each](#post-quantum-dapp-requirements-one-proof-each) · [By judging criterion](#by-judging-criterion)
+- **[Demo](#demo)**
+- **[Try it in 60 seconds](#try-it-in-60-seconds)**
+- **[Architecture](#architecture)**
+- **[How a Confirmed link works](#how-a-confirmed-link-works)**
+- **[How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature)**: [A key rotation on chain cannot move a Pocket (2 Dec 2026)](#a-key-rotation-on-chain-cannot-move-a-pocket-2-dec-2026)
+- **[QoreChain features used](#qorechain-features-used)**
+- **[Ask by link (30 Nov 2026)](#ask-by-link-30-nov-2026)**
+- **[What a link costs](#what-a-link-costs)**
+- **[Real test: real phone, real SMS](#real-test-real-phone-real-sms)**: [Real test: outside Confirmed claims](#real-test-outside-confirmed-claims) · [Real test: end to end on the official URL](#real-test-end-to-end-on-the-official-url) · [Deliver anywhere](#deliver-anywhere)
+- **[Who has used it](#who-has-used-it)**: [Public calls on X](#public-calls-on-x)
+- **[Screens](#screens)**
+- **[The story](#the-story)**
+- **[Manual](#manual)**: [Run it locally](#run-it-locally) · [Repository layout](#repository-layout)
+- **[Contracts on Diana (v5.2)](#contracts-on-diana-v52)**
+- **[Numbers](#numbers)**
+- **[Tests, mutation and re-checks](#tests-mutation-and-re-checks)**
+- **[Audit](#audit)**
+- **[Verify it yourself](#verify-it-yourself)**: [Hostile calls on the live contracts](#hostile-calls-on-the-live-contracts)
+- **[Proofs and evidence](#proofs-and-evidence)**
+- **[Threats at a glance](#threats-at-a-glance)**
+- **[Trust model and custody](#trust-model-and-custody)**
+- **[Security and cryptographic inventory](#security-and-cryptographic-inventory)**
+- **[Known issues](#known-issues)**
+- **[FAQ](#faq)**
+- **[Milestones](#milestones)**
+- **[Credits](#credits)**
+- **[License](#license)**
 
 ## For judges in 60 seconds
 

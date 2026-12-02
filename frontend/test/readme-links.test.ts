@@ -36,10 +36,12 @@ describe('README links', () => {
     const broken = targets.filter((t) => t.startsWith('#')).map((t) => t.slice(1)).filter((a) => !anchors.has(a));
     expect(broken).toEqual([]);
   });
-  it('the Contents line lists every ## section (License aside), in order', () => {
-    const line = README.split('\n').find((l) => l.startsWith('**Contents:**')) ?? '';
-    const listed = [...line.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]);
-    const sections = [...body.matchAll(/^## (.+)$/gm)].map((m) => slug(m[1])).filter((a) => a !== 'license');
+  it('the Contents section lists every ## section, in order', () => {
+    const start = README.indexOf('\n## Contents\n');
+    const block = README.slice(start + 1, README.indexOf('\n## ', start + 2));
+    const listed = [...block.matchAll(/^- \*\*\[[^\]]+\]\(#([^)]+)\)\*\*/gm)].map((m) => m[1]);
+    const sections = [...body.matchAll(/^## (.+)$/gm)].map((m) => slug(m[1])).filter((a) => a !== 'contents');
+    expect(start).toBeGreaterThan(0);
     expect(listed).toEqual(sections);
   });
   it('every anchor into another Markdown file exists there', () => {
