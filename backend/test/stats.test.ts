@@ -161,12 +161,12 @@ describe('loadOwnAccounts', () => {
     }
     expect(n).toBeGreaterThan(0);
   });
-  it('the TEAM-RUN accounts that live /api/stats counted as external on 26 Nov 2026 are own (scripts/list-external.ts)', () => {
+  it('the BUILDER-RUN accounts that live /api/stats counted as external on 26 Nov 2026 are own (scripts/list-external.ts)', () => {
     const m = loadOwnAccounts();
     // v5 e2e chromium-390 a-confirmed sender key + recipient key, v4 e2e webkit-390 recipient key, v3 link 29 recipient
     for (const a of ['0x874406CbcD2009a3e1853dE6794F2Cec8366F11B', '0x71A50B0E3ca7ce94A5A95E3265D0dDCC653DF6CD', '0x43Dce76e6e73f4dD617C7F989776F335A1d92484', '0x718b9e52fD791d93589Eb174965c7A73F9405146']) {
       expect(m.has(a.toLowerCase()), a).toBe(true);
-      expect(m.get(a.toLowerCase())).toMatch(/^TEAM-RUN /);
+      expect(m.get(a.toLowerCase())).toMatch(/^BUILDER-RUN /);
     }
   });
   it('every test account and Pocket in a measured-delta run (frontend/evidence/v4/e2e/delta-run-*.json) is own, never external', () => {
@@ -176,7 +176,7 @@ describe('loadOwnAccounts', () => {
     let n = 0;
     for (const f of fs.readdirSync(dir).filter((x) => /^delta-run-.*\.json$/.test(x))) {
       const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as { sender: { pocket: string }; pathA: { account: string; pocket: string }[]; pathB: { account: string }[] };
-      for (const a of [j.sender.pocket, ...j.pathA.flatMap((r) => [r.account, r.pocket]), ...j.pathB.map((r) => r.account)]) { n++; expect(m.get(a.toLowerCase()), `${f}: ${a}`).toMatch(/^TEAM-RUN /); }
+      for (const a of [j.sender.pocket, ...j.pathA.flatMap((r) => [r.account, r.pocket]), ...j.pathB.map((r) => r.account)]) { n++; expect(m.get(a.toLowerCase()), `${f}: ${a}`).toMatch(/^BUILDER-RUN /); }
     }
     expect(n).toBeGreaterThan(0);
   });

@@ -8,7 +8,7 @@
 
 export const UQOR_PER_QOR = 1_000_000n;
 export const REFILL_MEMO_PREFIX = 'pd refill';
-/** Public address of the refill wallet (a fresh TEAM-RUN account; its keys are not in this repo). */
+/** Public address of the refill wallet (a fresh BUILDER-RUN account; its keys are not in this repo). */
 export const REFILL_FUNDER_DEFAULT = 'qor17ur48yaln4f2pemfzzh9j028uame2kgvhqfg2r';
 /** REFILL_FUNDER_ADDRESS overrides it; "none" turns the health block off. */
 export const refillFunder = (env: Record<string, string | undefined>): string | null => { const v = env.REFILL_FUNDER_ADDRESS?.trim(); if (v === 'none') return null; return v && /^qor1[0-9a-z]{38}$/.test(v) ? v : REFILL_FUNDER_DEFAULT; };

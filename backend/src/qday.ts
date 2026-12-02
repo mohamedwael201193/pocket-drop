@@ -1,4 +1,4 @@
-// Q-Day drill ("Steal this Pocket"): live state of the TEAM-RUN bait Pockets, a breach alarm, and three honest logs:
+// Q-Day drill ("Steal this Pocket"): live state of the BUILDER-RUN bait Pockets, a breach alarm, and three honest logs:
 //   1. on-chain attempts by anyone (found with CometBFT tx_search on the router / drop / bait addresses, decoded here),
 //   2. attempts our relayer refused (kept in this server instance's memory since its last start),
 //   3. the hourly team attacker bot (GitHub Actions runs of qday-bot.yml + its on-chain attempts, input marker QDAYBOT1).

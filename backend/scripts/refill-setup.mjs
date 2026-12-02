@@ -1,5 +1,5 @@
 // One-time operator setup of the relayer refill wallet (Diana testnet only). Never prints keys.
-//   node scripts/refill-setup.mjs fund <fromSecretFile> <amountQOR>   hybrid MsgSend from a team wallet to the refill wallet
+//   node scripts/refill-setup.mjs fund <fromSecretFile> <amountQOR>   hybrid MsgSend from a project wallet to the refill wallet
 //   node scripts/refill-setup.mjs register                            register the refill wallet's ML-DSA-87 key with proof of possession
 // The refill wallet's keys are read from REFILL_SECRET_FILE (default ../../QORE/.secrets/pd-refill.json from the repo root's parent).
 import fs from 'node:fs';
