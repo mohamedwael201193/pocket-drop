@@ -478,16 +478,17 @@ Network, as published in the QoreChain docs ([Networks](https://docs.qorechain.i
 | Cosmos REST | `https://api-testnet.qore.host` |
 | PQ precompiles | `pqcVerify` `0x0000000000000000000000000000000000000a01`, `pqcKeyStatus` `0x0000000000000000000000000000000000000a02` |
 
-The address links open [`/check`](https://pocket-drop.vercel.app/check), which shows the account (EVM and native form, kind, live balance) read from Diana.
+The address links open [`/check`](https://pocket-drop.vercel.app/check), which shows the account (EVM and native form, kind, live balance) read from Diana. Deploy transactions and blocks are from [`contracts-v4/deployments/diana.json`](contracts-v4/deployments/diana.json), each re-read on chain for this README (receipt status 1, created address matches). The explorer opens on Mainnet: switch its header to Testnet once.
 
-| Contract | Address | Role |
-|---|---|---|
-| PocketRouter | [`0xe0a2679ae760a843880489c8cf8da15c00559a88`](https://pocket-drop.vercel.app/check/0xe0a2679ae760a843880489c8cf8da15c00559a88) | relays every signed intent; deploys a Pocket on first use |
-| PocketFactory | [`0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`](https://pocket-drop.vercel.app/check/0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278) | creates Pockets (clones of the vault) |
-| PocketVault (implementation) | [`0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`](https://pocket-drop.vercel.app/check/0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16) | the Pocket logic every clone runs |
-| PocketDrop | [`0xf0103854937897d6d117f947046d53fbc66a2639`](https://pocket-drop.vercel.app/check/0xf0103854937897d6d117f947046d53fbc66a2639) | send by link |
-| DropPool | [`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://pocket-drop.vercel.app/check/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9) | one link, many claimers |
-| PqGuardedCounter | [`0xa320b876afea6e2c1e20da5f7fd195b9db47d0be`](https://pocket-drop.vercel.app/check/0xa320b876afea6e2c1e20da5f7fd195b9db47d0be) | example dApp that requires a post-quantum approval (PqGuard) |
+| Contract | Address | Role | Deploy (block) | Explorer |
+|---|---|---|---|---|
+| PocketRouter | [`0xe0a2679ae760a843880489c8cf8da15c00559a88`](https://pocket-drop.vercel.app/check/0xe0a2679ae760a843880489c8cf8da15c00559a88) | relays every signed intent; deploys a Pocket on first use | [`0x10f37198…`](https://explore.qore.network/tx/0x10f37198698de1a852103feedcf3094e70f062c904101826d1edca332116f655) (10,761,520) | [address](https://explore.qore.network/address/0xe0a2679ae760a843880489c8cf8da15c00559a88) |
+| PocketFactory | [`0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278`](https://pocket-drop.vercel.app/check/0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278) | creates Pockets (clones of the vault) | [`0x075fa33c…`](https://explore.qore.network/tx/0x075fa33cf19ed03c8d6725b3de6567b2273d33e055280262f57cd397260e92a8) (10,761,513) | [address](https://explore.qore.network/address/0x8aa57c26fb2ce4389c7732ab7876265dbb9e5278) |
+| PocketVault (implementation) | [`0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16`](https://pocket-drop.vercel.app/check/0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16) | the Pocket logic every clone runs | [`0x4124b04f…`](https://explore.qore.network/tx/0x4124b04fd7e7432bedd3ad50a618e6c825382e09f93fe6d4f91c215ce75dbc4a) (10,761,512) | [address](https://explore.qore.network/address/0x02375366fc06356e0020c93fbe9d5d8fcbeb4f16) |
+| PocketDrop | [`0xf0103854937897d6d117f947046d53fbc66a2639`](https://pocket-drop.vercel.app/check/0xf0103854937897d6d117f947046d53fbc66a2639) | send by link | [`0x906c1064…`](https://explore.qore.network/tx/0x906c10641b3e1bd502a18cece57e2b56fb6c4d8979b1629549ea141ad12c23aa) (10,761,515) | [address](https://explore.qore.network/address/0xf0103854937897d6d117f947046d53fbc66a2639) |
+| DropPool | [`0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9`](https://pocket-drop.vercel.app/check/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9) | one link, many claimers | [`0x6abe2007…`](https://explore.qore.network/tx/0x6abe2007a34831db698eb4dde1cf2da8df8c76b3a7bccfeede217379a8865dfe) (10,761,519) | [address](https://explore.qore.network/address/0xab3ac2fedb07c1e419ea86f41d49d417dd10dbf9) |
+| PqGuardedCounter | [`0xa320b876afea6e2c1e20da5f7fd195b9db47d0be`](https://pocket-drop.vercel.app/check/0xa320b876afea6e2c1e20da5f7fd195b9db47d0be) | example dApp that requires a post-quantum approval (PqGuard) | [`0x6e0774b2…`](https://explore.qore.network/tx/0x6e0774b26b03863ba12eea73ae60bad10643cffe00bb78294306e54902ed72d9) (10,761,531) | [address](https://explore.qore.network/address/0xa320b876afea6e2c1e20da5f7fd195b9db47d0be) |
+| PocketRequest (Ask by link) | [`0x81e0fad0e0799877a695b3c7df35fe164769a284`](https://pocket-drop.vercel.app/check/0x81e0fad0e0799877a695b3c7df35fe164769a284) | payment requests bound to an ML-DSA-87 key ([Ask by link](#ask-by-link-30-nov-2026)) | [`0x75a2999e…`](https://explore.qore.network/tx/0x75a2999e8e50d9661d61cdf25b12c68450b390ce927ba1e638e572f5d4dda465) (11,051,305) | [address](https://explore.qore.network/address/0x81e0fad0e0799877a695b3c7df35fe164769a284) |
 
 <details>
 <summary><b>Lab instance, earlier generations, relayer, and what holds on an older Pocket</b></summary>
