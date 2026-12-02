@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Count, Tag } from '../bits';
 import { useLiveData } from '../live';
 import { Link } from 'react-router-dom';
+import { API_BASE } from '../links';
 import numbers from '../../data/numbers.json';
 
 // v5.2 production accounts per role (numbers.json, the file README and llms.txt are checked against). Zero figures are not shown.
@@ -34,6 +35,17 @@ export function LiveStrip() {
           {ROLES.map(([n, r]) => <span key={r} className="pd-accts__role"><b>{n}</b> {r}</span>)}
           <Tag kind="RECORDED" title={`src/data/numbers.json, read ${READ_ON}`} />
         </motion.div>
+        {l.v52 && (
+          <motion.div className="pd-accts pd-v52" data-testid="v52-live" {...rise(items.length + 2)}>
+            <span className="pd-accts__lead">v5.2 escrow on chain now: <b data-testid="v52-held">{`${l.v52.heldNow ?? '?'} QOR`}</b> held by PocketDrop{l.v52.reconciles === true && <span title="The live PocketDrop balance equals funded - paid - drip and fees - refunded, summed from its events"> (matches its events)</span>}</span>
+            <span className="pd-accts__role"><b>{l.v52.linksPaid}</b> QOR paid to link recipients</span>
+            <span className="pd-accts__role"><b>{l.v52.poolPaid}</b> QOR paid to pool claimers</span>
+            {l.v52.outsideClaims > 0 && <span className="pd-accts__out"><b data-testid="v52-outside">{l.v52.outsideClaims}</b> personal links claimed by outside accounts{l.v52.qorexClaims > 0 && `, ${l.v52.qorexClaims} inside the QoreX app`}</span>}
+            <span className="pd-accts__role"><b>{l.v52.pqChecks}</b> ML-DSA-87 signatures accepted by pqcVerify</span>
+            <Tag kind="LIVE" title="/api/stats summary, read on this visit" />
+            <a className="pd-accts__role" href={`${API_BASE}/api/stats`} target="_blank" rel="noreferrer">/api/stats</a>
+          </motion.div>
+        )}
         <p className="pd-strip__note">
           <Tag kind={l.countsSource === 'live' ? 'LIVE' : 'SNAPSHOT'} /> <span>From the v5 and v4 contracts on Diana testnet. Most accounts are ours or test runs; <Link to="/radar">Radar lists every one</Link>.</span>
         </p>
