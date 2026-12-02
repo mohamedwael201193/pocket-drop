@@ -696,6 +696,25 @@ Another read-only check, which needs Foundry: `node contracts-v4/script/flatten-
 
 The controls show that the live `pqcVerify` precompile is doing the checking and that who relays does not matter, only the post-quantum signature. Evidence: [`docs/evidence/campaign/2026-12-02.json`](docs/evidence/campaign/2026-12-02.json). Reproduce: `cd contracts-v4 && npm ci && node script/campaign/hostile-campaign.mjs --n 1000 --seed 20261202`. GitHub Actions runs 200 more with a fresh seed every hour ([`hostile-campaign.yml`](.github/workflows/hostile-campaign.yml), keyless).
 
+## Proofs and evidence
+
+Each headline claim, the file that records it, where to see it on Diana, and the check that re-reads it. Every hash in this README is also re-read by `node frontend/scripts/reverify.mjs`.
+
+| Claim | Recorded in | See it on Diana | Re-check |
+|---|---|---|---|
+| People outside the project claimed personal Confirmed links from their own phones (s20, s21), and one sent a link on to a third person (s24) | [`docs/evidence/outside-confirmed-v52.json`](docs/evidence/outside-confirmed-v52.json) | [`40A0FDFF…`](https://pocket-drop.vercel.app/check/40A0FDFFABB5306E6953F41F113AFF4D95BDD760507B3653067619C35F60AD04), [`038933B2…`](https://pocket-drop.vercel.app/check/038933B24E2FD8B9214757CEC3B17ED08642AA6EE4354867D77BE5F8B8D3C596), [`CB688F58…`](https://pocket-drop.vercel.app/check/CB688F58D9FDFB740A944B5318EC0108AC6CBC29D74BD13D9D9B9D8DFCEBE121) | `reverify.mjs` |
+| A claim paid into a QoreX wallet, opened in the QoreX in-app browser (s22) | [`docs/evidence/outside-confirmed-v52.json`](docs/evidence/outside-confirmed-v52.json) | [`EB899AE3…`](https://pocket-drop.vercel.app/check/EB899AE3C3D8352EBA00BF4F8E62BC7AC89F90B998E5AE7CDF5DC09ABFEB66BE) | `reverify.mjs` |
+| An interceptor who binds a texted link cannot claim it | [`frontend/evidence/v4/e2e/intercept-sms-v52.json`](frontend/evidence/v4/e2e/intercept-sms-v52.json) | refused [before](https://pocket-drop.vercel.app/check/0x795372fb2e01fa2511752dc8faeae1b2d4fd9a03327eab347a1fa8c23db59f3d) and [after the cancel](https://pocket-drop.vercel.app/check/0x35fc992be0b1985dca10d26e1c7421f3ef92135732e99c80a7521b0f9833631f) | `reverify.mjs` |
+| A key rotation on chain cannot move a Pocket: new and retired keys are both refused | [`docs/evidence/rotation-pin-v52.json`](docs/evidence/rotation-pin-v52.json) | rotation [`ADA97754…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/ADA977548DE0FB0FB9BBDC2DC2431F3F25E7236B5292F9D86AF802E57016AD47), refused [`0xdccf3c81…`](https://explore.qore.network/tx/0xdccf3c811fae86cf0e540dfaa5c6ff66f20f40e44eeeac0a454ee95329112f55) and [`0x030fc7c1…`](https://explore.qore.network/tx/0x030fc7c1b27ca4937f61ab5253619da45b4f4d4cf349de2fbd61e3019e1b35ec) | `reverify.mjs` (replays both at the block before) |
+| Five bait Pockets with published classical keys still hold their QOR; 0 thefts | LIVE | [`/qday`](https://pocket-drop.vercel.app/qday), [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) | `reverify.mjs` section 5 |
+| The live end-to-end run on the official URL, code 0 on both Diana nodes | [`docs/evidence/e2e-official-url-2026-12-01.json`](docs/evidence/e2e-official-url-2026-12-01.json) | [Real test: end to end on the official URL](#real-test-end-to-end-on-the-official-url) | `reverify.mjs` |
+| The release is signed on chain: manifest hash in a hybrid-signed memo | [`releases/release-manifest-2026-12-02.json`](releases/release-manifest-2026-12-02.json) | [`003899C9…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/003899C96BC153851DAD0BB95D589BBC4689D3F474351390CAA05471E242CDBA) (`pqc_hybrid_verify` = verified) | [Verify it yourself](#verify-it-yourself) |
+| 62 accounts on v5.2, 20 outside the project's own accounts | [`frontend/src/data/numbers.json`](frontend/src/data/numbers.json) | [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) | [Who has used it](#who-has-used-it) |
+| 0 of 639 hostile calls accepted on the live contracts | [`docs/evidence/campaign/2026-12-02.json`](docs/evidence/campaign/2026-12-02.json) | [hourly runs](https://github.com/mohamedwael201193/pocket-drop/actions/workflows/hostile-campaign.yml) | `hostile-campaign.mjs` |
+| 20 of 20 mutants of the post-quantum checks fail the tests | [`docs/evidence/mutants-v52.json`](docs/evidence/mutants-v52.json) | | `python3 script/mutants.py` |
+| The deployed v5.2 code equals the audited source | [`contracts-v4/deployments/diana.json`](contracts-v4/deployments/diana.json) | [Contracts on Diana (v5.2)](#contracts-on-diana-v52) | `node contracts-v4/script/flatten-v52.mjs --check` |
+| Every QCAI finding is triaged | [`docs/AUDIT.md`](docs/AUDIT.md) | [Stage 5 report](https://dashboard.qorechain.io/audits/QCAIA-1795664336974-576A1865) | [Audit](#audit) |
+
 ## Threats at a glance
 
 The full model (26 threats, adversaries, trust assumptions, residual risk) is [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md); the IDs below point into its section 4.
