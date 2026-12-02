@@ -130,9 +130,12 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
   ]);
   // v3 links bound or claimed through a hybrid relay leave no EVM log: add the events the contract would have logged
   const logs = [...evmLogs, ...(v3hy ?? [])].sort((a, b) => Number((a.blockNumber ?? 0n) - (b.blockNumber ?? 0n)));
+  const { summary, ...v4rest } = (v4 ?? {}) as { summary?: unknown } & Record<string, unknown>;
   const value = {
+    // Read this first: the current v5.2 production contracts in plain numbers (escrow, links, outside claims, PQ checks).
+    summary: summary ?? { error: 'v5.2 logs could not be read just now' },
     network: NETWORK, contract: cfg.contract,
-    contractRole: 'legacy v3 PocketDrop; the top-level counts and `v3` are v3 only. Current v5.2 contracts: `v4.prod` / `v4.lab`; previous generations: `v4.prodV51` ... `v4.labV4`.',
+    contractRole: 'legacy v3 PocketDrop (retired); the top-level counts below `summary` and `v3` are v3 only. Current v5.2 production: `summary` (plain numbers) and `v4.prod` / `v4.lab`; previous generations: `v4.prodV51` ... `v4.labV4`.',
     fromBlock: from.toString(), toBlock: scannedTo.toString(), headBlock: head.toString(),
     truncated,
     note: truncated
@@ -144,7 +147,7 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
     // v3 (the legacy PocketDrop above) and v4 (Pockets, drops, pools) are reported separately; never summed.
     v3: { label: 'v3 PocketDrop (legacy)', ...buildStats(logs, own), hybridRelayEvents: v3hy === null ? null : v3hy.length },
     ...buildStats(logs, own),
-    v4: v4 ?? { error: 'v4 logs could not be read just now' },
+    v4: v4 ? v4rest : { error: 'v4 logs could not be read just now' },
     generatedAt: new Date(now()).toISOString(),
   };
   cache = { at: now(), value };
