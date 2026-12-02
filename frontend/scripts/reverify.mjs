@@ -488,6 +488,26 @@ for (const [name, list] of evidenceSets) {
   mark(name.split(' (')[0], b);
 }
 
+// ---- v5.2 escrow from contract state, and the QoreX-app claim ----
+{
+  section('v5.2 escrow held by PocketDrop, recomputed from getLink state (no events, no API)');
+  const drop = v4.instances.prod.drop.address;
+  const word = (hex, k) => '0x' + hex.slice(2 + 64 * k, 2 + 64 * (k + 1));
+  const link = async (id) => { const r = await rpc('eth_call', [{ to: drop, data: selector('getLink(uint256)') + BigInt(id).toString(16).padStart(64, '0') }, 'latest']); return { sender: asAddress(word(r, 0)), state: Number(word(r, 2)), dripPaid: BigInt(word(r, 3)) === 1n, amount: BigInt(word(r, 5)), drip: BigInt(word(r, 6)), fee: BigInt(word(r, 8)), payTo: asAddress(word(r, 10)) }; };
+  // getLink of an unused id returns zeros; stop after 3 empty ids in a row
+  const links = []; for (let id = 1, empty = 0; empty < 3; id++) { const l = await link(id); if (/^0x0{40}$/.test(l.sender)) empty++; else { empty = 0; links.push({ id, ...l }); } }
+  // Open (1), Bound (2), Confirmed (3) still hold their amount, plus drip and fee until the first bind pays them
+  const held = links.filter((l) => l.state >= 1 && l.state <= 3).reduce((n, l) => n + l.amount + (l.dripPaid ? 0n : l.drip + l.fee), 0n);
+  const bal = BigInt(await rpc('eth_getBalance', [drop, 'latest']));
+  const q = (w) => (Number(w / 10n ** 14n) / 1e4).toString();
+  check(bal === held, `PocketDrop ${drop.slice(0, 10)}… balance ${q(bal)} QOR equals what its ${links.length} links still owe: amount of every Open, Bound or Confirmed link, plus drip and fee before the first bind (${q(held)} QOR)`);
+  let api = null;
+  try { api = await retry(async () => { const r = await fetch(`${API}/api/stats`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }, 3); } catch (e) { console.log(`note: /api/stats not reachable (${e.message}); its summary is not compared`); }
+  if (api) check(api.summary?.escrow?.links?.heldNow === q(held) && api.summary?.escrow?.links?.reconciles === true && api.summary?.links?.created === links.length, `/api/stats summary agrees: heldNow ${api.summary?.escrow?.links?.heldNow} QOR, reconciles ${api.summary?.escrow?.links?.reconciles}, ${api.summary?.links?.created} links (summed from events there, from state here)`);
+  const qx = readJson('backend', 'config', 'qorex-claims.json').claims;
+  for (const c of qx) { const l = await link(c.linkId); check(l.state === 4 && eq(l.payTo, c.payTo), `QoreX-app claim, link ${c.linkId}: state Claimed and paid to the recorded QoreX wallet ${c.payTo.slice(0, 10)}…`); }
+}
+
 // ---- second node: the same answers from a different machine ----
 if (RPC2 !== 'off') {
   section(`Second Diana node (${RPC2}: separate machine and network path, same operator)`);
