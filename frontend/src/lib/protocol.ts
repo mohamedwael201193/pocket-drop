@@ -1,7 +1,8 @@
 // Pure protocol helpers (no network, no heavy deps): digests the contract expects, fingerprints, link URLs.
-import { encodeAbiParameters, keccak256, type Hex } from 'viem';
+import { encodeAbiParameters, getAddress, keccak256, type Hex } from 'viem';
 import { english } from 'viem/accounts';
 import { CHAIN_ID } from './config';
+import { evmAddressOf } from './chain';
 
 export const BIND_DOMAIN = 'POCKETDROP_BIND_V1';
 export const CLAIM_DOMAIN = 'POCKETDROP_CLAIM_V1';
@@ -55,6 +56,17 @@ export function buildClaimUrl(origin: string, linkId: bigint | string, seed: Uin
 export function parseClaimFragment(hash: string): Uint8Array | null {
   const m = /^#?k=([0-9a-fA-F]{64})$/.exec(hash);
   return m ? hexToBytes(m[1]) : null;
+}
+
+/** Optional `?to=` on a claim URL: a 0x or qor1 address the escrow should be paid into (for example a QoreX wallet). */
+export function parsePayToParam(raw: string | null | undefined): Hex | null {
+  if (!raw) return null;
+  const s = raw.trim();
+  if (/^0x[0-9a-fA-F]{40}$/.test(s)) {
+    try { return getAddress(s); } catch { return null; }
+  }
+  if (/^qor1/i.test(s)) return evmAddressOf(s.toLowerCase());
+  return null;
 }
 
 export function shareMessage(amountQor: string): string {
