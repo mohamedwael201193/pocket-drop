@@ -1,0 +1,234 @@
+{
+ "kind": "RECORDED",
+ "what": "Hand-written mutants of the post-quantum and access checks in contracts-v4/src (v5.2 sources). Each must make the default Foundry suite fail.",
+ "command": "cd contracts-v4 && python3 script/mutants.py",
+ "commit": "d8bd5fa",
+ "ranAtUtc": "2026-12-02T13:32:02Z",
+ "killed": 20,
+ "total": 20,
+ "mutants": [
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "pqcVerify result ignored: any signature accepted",
+   "killed": true,
+   "failingTests": 32,
+   "examples": [
+    "test_ask_withAForgedOwnerIntentIsRefusedByThePocket",
+    "test_bind_rejects",
+    "test_claim_rejects_bad_inputs"
+   ],
+   "seconds": 10.3
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "ML-DSA-87 key and signature size checks removed",
+   "killed": true,
+   "failingTests": 1,
+   "examples": [
+    "test_v5_verify_refuses_wrong_sizes_before_the_precompile"
+   ],
+   "seconds": 10.0
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "a failed pqcVerify staticcall is not treated as invalid",
+   "killed": true,
+   "failingTests": 1,
+   "examples": [
+    "test_verify_false_when_precompile_reverts_with_a_true_word"
+   ],
+   "seconds": 9.9
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "key registered without proof of possession accepted",
+   "killed": true,
+   "failingTests": 15,
+   "examples": [
+    "test_account_without_pop_cannot_claim",
+    "test_ask_revertsWhenPossessionIsNotProven",
+    "test_checkKey_codes"
+   ],
+   "seconds": 10.2
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "pinned key hash not compared (a rotated or swapped key accepted)",
+   "killed": true,
+   "failingTests": 11,
+   "examples": [
+    "test_ask_revertsWhenTheRegistryKeyIsNotThePinnedKey",
+    "test_checkKey_codes",
+    "test_claim_key_requirements"
+   ],
+   "seconds": 9.9
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "non ML-DSA-87 algorithm accepted",
+   "killed": true,
+   "failingTests": 6,
+   "examples": [
+    "test_ask_revertsOnAnotherAlgorithm",
+    "test_checkKey_codes",
+    "test_claim_key_requirements"
+   ],
+   "seconds": 10.5
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "unregistered key accepted",
+   "killed": true,
+   "failingTests": 10,
+   "examples": [
+    "test_account_without_pop_cannot_claim",
+    "test_ask_revertsWhenTheOwnerKeyIsNotRegistered",
+    "test_checkKey_codes"
+   ],
+   "seconds": 10.4
+  },
+  {
+   "file": "src/PqcLib.sol",
+   "mutant": "chain id dropped from the signed message (cross-chain replay)",
+   "killed": true,
+   "failingTests": 117,
+   "examples": [
+    "test_account_without_pop_cannot_claim",
+    "test_allowance_is_shared_by_spend_and_createDrop",
+    "test_allowance_resets_next_utc_day"
+   ],
+   "seconds": 9.9
+  },
+  {
+   "file": "src/PocketDrop.sol",
+   "mutant": "link claim without the recipient's ML-DSA-87 signature",
+   "killed": true,
+   "failingTests": 1,
+   "examples": [
+    "test_claim_signature_checks"
+   ],
+   "seconds": 9.6
+  },
+  {
+   "file": "src/PocketDrop.sol",
+   "mutant": "bind without the link key's ML-DSA-87 signature",
+   "killed": true,
+   "failingTests": 2,
+   "examples": [
+    "test_bind_rejects",
+    "test_v51_F1_frontrunner_cannot_take_the_relayer_fee"
+   ],
+   "seconds": 3.6
+  },
+  {
+   "file": "src/PocketDrop.sol",
+   "mutant": "Confirmed link claimable before the sender confirms the 4 words",
+   "killed": true,
+   "failingTests": 2,
+   "examples": [
+    "test_confirmed_claim_pays_the_pocket",
+    "test_confirmed_mode_cannot_claim_before_confirm"
+   ],
+   "seconds": 3.1
+  },
+  {
+   "file": "src/PocketDrop.sol",
+   "mutant": "anyone can confirm a recipient key",
+   "killed": true,
+   "failingTests": 1,
+   "examples": [
+    "test_confirm_rules"
+   ],
+   "seconds": 3.7
+  },
+  {
+   "file": "src/PocketDrop.sol",
+   "mutant": "confirm ignores which key the sender checked (rebind race)",
+   "killed": true,
+   "failingTests": 2,
+   "examples": [
+    "test_confirmDrop_is_a_sender_intent_and_cancelDrop_refunds_the_pocket",
+    "test_confirm_rules"
+   ],
+   "seconds": 3.7
+  },
+  {
+   "file": "src/DropPool.sol",
+   "mutant": "pool claim without the link and recipient ML-DSA-87 signatures",
+   "killed": true,
+   "failingTests": 2,
+   "examples": [
+    "test_account_without_pop_cannot_claim",
+    "test_claim_rejects_bad_inputs"
+   ],
+   "seconds": 4.0
+  },
+  {
+   "file": "src/DropPool.sol",
+   "mutant": "one account claims a pool twice",
+   "killed": true,
+   "failingTests": 1,
+   "examples": [
+    "test_same_account_cannot_claim_twice"
+   ],
+   "seconds": 3.8
+  },
+  {
+   "file": "src/PocketVault.sol",
+   "mutant": "Pocket spend without the owner's ML-DSA-87 signature",
+   "killed": true,
+   "failingTests": 15,
+   "examples": [
+    "test_ask_withAForgedOwnerIntentIsRefusedByThePocket",
+    "test_deployAndRelay_bubbles_and_rolls_back_deploy",
+    "test_intent_for_one_vault_does_not_work_on_another"
+   ],
+   "seconds": 4.5
+  },
+  {
+   "file": "src/PocketVault.sol",
+   "mutant": "owner intent replayable (nonce not advanced)",
+   "killed": true,
+   "failingTests": 31,
+   "examples": [
+    "test_allowance_is_shared_by_spend_and_createDrop",
+    "test_allowance_resets_next_utc_day",
+    "test_ask_consumesOneOwnerNonceAndNoAllowance"
+   ],
+   "seconds": 4.1
+  },
+  {
+   "file": "src/PocketVault.sol",
+   "mutant": "expired owner intent accepted",
+   "killed": true,
+   "failingTests": 1,
+   "examples": [
+    "test_expired_intent"
+   ],
+   "seconds": 4.4
+  },
+  {
+   "file": "src/PocketVault.sol",
+   "mutant": "drops and pools ignore the daily limit",
+   "killed": true,
+   "failingTests": 4,
+   "examples": [
+    "test_allowance_is_shared_by_spend_and_createDrop",
+    "test_createDrop_over_allowance_or_rejected_by_drop_reverts_cleanly",
+    "test_pay_overThePayerAllowanceIsRefusedByThePocket"
+   ],
+   "seconds": 4.3
+  },
+  {
+   "file": "src/PocketRouter.sol",
+   "mutant": "router forwards to any contract",
+   "killed": true,
+   "failingTests": 2,
+   "examples": [
+    "test_immutables_and_allowlist",
+    "test_relay_refuses_non_pocket_targets"
+   ],
+   "seconds": 4.4
+  }
+ ]
+}
