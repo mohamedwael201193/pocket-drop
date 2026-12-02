@@ -477,6 +477,42 @@ for (const f of fs.readdirSync(path.join(ev, 'e2e')).filter((f) => /^delta-run-.
   }
 }
 
+// 18. key rotation vs the Pocket key pin (docs/evidence/rotation-pin-v52.json): the owner account rotated its x/pqc key
+//     A -> B with MsgRotatePQCKey; spends signed with B and with A were both refused by the Pocket, which pinned A. Each
+//     native tx has code 0 at its height; each EVM tx has its recorded status, and each refused one, replayed at the block
+//     before it was included, reverts with the recorded error. LIVE: the registry holds B, and the Pocket pins A (or B
+//     once the guardians' recovery is finalized, possible from the recorded recoveryAt).
+{
+  const f = path.join(repo, 'docs', 'evidence', 'rotation-pin-v52.json');
+  if (fs.existsSync(f)) {
+    section('key rotation vs the Pocket key pin, v5.2 (docs/evidence/rotation-pin-v52.json)');
+    b = { e: evmTxs, c: cosmosTxs };
+    const J = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const s of J.steps.filter((x) => x.hash)) {
+      if (s.lane === 'native') { await cosmosCheck(s.hash, `${s.id} ${s.step}`, s.height); continue; }
+      await receiptCheck(s.hash, s.status === 'success' ? 'success' : 'reverted', `${s.id} ${s.step}`);
+      if (s.status === 'success') continue;
+      try {
+        const tx = await rpc('eth_getTransactionByHash', [s.hash]);
+        const at = '0x' + (BigInt(s.block) - 1n).toString(16);
+        const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'curl/8' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method: 'eth_call', params: [{ from: tx.from, to: tx.to, data: tx.input }, at] }) });
+        const j = await res.json();
+        check(String(j.error?.data ?? '').startsWith(selector(`${s.onChain}()`)), `${s.id} replayed at block ${BigInt(at)} reverts ${s.onChain}`);
+      } catch (e) { check(false, `${s.id} replay not readable (${e.message})`); }
+    }
+    try {
+      const ks = await rpc('eth_call', [{ to: '0x0000000000000000000000000000000000000a02', data: selector('pqcKeyStatus(address)') + J.owner.slice(2).toLowerCase().padStart(64, '0') }, 'latest']);
+      const w = (i) => ks.slice(2 + 64 * i, 2 + 64 * (i + 1));
+      const off = Number(BigInt('0x' + w(2))) / 32; const len = Number(BigInt('0x' + w(off)));
+      const pk = '0x' + ks.slice(2 + 64 * (off + 1), 2 + 64 * (off + 1) + len * 2);
+      check(eq(keccak256(hexToBytes(pk)), J.keyHashB), `LIVE: pqcKeyStatus(owner) holds the rotated key B ${J.keyHashB.slice(0, 12)}…`);
+      const pin = await call(J.pocket, 'ownerKeyHash()');
+      check(eq(pin, J.keyHashA) || eq(pin, J.keyHashB), `LIVE: the Pocket pins ${eq(pin, J.keyHashA) ? 'key A (recovery not finalized)' : 'key B (guardians\' recovery finalized)'}, not whatever the registry says`);
+    } catch (e) { check(false, `rotation live state not readable (${e.message})`); }
+    mark('key rotation vs Pocket pin', b);
+  }
+}
+
 evidenceSets.push(['spend ledger (evidence/v4/spend.json)', JSON.parse(fs.readFileSync(path.join(ev, 'spend.json'), 'utf8')).entries.map((e) => [e.hash, `spend: ${e.note}`])]);
 for (const [name, list] of evidenceSets) {
   section(name);
