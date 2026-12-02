@@ -4,19 +4,20 @@ import { motion } from 'framer-motion';
 import { Celebrate } from '../components/alive';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, CircleDashed, Loader2, MessageCircle, TriangleAlert } from '../components/icons';
-import type { Hex } from 'viem';
+import { getAddress, type Hex } from 'viem';
 import { Button, CopyButton, Fingerprint, Mono, Notice, Page, Skel, SourceBadge, TxLink, cx, PageTitle } from '../components/ui';
 import { bindDrop, claimDrop, keyStatus, readDrop, linkId4 } from '../lib/claim4';
 import { deriveAccount, loadRoot, keyHashOfAccount, type KeyAccount } from '../lib/identity';
 import { useAccount } from '../lib/account';
 import { defaultCfg, predictPocket, REGISTRATION_FEE_WEI, type Env } from '../lib/v4';
 import { explainError } from '../lib/api';
-import { fmtQor, pub } from '../lib/chain';
+import { cosmosAddressOf, evmAddressOf, fmtQor, pub } from '../lib/chain';
 import { addrUrl } from '../lib/config';
 import { modeLine } from '../lib/copy';
-import { fingerprint, parseClaimFragment } from '../lib/protocol';
+import { fingerprint, parseClaimFragment, parsePayToParam } from '../lib/protocol';
 import { useBalance } from '../lib/queries';
 import { OpenInQorex } from '../components/openInQorex';
+import { insideQorex } from '../lib/qorexLink';
 
 type StepId = 'key' | 'bind' | 'register' | 'verify' | 'claim';
 type Status = 'idle' | 'running' | 'done' | 'error' | 'skipped';
@@ -34,10 +35,19 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const startedKey = (env: Env, id: bigint) => `pd.recv4.${env}.${id}`;
 
 export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
   const seed = useMemo(() => parseClaimFragment(hash), [hash]);
+  const payToParam = useMemo(() => parsePayToParam(new URLSearchParams(search).get('to')), [search]);
   const label = linkId4(env, id);
   const account = useAccount();
+  const qorexPayTo = (() => {
+    const qid = account.identity;
+    if (!qid) return null;
+    try { return qid.evm ? getAddress(qid.evm) : evmAddressOf(qid.cosmos); } catch { return evmAddressOf(qid.cosmos); }
+  })();
+  const walletPayTo = payToParam ?? qorexPayTo;
+  const inQorex = typeof window !== 'undefined' && insideQorex();
+  const walletMismatch = !!(payToParam && qorexPayTo && payToParam.toLowerCase() !== qorexPayTo.toLowerCase());
   const ensureKey = account.ensureKey;
   // read inside run() without re-creating it: the Pocket this key already uses (a custom or recovered one), if any
   const accountRef = useRef(account);
@@ -77,9 +87,15 @@ export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
       // a returning user is paid into the Pocket they use in this app (for example one they took over by recovery), not always the default one
       const ctx = accountRef.current;
       const myPocket = ctx.acct && ctx.acct.evm.toLowerCase() === me.evm.toLowerCase() && ctx.activePocket ? ctx.activePocket : defaultPocket;
+      const qid = ctx.identity;
+      let qorexDest: Hex | null = null;
+      try { qorexDest = qid?.evm ? getAddress(qid.evm) : (qid ? evmAddressOf(qid.cosmos) : null); } catch { qorexDest = qid ? evmAddressOf(qid.cosmos) : null; }
+      const dest = (payToParam ?? qorexDest ?? myPocket) as Hex;
       if (!alive.current) return;
-      setAcct(me); setPocket(myPocket);
-      mark('key', 'done', { note: `Account ${me.evm.slice(0, 8)}…${me.evm.slice(-6)} · Pocket ${myPocket.slice(0, 8)}…${myPocket.slice(-6)}` });
+      setAcct(me); setPocket(dest);
+      mark('key', 'done', { note: payToParam || qorexDest
+        ? `Account ${me.evm.slice(0, 8)}…${me.evm.slice(-6)} · pays into wallet ${dest.slice(0, 8)}…${dest.slice(-6)}`
+        : `Account ${me.evm.slice(0, 8)}…${me.evm.slice(-6)} · Pocket ${dest.slice(0, 8)}…${dest.slice(-6)}` });
 
       let l = await readDrop(env, id);
       if (!l) throw new Error('No such link.');
@@ -94,7 +110,7 @@ export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
       else {
         if (!seed) throw new Error('This link is missing its key. The long part after the # is required, so open the full link the sender shared.');
         mark('bind', 'running');
-        const r = await bindDrop(env, id, seed, me, myPocket);
+        const r = await bindDrop(env, id, seed, me, dest);
         mark('bind', 'done', { hash: r.txHash });
         l = (await readDrop(env, id)) ?? l;
       }
@@ -132,7 +148,7 @@ export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
       if (l.state === 'Claimed') mark('claim', 'skipped', { note: 'Already claimed.' });
       else {
         mark('claim', 'running');
-        const payTo = (l.payTo && !/^0x0{40}$/.test(l.payTo) ? l.payTo : myPocket) as Hex;
+        const payTo = (l.payTo && !/^0x0{40}$/.test(l.payTo) ? l.payTo : dest) as Hex;
         const before = await pub.getBalance({ address: payTo }).catch(() => 0n);
         const r = await claimDrop(env, id, me, payTo); // the claim signs over the payTo fixed at bind
         // show the paid balance, not a stale 0: wait until the chain read includes the claim (B-04)
@@ -147,7 +163,7 @@ export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
       patch(current, { status: 'error' });
       setFatal(explainError(e));
     } finally { running.current = false; }
-  }, [env, id, seed, patch, ensureKey, qc]);
+  }, [env, id, seed, patch, ensureKey, qc, payToParam]);
 
   // resume where it stopped when the same link is opened again in this browser
   useEffect(() => {
@@ -204,10 +220,26 @@ export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
 
         {state === 'ready' && !dead && !expired && !reserved && (
           <div className="space-y-4 rounded-3xl border border-zinc-200 bg-white/90 p-5 shadow-sm sm:p-6">
-            <h1 className="font-serif text-3xl text-zinc-900">Open your Pocket</h1>
-            <p className="text-sm leading-relaxed text-zinc-600">Your money is safe and waiting. One tap makes a quantum-safe key inside this browser and a Pocket for it, and Pocket Drop pays the network fees. No wallet, no extension, no seed phrase. {link?.mode === 'Confirmed' && 'Because the sender wants to be sure it is you, they compare 4 words with you first; you will see them here.'}</p>
-            <Button block onClick={() => void run()} data-testid="start-claim" className="min-h-[52px] text-base">Receive {amount ?? ''} QOR into my Pocket</Button>
-            <OpenInQorex />
+            <h1 className="font-serif text-3xl text-zinc-900">{walletPayTo ? 'Receive into your wallet' : 'Open your Pocket'}</h1>
+            {walletPayTo ? (
+              <p className="text-sm leading-relaxed text-zinc-600">Your money is safe and waiting. One tap makes a quantum-safe key inside this page (it never leaves it) and sends the QOR to the QoreChain address below, which you can see in QoreX. Pocket Drop pays the network fees. {link?.mode === 'Confirmed' && 'Because the sender wants to be sure it is you, they compare 4 words with you first; you will see them here.'}</p>
+            ) : (
+              <p className="text-sm leading-relaxed text-zinc-600">Your money is safe and waiting. One tap makes a quantum-safe key inside this browser and a Pocket for it, and Pocket Drop pays the network fees. No wallet, no extension, no seed phrase. {link?.mode === 'Confirmed' && 'Because the sender wants to be sure it is you, they compare 4 words with you first; you will see them here.'}</p>
+            )}
+            {walletPayTo && (
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-800" data-testid="payto-line">
+                <div className="text-xs text-zinc-500">Pays into this wallet</div>
+                <Mono className="mt-1 block break-all" data-testid="payto-qor1">{cosmosAddressOf(walletPayTo)}</Mono>
+                <div className="mt-1 font-mono text-xs text-zinc-500" data-testid="payto-evm">{walletPayTo}</div>
+              </div>
+            )}
+            {walletMismatch && <Notice tone="warn" testId="payto-mismatch">QoreX is connected to a different account than the address this link pays to. Switch QoreX to {cosmosAddressOf(payToParam!)} to see the money there, or continue and it will still be paid to that address.</Notice>}
+            {inQorex && account.qorexState === 'ready' && !account.identity && (
+              <Button block variant="secondary" onClick={() => void account.connect()} data-testid="connect-qorex-claim">Connect QoreX to confirm the wallet</Button>
+            )}
+            {account.qorexError && <Notice tone="warn" testId="qorex-claim-error">{account.qorexError}</Notice>}
+            <Button block onClick={() => void run()} data-testid="start-claim" className="min-h-[52px] text-base">Receive {amount ?? ''} QOR {walletPayTo ? 'into this wallet' : 'into my Pocket'}</Button>
+            {!inQorex && <OpenInQorex />}
           </div>
         )}
 
@@ -248,16 +280,20 @@ export default function ClaimV4Page({ env, id }: { env: Env; id: bigint }) {
             <Celebrate once={String(label)} />
             <div className="flex items-center justify-between"><h1 className="font-serif text-3xl text-zinc-900">It is yours.</h1><SourceBadge kind="LIVE" /></div>
             <div className="mt-2 font-money text-5xl text-zinc-900" data-testid="final-balance" data-wei={pocketBal?.toString() ?? ''}>{pocketBal === undefined ? <span className="inline-block h-10 w-32 animate-pulse rounded-xl bg-emerald-200/70 align-middle" aria-label="Reading your balance" /> : fmtQor(pocketBal)} <span className="text-xl text-zinc-500">QOR</span></div>
-            <p className="mt-1 text-xs text-zinc-600">Balance of Your Pocket, read from the chain.</p>
+            <p className="mt-1 text-xs text-zinc-600">{walletPayTo ? 'Balance of your QoreX wallet, read from the chain.' : 'Balance of Your Pocket, read from the chain.'}</p>
             <div className="mt-3 space-y-1 text-xs text-zinc-700">
-              <div>Your Pocket: <a className="underline" href={addrUrl(pocket)} target="_blank" rel="noopener noreferrer"><Mono>{pocket}</Mono></a></div>
+              <div>{walletPayTo ? 'Your wallet' : 'Your Pocket'}: <a className="underline" href={addrUrl(pocket)} target="_blank" rel="noopener noreferrer"><Mono>{walletPayTo ? cosmosAddressOf(pocket) : pocket}</Mono></a></div>
               {acct && <div>Key account: <Mono>{acct.evm}</Mono></div>}
               {steps.claim.hash && <div>Claim transaction: <TxLink hash={steps.claim.hash} testId="tx-claim" check /></div>}
             </div>
-            <div className="mt-4 rounded-2xl border border-emerald-300 bg-white/70 p-3 text-sm text-zinc-800" data-testid="backup-cta">
-              <b>Back up and add guardians.</b> Your key lives in this browser only (in a private window it is gone when you close it). Save the backup key and name 2 to 5 guardians who can recover your Pocket if you lose it.
-              <div className="mt-2"><Link to="/pocket" className="inline-flex min-h-[44px] items-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-stone-50" data-testid="to-pocket">Open my Pocket</Link></div>
-            </div>
+            {walletPayTo ? (
+              <p className="mt-4 text-sm text-zinc-700">Open QoreX on Diana testnet to see this balance. If it does not show yet, pull to refresh the wallet.</p>
+            ) : (
+              <div className="mt-4 rounded-2xl border border-emerald-300 bg-white/70 p-3 text-sm text-zinc-800" data-testid="backup-cta">
+                <b>Back up and add guardians.</b> Your key lives in this browser only (in a private window it is gone when you close it). Save the backup key and name 2 to 5 guardians who can recover your Pocket if you lose it.
+                <div className="mt-2"><Link to="/pocket" className="inline-flex min-h-[44px] items-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-stone-50" data-testid="to-pocket">Open my Pocket</Link></div>
+              </div>
+            )}
           </motion.div>
         )}
       </div>
