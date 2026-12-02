@@ -112,6 +112,48 @@ https://github.com/user-attachments/assets/0da64b4d-2113-4935-9c96-f3850c1d9822
 > [!NOTE]
 > Each number in this README carries a label. **LIVE** is read from the chain or the API when you open the link. **RECORDED** comes from a file in this repo, written by a named script on the date shown. **BUILDER-RUN** means the builder's own test accounts did it. **ILLUSTRATION** marks a picture that is not data.
 
+## Architecture
+
+The sender and the recipient only ever sign ML-DSA-87 intents in their browsers. The relayer turns each intent into a hybrid-signed QoreChain transaction and pays the gas; it cannot forge or redirect one, and anyone can relay it themselves. The contracts check every signature on chain through the two post-quantum precompiles.
+
+```mermaid
+flowchart LR
+    subgraph SENDER["Sender's browser"]
+        SK["ML-DSA-87 key<br/>+ sender Pocket"]
+    end
+    CH["Any channel<br/>SMS, WhatsApp, Telegram, QR"]
+    subgraph RECIP["Recipient's browser, no wallet"]
+        RK["ML-DSA-87 key<br/>made in the tab"]
+    end
+    subgraph RELAY["Relayer (pays gas only)"]
+        API["backend/ API"]
+        SIG["isolated signer<br/>ML-DSA-87 half"]
+    end
+    subgraph DIANA["QoreChain Diana testnet"]
+        RT["PocketRouter"]
+        FA["PocketFactory"]
+        PK["Pocket<br/>(PocketVault clone)"]
+        DR["PocketDrop · DropPool · PocketRequest"]
+        PC["pqcVerify 0x0A01<br/>pqcKeyStatus 0x0A02"]
+        XP["x/pqc key registry"]
+    end
+    SK -->|"signed intent: create link"| API
+    SK -.->|"link, secret after #k="| CH
+    CH -.-> RK
+    RK -->|"register key, proof of possession"| XP
+    RK -->|"signed intents: bind, claim, spend"| API
+    SIG -.-> API
+    API -->|"hybrid MsgCrossVMCall<br/>secp256k1 + ML-DSA-87"| RT
+    RK -.->|"relay it yourself<br/>own scoped EVM window"| RT
+    RT --> FA --> PK
+    RT --> DR
+    PK --> PC
+    DR --> PC
+    PC -.->|"reads the registered key"| XP
+```
+
+Code: contracts in [`contracts-v4/src`](contracts-v4/src), the app in [`frontend/src`](frontend/src), the relayer in [`backend/src/relayer.ts`](backend/src/relayer.ts), the isolated signer in [`signer/`](signer/README.md). The two sequence diagrams below show a Confirmed link and the signature check step by step.
+
 ## How a Confirmed link works
 
 Confirmed is the app's default mode. Every arrow into `PocketDrop` is a transaction on Diana; the code is in [`contracts-v4/src/PocketDrop.sol`](contracts-v4/src/PocketDrop.sol) (`bind`, `confirmRecipient`, `claim`, `refund`).
