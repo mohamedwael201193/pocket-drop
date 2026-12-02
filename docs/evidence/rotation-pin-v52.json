@@ -1,0 +1,187 @@
+{
+  "what": "Key rotation meets the Pocket key pin, on the v5.2 production contracts. After the owner account rotates its ML-DSA-87 key on x/pqc (MsgRotatePQCKey), neither the new key nor the retired one can spend from the Pocket; only the guardians can re-pin it, after the 48 h recovery delay.",
+  "builderRun": "All accounts are fresh test accounts created and funded for this run by the builder (main test wallet qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus). Diana testnet; QOR has no value.",
+  "script": "contracts-v4/script/rotation-pin-v52.mjs",
+  "instance": "v5_2.prod",
+  "router": "0xe0A2679aE760A843880489C8cf8dA15c00559a88",
+  "factory": "0x8Aa57c26FB2CE4389C7732aB7876265dBb9e5278",
+  "owner": "0xc09D0f8Eb42d9455128beb1aE965E1294b0AeeCa",
+  "ownerCosmos": "qor1czwslr459k292y5tavdwje0p999s4mk2dqwujf",
+  "guardians": [
+    "0x6Cf010A3934561880c6842042970cEd95c99C7e4",
+    "0xfe5FF1DD7ED24105e052C4ac4EDFFfd611831269"
+  ],
+  "threshold": 2,
+  "dailyLimitQor": "0.05",
+  "pocket": "0x16f868465c7f8Fd96F2Bdb457e236f2e6E2450Ab",
+  "keyHashA": "0xf9fc9fdee691fd5c93e874482330ece6af939b1bdd3056b84ab8c53b6d4c3a88",
+  "keyHashB": "0xef16104dd1f94df3a9e08407d229b2b8df7261887428d89c61872f743f499d48",
+  "startedAt": "2026-12-02T14:41:05.863Z",
+  "steps": [
+    {
+      "id": "N1",
+      "step": "main test wallet funds the owner (0.6 QOR), two guardians (0.1 QOR each) and the owner's Pocket address before it exists (0.1 QOR); one hybrid tx",
+      "lane": "native",
+      "hash": "0DDD6A468B8EE0978861BA61996E8EFB0FE0EB7516295AD8B7594EBF759DDB41",
+      "url": "https://explore.qore.network/tx/0DDD6A468B8EE0978861BA61996E8EFB0FE0EB7516295AD8B7594EBF759DDB41",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/0DDD6A468B8EE0978861BA61996E8EFB0FE0EB7516295AD8B7594EBF759DDB41",
+      "height": "11151923",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "N2",
+      "step": "owner registers key A (ML-DSA-87, proof of possession; classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "ED959010ABF011A54CAE9AE34F359BC6222EEDD12FC6BDB12FB5AEE333F0BBED",
+      "url": "https://explore.qore.network/tx/ED959010ABF011A54CAE9AE34F359BC6222EEDD12FC6BDB12FB5AEE333F0BBED",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/ED959010ABF011A54CAE9AE34F359BC6222EEDD12FC6BDB12FB5AEE333F0BBED",
+      "height": "11151927",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N3",
+      "step": "guardian 1 registers its key (ML-DSA-87, proof of possession; classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "F9542DE67DE5B2082D14F80B8D1DE24CCCF8AF216054CF7E92D590408FCA785E",
+      "url": "https://explore.qore.network/tx/F9542DE67DE5B2082D14F80B8D1DE24CCCF8AF216054CF7E92D590408FCA785E",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F9542DE67DE5B2082D14F80B8D1DE24CCCF8AF216054CF7E92D590408FCA785E",
+      "height": "11151931",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N4",
+      "step": "guardian 2 registers its key (ML-DSA-87, proof of possession; classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "F5469685CF506CF9711123787C111D315077F3452943CC2BE1C32A24C685C126",
+      "url": "https://explore.qore.network/tx/F5469685CF506CF9711123787C111D315077F3452943CC2BE1C32A24C685C126",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F5469685CF506CF9711123787C111D315077F3452943CC2BE1C32A24C685C126",
+      "height": "11151934",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N5",
+      "step": "owner opens its own EVM window, hybrid-signed with key A, scoped to the v5.2 PocketRouter only (4 txs, 1,500 blocks)",
+      "lane": "native",
+      "hash": "836ACD02F219C3E2ECB949C5A543A547FA3013460DF4F37D0413E67FF416CC73",
+      "url": "https://explore.qore.network/tx/836ACD02F219C3E2ECB949C5A543A547FA3013460DF4F37D0413E67FF416CC73",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/836ACD02F219C3E2ECB949C5A543A547FA3013460DF4F37D0413E67FF416CC73",
+      "height": "11151938",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1czwslr459k292y5tavdwje0p999s4mk2dqwujf algorithm_id=dilithium5 status=verified",
+      "maxValueUqor": "802000"
+    },
+    {
+      "id": "E1",
+      "step": "control: the owner deploys its Pocket (2 guardians, threshold 2, 0.05 QOR a day) and spends 0.01 QOR with key A",
+      "lane": "evm",
+      "hash": "0xdb25a75f8d7093756bf05ca4339a8e799035078b4f33e5744e190366e4bf9123",
+      "url": "https://explore.qore.network/tx/0xdb25a75f8d7093756bf05ca4339a8e799035078b4f33e5744e190366e4bf9123",
+      "block": "11151942",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "593870"
+    },
+    {
+      "id": "N6",
+      "step": "owner rotates its x/pqc key A -> B (MsgRotatePQCKey: both keys sign; the tx is hybrid-signed with A)",
+      "lane": "native",
+      "hash": "ADA977548DE0FB0FB9BBDC2DC2431F3F25E7236B5292F9D86AF802E57016AD47",
+      "url": "https://explore.qore.network/tx/ADA977548DE0FB0FB9BBDC2DC2431F3F25E7236B5292F9D86AF802E57016AD47",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/ADA977548DE0FB0FB9BBDC2DC2431F3F25E7236B5292F9D86AF802E57016AD47",
+      "height": "11151943",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1czwslr459k292y5tavdwje0p999s4mk2dqwujf algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "N6b",
+      "step": "the rotation closed the window; the owner opens a new one, hybrid-signed with the new key B, router only (3 txs)",
+      "lane": "native",
+      "hash": "4632267105C4E308B5700A0993BCDCB5C30E1A717BC50B96CAA016B3D482B9E1",
+      "url": "https://explore.qore.network/tx/4632267105C4E308B5700A0993BCDCB5C30E1A717BC50B96CAA016B3D482B9E1",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/4632267105C4E308B5700A0993BCDCB5C30E1A717BC50B96CAA016B3D482B9E1",
+      "height": "11151980",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1czwslr459k292y5tavdwje0p999s4mk2dqwujf algorithm_id=dilithium5 status=verified",
+      "maxValueUqor": "626500"
+    },
+    {
+      "id": "E2",
+      "step": "spend 0.01 QOR signed with the NEW key B (now the key the chain holds for this account)",
+      "lane": "evm",
+      "hash": "0xdccf3c811fae86cf0e540dfaa5c6ff66f20f40e44eeeac0a454ee95329112f55",
+      "url": "https://explore.qore.network/tx/0xdccf3c811fae86cf0e540dfaa5c6ff66f20f40e44eeeac0a454ee95329112f55",
+      "block": "11151984",
+      "status": "reverted",
+      "predicted": "BadSignature",
+      "onChain": "BadSignature",
+      "gasUsed": "450000",
+      "signatureValidPerPqcVerify": true
+    },
+    {
+      "id": "N1b",
+      "step": "main test wallet tops up the owner account (0.3 QOR) for the remaining EVM gas",
+      "lane": "native",
+      "hash": "768B3571C3593022111DAB5BFB537C129E94B029B54CACA730CF557ACCE9267D",
+      "url": "https://explore.qore.network/tx/768B3571C3593022111DAB5BFB537C129E94B029B54CACA730CF557ACCE9267D",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/768B3571C3593022111DAB5BFB537C129E94B029B54CACA730CF557ACCE9267D",
+      "height": "11152001",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "E3",
+      "step": "spend 0.01 QOR signed with the RETIRED key A (the key the Pocket pinned)",
+      "lane": "evm",
+      "hash": "0x030fc7c1b27ca4937f61ab5253619da45b4f4d4cf349de2fbd61e3019e1b35ec",
+      "url": "https://explore.qore.network/tx/0x030fc7c1b27ca4937f61ab5253619da45b4f4d4cf349de2fbd61e3019e1b35ec",
+      "block": "11152005",
+      "status": "reverted",
+      "predicted": "BadSignature",
+      "onChain": "BadSignature",
+      "gasUsed": "300000",
+      "signatureValidPerPqcVerify": true
+    },
+    {
+      "id": "E4",
+      "step": "both guardians propose recovery to the same account with key B (ML-DSA-87 signatures); finalizable only after the 48 h delay",
+      "lane": "evm",
+      "hash": "0x4dd1196e0fbad4035bebb32252b70c16b2716eedbe7223c5d6967d753f88ab53",
+      "url": "https://explore.qore.network/tx/0x4dd1196e0fbad4035bebb32252b70c16b2716eedbe7223c5d6967d753f88ab53",
+      "block": "11152008",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "543815"
+    },
+    {
+      "id": "N7",
+      "step": "owner closes its window (hybrid-signed with the new key B)",
+      "lane": "native",
+      "hash": "60EB82BC9D1AD6052DBA36D0DECC7CE382CF2C2053DCF91785011639525118A7",
+      "url": "https://explore.qore.network/tx/60EB82BC9D1AD6052DBA36D0DECC7CE382CF2C2053DCF91785011639525118A7",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/60EB82BC9D1AD6052DBA36D0DECC7CE382CF2C2053DCF91785011639525118A7",
+      "height": "11152009",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1czwslr459k292y5tavdwje0p999s4mk2dqwujf algorithm_id=dilithium5 status=verified"
+    }
+  ],
+  "pinnedKeyHash": "0xf9fc9fdee691fd5c93e874482330ece6af939b1bdd3056b84ab8c53b6d4c3a88",
+  "registryAfterRotation": {
+    "keyHash": "0xef16104dd1f94df3a9e08407d229b2b8df7261887428d89c61872f743f499d48",
+    "isB": true,
+    "possessionProven": true
+  },
+  "pocketPinAfterRotation": "0xf9fc9fdee691fd5c93e874482330ece6af939b1bdd3056b84ab8c53b6d4c3a88",
+  "pocketBalanceBeforeRefusals": "0.09",
+  "windowAfterRotation": {
+    "live": false
+  },
+  "pocketBalanceAfterRefusals": "0.09",
+  "recoveryAt": "2026-12-04T14:43:11.000Z",
+  "finishedAt": "2026-12-02T14:43:19.284Z"
+}
