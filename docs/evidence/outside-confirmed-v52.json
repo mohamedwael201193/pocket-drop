@@ -1,16 +1,16 @@
 {
  "kind": "RECORDED",
- "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800). s20 and s21: two people outside the team each opened a personal Confirmed link from the team on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR. s24: the first outside-to-outside Confirmed transfer: the s21 recipient sent 0.5 QOR from their own Pocket to a second outside person, compared the words and confirmed with their own ML-DSA-87 key.",
- "honesty": "s20 and s21 were created and confirmed by a builder-run Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the team deployer key). s24 was created and confirmed by an outside Pocket (0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4, owner 0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65, the s21 recipient); the team did not sign it. For all three the team relayer submitted the relays and was paid from the prepaid 0.38 QOR delivery fee. The outside accounts are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside. Addresses, not people; no names, phone numbers or link keys are recorded.",
+ "what": "Outside Confirmed claims on v5.2 production (Diana testnet 9800). s20 and s21: two people outside the team each opened a personal Confirmed link from the team on their own phone, read their 4 words back to the sender, the sender confirmed, and they claimed 2 QOR. s24: the first outside-to-outside Confirmed transfer: the s21 recipient sent 0.5 QOR from their own Pocket to a second outside person, compared the words and confirmed with their own ML-DSA-87 key. s22: a later team-sent Confirmed link, opened in the official QoreX app's in-app dApp browser on a phone (per the user's report; the chain cannot prove the device) and paid to a given QoreX wallet.",
+ "honesty": "s20, s21 and s22 were created and confirmed by a builder-run Pocket (0x495088C881DFC199193434C7CC3230dc6C31b5Eb, owned by the team deployer key). s24 was created and confirmed by an outside Pocket (0xC1cdAE3A40e58413E85f031Eb3ea1060aD907ed4, owner 0x8Ec73DB7789c207835cBCEc0adf9d04D2f5c3A65, the s21 recipient); the team did not sign it. For all four the team relayer submitted the relays and was paid from the prepaid 0.38 QOR delivery fee. s22's 2 QOR was paid to QoreX wallet qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp (0xc7eC877AF111ec4c769eb1704896F6C16535B2dc), not to a Pocket; the user reported opening the link in the QoreX in-app browser, and saw a warning that the connected QoreX account differed from that payTo, then continued. The chain shows only the payTo, the in-page recipient key, and the txs; it cannot prove the device. The outside accounts are not in backend/config/own-accounts.json and backend/scripts/list-external.ts lists them as outside. Addresses, not people; no names, phone numbers or link keys are recorded.",
  "date": "2026-12-01",
  "router": "0xe0a2679ae760a843880489c8cf8da15c00559a88",
  "drop": "0xf0103854937897d6d117f947046d53fbc66a2639",
  "senderPocket": "0x495088C881DFC199193434C7CC3230dc6C31b5Eb",
  "fundTx": "5801AE31E7C7C3450D76F7D18C133755DC80757BD414175AD0A251744634DB62",
  "verifiedLive": {
-  "atUtc": "2026-11-30T23:52:00Z",
+  "atUtc": "2026-12-02T12:51:00Z",
   "linkState": "Claimed",
-  "note": "getLink(id).state == Claimed (4) for s20, s21, s24; payTo balances read 2, 2 (s21 Pocket 1.02 after sending s24) and 0.5 QOR"
+  "note": "getLink(id).state == Claimed (4) for s20, s21, s24 and s22; s22 payTo 0xc7eC877AF111ec4c769eb1704896F6C16535B2dc holds 2 QOR"
  },
  "links": [
   {
@@ -217,6 +217,79 @@
      "hash": "CB688F58D9FDFB740A944B5318EC0108AC6CBC29D74BD13D9D9B9D8DFCEBE121",
      "height": 11056095,
      "atUtc": "2026-11-30T23:48:23Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    }
+   ]
+  },
+  {
+   "app": "s22",
+   "id": 22,
+   "amountQor": "2",
+   "mode": "Confirmed",
+   "sender": "team",
+   "senderPocket": "0x495088C881DFC199193434C7CC3230dc6C31b5Eb",
+   "client": "QoreX in-app dApp browser on a phone, per the user's report. The chain cannot prove the device or that the page ran inside QoreX.",
+   "connectWarning": "The user saw the page warning that QoreX was connected to a different account than the address this link pays to, and continued. The connected QoreX session account was not the payTo wallet; payout still went to the given qor1 because the claim URL carried ?to=.",
+   "note": "First recorded claim that pays into a QoreX wallet rather than a Pocket. The bind/claim signatures are from an in-page ML-DSA-87 key (0xEb51a2D7ce25F2a100a60aA79Cd9BD04fC493F4c), not from the wallet's own key (the payTo account has no registered PQ key). 2 QOR is a native balance at the wallet address.",
+   "words": [
+    "SAVE",
+    "OCEAN",
+    "PARENT",
+    "CRAWL"
+   ],
+   "recipientKeyHash": "0xbfd31e809957b7e0693322fe0658d99cb77ca45acaafb5e1631d146a3c92c9d7",
+   "recipient": "0xEb51a2D7ce25F2a100a60aA79Cd9BD04fC493F4c",
+   "payTo": "0xc7eC877AF111ec4c769eb1704896F6C16535B2dc",
+   "payToCosmos": "qor1clkgw7h3z8kyca57k9cy39hkc9jntvkugfxytp",
+   "rows": [
+    {
+     "step": "team Pocket creates the Confirmed link, 2 QOR (Pocket intent, ML-DSA-87; router.relay -> vault.createDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "21E9DAD32CBA5CB041A09856F57C1747CB54C5FB0711F4AF8A0C0C5FD71B2B6D",
+     "height": 11054580,
+     "atUtc": "2026-11-30T23:11:36Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend opens the link in the QoreX in-app browser (per their report): bind, payTo the given QoreX wallet (link-key ML-DSA-87 signature; PocketDrop.bind)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "29055729B00BBF2349A9DB50FCC72A93EA7434DC90A322AB1E528CDE080D7951",
+     "height": 11147371,
+     "atUtc": "2026-12-02T12:50:05Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "in-page key account registers its ML-DSA-87 key with proof of possession (MsgRegisterPQCKeyV2, paid from the 0.1 drip)",
+     "lane": "cosmos",
+     "submittedBy": "friend key account",
+     "hash": "2E226226C4DDFBEE4C0CD7DC13CD9F5D4FDF0D2AE9AF17DCD8DEE91107137EDF",
+     "height": 11147375,
+     "atUtc": "2026-12-02T12:50:11Z",
+     "code": 0,
+     "hybridVerify": null
+    },
+    {
+     "step": "sender compares the 4 words with the bound key and confirms (Pocket intent, ML-DSA-87; vault.confirmDrop)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "4A0A8B2653448610C7A64052D7C6F3064C675F3CB90D67286B363B2394F1B479",
+     "height": 11147402,
+     "atUtc": "2026-12-02T12:50:50Z",
+     "code": 0,
+     "hybridVerify": "verified"
+    },
+    {
+     "step": "friend claims; 2 QOR paid to the given QoreX wallet (ML-DSA-87 claim signature; PocketDrop.claim)",
+     "lane": "cosmos",
+     "submittedBy": "team relayer",
+     "hash": "EB899AE3C3D8352EBA00BF4F8E62BC7AC89F90B998E5AE7CDF5DC09ABFEB66BE",
+     "height": 11147405,
+     "atUtc": "2026-12-02T12:50:54Z",
      "code": 0,
      "hybridVerify": "verified"
     }
