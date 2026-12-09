@@ -109,7 +109,9 @@ export function buildStats(logs: Log[], own: OwnMap) {
 export const V3_SCAN: StatsOptions = { chunk: 9000n, maxChunks: 400, concurrency: 12 };
 
 let cache: { at: number; value: unknown } | null = null;
-export const resetStatsCache = () => { cache = null; };
+/** The newest v4 snapshot this instance built itself: a warm instance keeps it when no shared store is configured. */
+let rolling: V4LogSnapshot | null = null;
+export const resetStatsCache = () => { cache = null; rolling = null; };
 
 let snapshot: V4LogSnapshot | null | undefined;
 
@@ -132,7 +134,7 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
   const from = cfg.deployBlock ?? (head > cfg.statsLookback ? head - cfg.statsLookback : 0n);
   const v3 = cfg.contract as Address;
   const stored = snaps ? await snaps.load().catch(() => null) : null;
-  const snap = newerSnapshot(snapshot, stored);
+  const snap = newerSnapshot(newerSnapshot(snapshot, rolling), stored);
   const v4Reader = 'getBalance' in pub ? makeV4Reader(pub, 9000n, 'readContract' in pub ? (env) => hybridEventsFor(env, cfg, pub as never) : undefined, 12, snap) : null;
   const [{ logs: evmLogs, scannedTo, truncated }, v4, v3hy] = await Promise.all([
     // The full v3 range from its deploy block to head, a cap far above the v3 range (v3 is idle; about 50 ranges today).
@@ -142,8 +144,8 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
       ? searchRouterTxs(cfg.rest.replace(/\/$/, ''), v3).then((txs) => v3HybridLogs(txs, v3, readV3Link(pub as never, v3))).catch((e) => { log('warn', 'stats.v3_hybrid_failed', { message: String((e as Error)?.message ?? e) }); return null; })
       : Promise.resolve([] as Log[]),
   ]);
-  // Save what this scan read, a few blocks behind head, so the next scan starts there.
-  if (snaps && v4Reader && v4) { const x = v4Reader.exportSnapshot(head - 10n); if (x) await snaps.save(x).catch((e) => log('warn', 'stats.snapshot_save_failed', { message: String((e as Error)?.message ?? e) })); }
+  // Keep what this scan read, a few blocks behind head (in this instance, and in the shared store when there is one), so the next scan starts there.
+  if (v4Reader && v4) { const x = v4Reader.exportSnapshot(head - 10n); if (x) { rolling = x; if (snaps) await snaps.save(x).catch((e) => log('warn', 'stats.snapshot_save_failed', { message: String((e as Error)?.message ?? e) })); } }
   // v3 links bound or claimed through a hybrid relay leave no EVM log: add the events the contract would have logged
   const logs = [...evmLogs, ...(v3hy ?? [])].sort((a, b) => Number((a.blockNumber ?? 0n) - (b.blockNumber ?? 0n)));
   const { summary, ...v4rest } = (v4 ?? {}) as { summary?: unknown } & Record<string, unknown>;
