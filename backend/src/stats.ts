@@ -5,7 +5,7 @@ import { decodeEventLog, formatEther, type Address, type Log, type PublicClient 
 import { pocketDropAbi } from './abi.js';
 import { NETWORK, type Config } from './config.js';
 import { log } from './log.js';
-import { getV4Stats, loadV4Snapshot, makeV4Reader, type V4LogSnapshot } from './statsv4.js';
+import { getV4Stats, loadV4Snapshot, makeV4Reader, snapKey, v4ScanTargets, type V4LogSnapshot } from './statsv4.js';
 import { hybridEventsFor } from './xvmLive.js';
 import { mapLimited, ranges } from './limit.js';
 import { searchRouterTxs } from './xvm.js';
@@ -113,21 +113,37 @@ export const resetStatsCache = () => { cache = null; };
 
 let snapshot: V4LogSnapshot | null | undefined;
 
-export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: () => number = Date.now, ttlMs = 30_000) {
+/** A rolling copy of the v4 logs kept in the shared store: every finished scan saves it, so the next scan reads only the
+ *  blocks since then instead of everything since the committed snapshot (which grows by about 1,000 ranges a week). */
+export interface SnapStore { load(): Promise<V4LogSnapshot | null>; save(s: V4LogSnapshot): Promise<void> }
+
+/** The newer of the committed and the stored snapshot, if it covers every contract the reader asks for. */
+export const newerSnapshot = (a: V4LogSnapshot | null, b: V4LogSnapshot | null): V4LogSnapshot | null => {
+  const ok = (s: V4LogSnapshot | null) => !!s && v4ScanTargets().every(([addr, from]) => Array.isArray(s.scans[snapKey(addr, from)]));
+  const [x, y] = [ok(a) ? a : null, ok(b) ? b : null];
+  return x && y ? (BigInt(y.toBlock) > BigInt(x.toBlock) ? y : x) : x ?? y;
+};
+
+export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: () => number = Date.now, ttlMs = 30_000, snaps: SnapStore | null = null) {
   if (snapshot === undefined) snapshot = loadV4Snapshot();
   if (!cfg.contract) return { ok: false as const, status: 503, error: 'POCKETDROP_ADDRESS is not configured' };
   if (cache && now() - cache.at < ttlMs) return { ok: true as const, value: cache.value };
   const head = await pub.getBlockNumber();
   const from = cfg.deployBlock ?? (head > cfg.statsLookback ? head - cfg.statsLookback : 0n);
   const v3 = cfg.contract as Address;
+  const stored = snaps ? await snaps.load().catch(() => null) : null;
+  const snap = newerSnapshot(snapshot, stored);
+  const v4Reader = 'getBalance' in pub ? makeV4Reader(pub, 9000n, 'readContract' in pub ? (env) => hybridEventsFor(env, cfg, pub as never) : undefined, 12, snap) : null;
   const [{ logs: evmLogs, scannedTo, truncated }, v4, v3hy] = await Promise.all([
     // The full v3 range from its deploy block to head, a cap far above the v3 range (v3 is idle; about 50 ranges today).
     collectLogs(pub, v3, from, head, V3_SCAN),
-    'getBalance' in pub ? getV4Stats(makeV4Reader(pub, 9000n, 'readContract' in pub ? (env) => hybridEventsFor(env, cfg, pub as never) : undefined, 12, snapshot), own).catch((e) => { log('warn', 'stats.v4_failed', { message: String((e as Error)?.message ?? e) }); return null; }) : Promise.resolve(null),
+    v4Reader ? getV4Stats(v4Reader, own).catch((e) => { log('warn', 'stats.v4_failed', { message: String((e as Error)?.message ?? e) }); return null; }) : Promise.resolve(null),
     'readContract' in pub
       ? searchRouterTxs(cfg.rest.replace(/\/$/, ''), v3).then((txs) => v3HybridLogs(txs, v3, readV3Link(pub as never, v3))).catch((e) => { log('warn', 'stats.v3_hybrid_failed', { message: String((e as Error)?.message ?? e) }); return null; })
       : Promise.resolve([] as Log[]),
   ]);
+  // Save what this scan read, a few blocks behind head, so the next scan starts there.
+  if (snaps && v4Reader && v4) { const x = v4Reader.exportSnapshot(head - 10n); if (x) await snaps.save(x).catch((e) => log('warn', 'stats.snapshot_save_failed', { message: String((e as Error)?.message ?? e) })); }
   // v3 links bound or claimed through a hybrid relay leave no EVM log: add the events the contract would have logged
   const logs = [...evmLogs, ...(v3hy ?? [])].sort((a, b) => Number((a.blockNumber ?? 0n) - (b.blockNumber ?? 0n)));
   const { summary, ...v4rest } = (v4 ?? {}) as { summary?: unknown } & Record<string, unknown>;

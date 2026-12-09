@@ -4,7 +4,7 @@ import { reply } from '../src/handlers.js';
 import { RULES } from '../src/ratelimit.js';
 import { getStats, loadOwnAccounts } from '../src/stats.js';
 import { log } from '../src/log.js';
-import { serveStats, upstashStore } from '../src/statsServe.js';
+import { serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
 
 /** Same answer for everyone: the CDN keeps a fresh scan 60 s and serves the last copy while it re-reads the chain (up to
  *  1 day; the warm-stats workflow reads it every 10 min). Browsers revalidate every time. */
@@ -24,7 +24,7 @@ export default async function handler(req: Req, res: ServerResponse) {
       budgetMs: STATS_BUDGET_MS,
       store: upstashStore(d.cfg.upstashUrl, d.cfg.upstashToken),
       scan: async () => {
-        const s = await getStats(d.pub as any, d.cfg, loadOwnAccounts());
+        const s = await getStats(d.pub as any, d.cfg, loadOwnAccounts(), Date.now, 30_000, upstashSnapStore(d.cfg.upstashUrl, d.cfg.upstashToken));
         if (!s.ok) throw Object.assign(new Error(s.error), { notConfigured: s.status });
         return s.value as Record<string, unknown>;
       },

@@ -164,6 +164,8 @@ export function loadV4Snapshot(file?: string): V4LogSnapshot | null {
  *  With a snapshot, blocks up to `snapshot.toBlock` come from the committed file and only newer blocks are read. */
 export type SnapshotV4Reader = V4Reader & {
   scanInfo(): { snapshotToBlock: string | null; rangesRead: number };
+  /** Everything this reader has read so far as a snapshot up to `toBlock`; null when nothing finished. */
+  exportSnapshot(toBlock: bigint): V4LogSnapshot | null;
   rawScan(address: Address, from: bigint, to: bigint): Promise<(EvLog & { eventName: string })[]>;
 };
 
@@ -180,6 +182,7 @@ export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'
     Promise.all(ranges(from, to, chunk).map(([f, t]) => slot(() => { rangesRead++; return pub.getLogs({ address, events: V4_EVENTS, fromBlock: f, toBlock: t }) as Promise<any[]>; })))
       .then((parts) => parts.flat().map((x: any) => ({ eventName: x.eventName as string, args: x.args ?? {}, blockNumber: x.blockNumber, transactionHash: x.transactionHash })));
   const scans = new Map<string, Promise<(EvLog & { eventName: string })[]>>();
+  const done = new Map<string, (EvLog & { eventName: string })[]>();
   const scan = (address: Address, from: bigint, to: bigint) => {
     const k = `${address.toLowerCase()}:${from}:${to}`;
     let p = scans.get(k);
@@ -191,7 +194,7 @@ export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'
       } else {
         p = live(address, from, to);
       }
-      p.catch(() => scans.delete(k));
+      p.then((v) => { done.set(snapKey(address, from), v); }, () => scans.delete(k));
       scans.set(k, p);
     }
     return p;
@@ -206,6 +209,12 @@ export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'
     /** Raw scan (all v4 events of one contract), used by the snapshot writer. */
     rawScan: (address: Address, from: bigint, to: bigint) => live(address, from, to),
     scanInfo: () => ({ snapshotToBlock: snapshot?.toBlock ?? null, rangesRead }),
+    exportSnapshot(toBlock) {
+      if (!done.size) return null;
+      const out: V4LogSnapshot['scans'] = {};
+      for (const [k, logs] of done) out[k] = logs.filter((l) => l.blockNumber <= toBlock).map((l) => ({ e: l.eventName, b: l.blockNumber.toString(), t: l.transactionHash, a: encodeArgs(l.args) }));
+      return { version: 1, toBlock: toBlock.toString(), generatedAt: new Date().toISOString(), scans: out };
+    },
   };
 }
 
