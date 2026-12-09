@@ -7,36 +7,60 @@
 // were read from the chain, never the time of the response.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export type Freshness = { stale: boolean; source: 'scan' | 'memory' | 'store' | 'bundled'; ageSec: number | null; reason?: string; budgetMs: number };
 export type Store = { get(): Promise<string | null>; set(v: string): Promise<void> };
 export type ServeResult = { value: Record<string, unknown>; freshness: Freshness };
 
 const KEY = 'pd:stats:last';
+const SNAP_KEY = 'pd:stats:v4snap';
+const TTL_SEC = 30 * 24 * 3600;
 
 let memory: { at: number; value: Record<string, unknown> } | null = null;
 let inflight: Promise<Record<string, unknown>> | null = null;
 export const resetServeState = () => { memory = null; inflight = null; };
 
-export function upstashStore(url: string | null, token: string | null, f: typeof fetch = fetch): Store | null {
+export function upstashStore(url: string | null, token: string | null, f: typeof fetch = fetch, key = KEY): Store | null {
   if (!url || !token) return null;
   const base = url.replace(/\/$/, '');
   const H = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };
   return {
     async get() {
-      const r = await f(`${base}/get/${encodeURIComponent(KEY)}`, { headers: H });
+      const r = await f(`${base}/get/${encodeURIComponent(key)}`, { headers: H });
       if (!r.ok) return null;
       const j = (await r.json()) as { result?: string | null };
       return typeof j.result === 'string' ? j.result : null;
     },
     async set(v: string) {
-      await f(`${base}/pipeline`, { method: 'POST', headers: H, body: JSON.stringify([['SET', KEY, v, 'EX', String(7 * 24 * 3600)]]) });
+      await f(`${base}/pipeline`, { method: 'POST', headers: H, body: JSON.stringify([['SET', key, v, 'EX', String(TTL_SEC)]]) });
     },
   };
 }
 
-export function loadBundled(file = path.join(process.cwd(), 'config', 'stats-snapshot.json')): Record<string, unknown> | null {
-  try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); return v && typeof v === 'object' ? v : null; } catch { return null; }
+/** Candidates for config/stats-snapshot.json: the working directory and the path next to this module (serverless
+ *  bundles do not guarantee the working directory is the project root, as for own-accounts and the v4 snapshot). */
+export function bundledCandidates(): string[] {
+  const out = [path.join(process.cwd(), 'config', 'stats-snapshot.json')];
+  try { out.push(fileURLToPath(new URL('../config/stats-snapshot.json', import.meta.url))); } catch { /* no file URL */ }
+  return [...new Set(out)];
+}
+
+export function loadBundled(file?: string): Record<string, unknown> | null {
+  for (const f of file ? [file] : bundledCandidates()) {
+    try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); if (v && typeof v === 'object') return v; } catch { /* try next */ }
+  }
+  return null;
+}
+
+/** The rolling v4 log snapshot in the shared store (see SnapStore in stats.ts). */
+export function upstashSnapStore(url: string | null, token: string | null, f: typeof fetch = fetch) {
+  const s = upstashStore(url, token, f, SNAP_KEY);
+  if (!s) return null;
+  return {
+    async load() { const v = await s.get(); if (!v) return null; try { const j = JSON.parse(v); return j && j.version === 1 && /^\d+$/.test(String(j.toBlock)) && j.scans ? j : null; } catch { return null; } },
+    save: (x: unknown) => s.set(JSON.stringify(x)),
+  };
 }
 
 const ageOf = (v: Record<string, unknown>, now: number) => {
