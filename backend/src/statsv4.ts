@@ -38,7 +38,8 @@ export interface V4Reader {
   /** Events rebuilt from hybrid relays (a MsgCrossVMCall leaves no EVM log; see xvm.ts). Optional: older readers have none. */
   hybrid?(env: V4Env): Promise<(EvLog & { eventName: string })[]>;
   events(address: Address, name: EvName, from: bigint, to: bigint): Promise<EvLog[]>;
-  balance(a: Address): Promise<bigint>;
+  /** Balance at block `at` (default: latest). The stats ledger reads the escrow balances at the head its events were read to. */
+  balance(a: Address, at?: bigint): Promise<bigint>;
   /** Block timestamp (unix seconds) for the radar's "Latest events" list. Optional: without it those rows show the block number. */
   blockTime?(n: bigint): Promise<number | undefined>;
 }
@@ -108,7 +109,8 @@ export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own
     const res = await Promise.all(names.map(([a, n, from]) => r.events(a, n, from, head)));
     const l = Object.fromEntries(names.map(([, n], k) => [n, res[k]])) as Record<EvName, EvLog[]>;
     const hy = await hyP;
-    const merged = mergeHybrid(l, hy ?? []);
+    // Events and escrow balances must describe the same block: a hybrid relay that landed after `head` is not counted yet.
+    const merged = mergeHybrid(l, (hy ?? []).filter((e) => e.blockNumber <= head));
     const built = buildV4Env(env, merged, own);
     const eras = await keyEras(merged.PocketDeployed, own, r.balance);
     out[env] = { ...built, keyEras: eras, hybridRelayEvents: hy === null ? null : hy.length };
@@ -116,7 +118,7 @@ export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own
     if (r.blockTime) await Promise.all(recentBlocks(merged).map(async (b) => { const t = await r.blockTime!(b).catch(() => undefined); if (t !== undefined) times.set(b.toString(), t); }));
     radar[env] = { ...buildRadarEnv(env, merged, own, times), keyEras: eras, hybridEvents: hy === null ? null : hy.length };
     if (env === 'prod') {
-      const [drop, pool] = await Promise.all([r.balance(i.drop as Address).catch(() => null), r.balance(i.pool as Address).catch(() => null)]);
+      const [drop, pool] = await Promise.all([r.balance(i.drop as Address, head).catch(() => null), r.balance(i.pool as Address, head).catch(() => null)]);
       summary = buildSummary({
         headBlock: head.toString(), contracts: { router: i.router, factory: i.factory, drop: i.drop, pool: i.pool },
         ledger: linkLedger(merged, own), pool: poolLedger(merged), balances: { drop, pool },
@@ -210,7 +212,7 @@ export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'
   return {
     ...(hybrid ? { hybrid } : {}),
     head: () => pub.getBlockNumber(),
-    balance: (a) => slot(() => pub.getBalance({ address: a })),
+    balance: (a, at) => slot(() => pub.getBalance(at === undefined ? { address: a } : { address: a, blockNumber: at })),
     blockTime: (n) => slot(() => pub.getBlock({ blockNumber: n }) as Promise<{ timestamp: bigint }>).then((b) => Number(b.timestamp)),
     async events(address, name, from, to) {
       return (await scan(address, from, to)).filter((e) => e.eventName === name).map(({ args, blockNumber, transactionHash }) => ({ args, blockNumber, transactionHash }));

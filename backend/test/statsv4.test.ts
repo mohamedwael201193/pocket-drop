@@ -41,4 +41,16 @@ describe('v4 stats', () => {
     expect(s.prod.pockets).toBe(0);
     expect(s.lab.drops.created).toBe(0);
   });
+  it('reads the escrow balances at the head its events end at, and leaves out hybrid events newer than that head', async () => {
+    const asked: (bigint | undefined)[] = [];
+    const created = (id: bigint, block: bigint) => ({ eventName: 'LinkCreated', args: { linkId: id, sender: A(9), amount: 10n, drip: 0n, relayerFee: 0n }, blockNumber: block, transactionHash: ('0x' + '11'.repeat(32)) as Hex });
+    const r: V4Reader = {
+      head: async () => 100n, events: async () => [],
+      balance: async (_a, at) => { asked.push(at); return 0n; },
+      hybrid: async () => [created(1n, 99n), created(2n, 100n), created(3n, 101n)],
+    };
+    const s: any = await getV4Stats(r, own);
+    expect(asked.slice(0, 2)).toEqual([100n, 100n]); // PocketDrop and DropPool of prod, at head
+    expect(s.prod.drops.created).toBe(2); // the relay at block 101 is not counted yet
+  });
 });
