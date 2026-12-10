@@ -208,10 +208,10 @@ export async function pqSample(maxAccounts = 30, scanBlocks = 120): Promise<PqSa
   const head = await pub.getBlockNumber();
   const seen = new Set<string>();
   const nums = Array.from({ length: scanBlocks }, (_, k) => head - BigInt(k));
-  for (let k = 0; k < nums.length && seen.size < maxAccounts; k += 20) {
-    const blocks = await Promise.all(nums.slice(k, k + 20).map((n) => pub.getBlock({ blockNumber: n, includeTransactions: true }).catch(() => null)));
-    for (const b of blocks) for (const t of b?.transactions ?? []) if (typeof t !== 'string' && seen.size < maxAccounts) seen.add(t.from.toLowerCase());
-  }
+  // All the recent blocks are read at once (they are independent), newest first in the result; the old loop read 20 at a time
+  // and waited for each group, which made this sample the last thing on the page to appear.
+  const blocks = await Promise.all(nums.map((n) => pub.getBlock({ blockNumber: n, includeTransactions: true }).catch(() => null)));
+  for (const b of blocks) for (const t of b?.transactions ?? []) if (typeof t !== 'string' && seen.size < maxAccounts) seen.add(t.from.toLowerCase());
   const list = [...seen];
   const st = await Promise.all(list.map((a) => keyStatus(a as Hex).catch(() => null)));
   const ok = st.filter((x): x is NonNullable<typeof x> => !!x);
