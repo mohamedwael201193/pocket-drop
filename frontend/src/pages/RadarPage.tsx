@@ -5,9 +5,10 @@ import { Notice, SourceBadge, TxLink, cx } from '../components/ui';
 import { Dash, Reveal } from '../components/bits';
 import { Stage } from '../components/stage';
 import { CountUp } from '../components/alive';
-import { compareWithApi, distinctAccounts, distinctExternal, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats } from '../lib/radar';
+import { compareRadar, compareWithApi, distinctAccounts, distinctExternal, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats } from '../lib/radar';
+import { bootEnv, getRadarFeed, loadEnvStats } from '../lib/radarFeed';
 import { API_BASE, addrUrl } from '../lib/config';
-import { CURRENT_VERSION, INST, genOf, isProdLike, type Env } from '../lib/v4';
+import { ALL_ENVS, CURRENT_VERSION, INST, genOf, isProdLike, type Env } from '../lib/v4';
 import { useHealth } from '../lib/queries';
 import { fetchStats } from '../lib/api';
 import { PHONE } from '../data/proofs';
@@ -29,11 +30,11 @@ function EnvSkeleton({ env, error }: { env: Env; error: unknown }) {
   return (
     <div className={card} data-testid={`radar-${env}-loading`} aria-busy={!error}>
       <div className="h-6 w-2/3 animate-pulse rounded-lg bg-stoneCard motion-reduce:animate-none" />
-      <p className="mt-2 text-xs text-zinc-600">{isProdLike(env) ? 'Production' : 'Lab'} · {genOf(env)}: reading contract events from Diana…</p>
+      <p className="mt-2 text-xs text-zinc-600">{isProdLike(env) ? 'Production' : 'Lab'} · {genOf(env)}: reading the contract events…</p>
       <div className="mt-4 grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-[74px] animate-pulse rounded-2xl bg-stoneCard motion-reduce:animate-none" />)}</div>
       <div className="mt-5 space-y-3">{[90, 70, 50, 60].map((w) => <div key={w} className="h-2.5 animate-pulse rounded-full bg-stoneCard motion-reduce:animate-none" style={{ width: `${w}%` }} />)}</div>
       {error ? <div className="mt-4"><Notice tone="error">Could not read the logs: {(error as Error).message}</Notice></div>
-        : slow && <p className="mt-4 text-xs text-amber-800" data-testid={`radar-${env}-slow`}>Still reading: the public RPC is slow right now. The same counts are on <a className="underline" href={`${API_BASE}/api/stats`} target="_blank" rel="noopener noreferrer">/api/stats</a>.</p>}
+        : slow && <p className="mt-4 text-xs text-amber-800" data-testid={`radar-${env}-slow`}>Still reading: the API and the public RPC are slow right now. The same counts are on <a className="underline" href={`${API_BASE}/api/stats`} target="_blank" rel="noopener noreferrer">/api/stats</a>.</p>}
     </div>
   );
 }
@@ -55,12 +56,16 @@ const RoleRow = ({ label, n, out }: { label: string; n: number; out: number }) =
   </div>
 );
 
+const sourceTitle = (s: EnvStats) => s.source === 'browser' ? 'Counted from chain logs in this browser just now'
+  : s.generatedAt ? `Counted from Diana contract logs by the API ${ago(Math.floor(Date.parse(s.generatedAt) / 1000))}${s.source === 'cache' ? ' (copy kept in this browser)' : ''}` : 'Read from chain logs just now';
+
 function EnvCard({ s }: { s: EnvStats }) {
   const i = INST[s.env];
   const max = Math.max(1, s.drops.created);
   return (
     <div className={card} data-testid={`radar-${s.env}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-serif text-2xl text-zinc-900">{isProdLike(s.env) ? 'Production' : 'Lab (60 s delays)'} · {genOf(s.env)}{genOf(s.env) === CURRENT_VERSION ? '' : ' (previous)'}</h2><SourceBadge kind="LIVE" title="Read from chain logs just now" /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-serif text-2xl text-zinc-900">{isProdLike(s.env) ? 'Production' : 'Lab (60 s delays)'} · {genOf(s.env)}{genOf(s.env) === CURRENT_VERSION ? '' : ' (previous)'}</h2><SourceBadge kind="LIVE" title={sourceTitle(s)} /></div>
+      {s.source === 'cache' && <p className="mt-1 text-xs text-amber-800" data-testid={`${s.env}-cached`}>Showing the copy from your last visit{s.generatedAt ? `, counted ${ago(Math.floor(Date.parse(s.generatedAt) / 1000))}` : ''}. Updating…</p>}
       <p className="mt-1 font-mono text-xs text-zinc-500">router <a className="underline" href={addrUrl(i.router)} target="_blank" rel="noopener noreferrer">{i.router.slice(0, 10)}…</a> · factory <a className="underline" href={addrUrl(i.factory)} target="_blank" rel="noopener noreferrer">{i.factory.slice(0, 10)}…</a></p>
       <p className="mt-1 text-xs text-zinc-600" data-testid={`${s.env}-hybrid-note`}>{s.hybridEvents === null || s.hybridEvents === undefined
         ? 'Hybrid relays could not be read from the native lane just now; the counts below are from EVM logs only.'
@@ -112,7 +117,28 @@ function EnvCard({ s }: { s: EnvStats }) {
   );
 }
 
-function useEnv(e: Env) { return useQuery({ queryKey: ['radar', e], queryFn: () => envStats(e), refetchInterval: 60_000, retry: 1 }); }
+/** One instance: the copy from the last visit paints at once, the API answers in about a second, and if the API is down the
+ *  page counts from the chain in this browser (the old way, slow on a first visit). */
+function useEnv(e: Env) {
+  const first = bootEnv(e);
+  return useQuery({ queryKey: ['radar', e], queryFn: () => loadEnvStats(e), refetchInterval: 60_000, retry: 1, ...(first ? { initialData: first.data, initialDataUpdatedAt: first.updatedAt } : {}) });
+}
+
+type Verify = { state: 'idle' } | { state: 'running'; done: number; since: number } | { state: 'done'; diffs: string[]; ms: number } | { state: 'error'; message: string };
+/** Recount every event from the public RPC in this browser, then compare with what the API reported. */
+function useVerify(apiData: (EnvStats | undefined)[], apiStats: Record<string, Parameters<typeof compareWithApi>[1]> | undefined) {
+  const [v, setV] = useState<Verify>({ state: 'idle' });
+  const run = async () => {
+    const since = Date.now(); let done = 0;
+    setV({ state: 'running', done, since });
+    try {
+      const mine = await Promise.all(ALL_ENVS.map((e) => envStats(e).then((x) => { setV({ state: 'running', done: ++done, since }); return x; })));
+      const diffs = ALL_ENVS.flatMap((e, i) => [...(apiData[i] ? compareRadar(mine[i], apiData[i]!) : ['missing']), ...(apiStats ? compareWithApi(mine[i], apiStats[e]).map((d) => `${d} (/api/stats)`) : [])].map((d) => `${e} ${d}`));
+      setV({ state: 'done', diffs, ms: Date.now() - since });
+    } catch (e) { setV({ state: 'error', message: (e as Error).message }); }
+  };
+  return { v, run };
+}
 
 export default function RadarPage() {
   const prod = useEnv('prod');
@@ -133,13 +159,22 @@ export default function RadarPage() {
   const outDistinct = distinctExternal(all.map((x) => x.data));
   const api = useQuery({ queryKey: ['api-stats'], queryFn: fetchStats, refetchInterval: 120_000, retry: 1 });
   const apiV4 = api.data?.v4 as Record<string, Parameters<typeof compareWithApi>[1]> | undefined;
-  const diffs = allIn && apiV4 ? (['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as const).flatMap((e, i) => compareWithApi(all[i].data!, apiV4[e]).map((d) => `${e} ${d}`)) : null;
+  const verify = useVerify(all.map((x) => x.data), apiV4);
+  const headSource = prod.data?.source; // 'api' | 'cache' | 'browser'
+  const feed = useQuery({ queryKey: ['radar-feed'], queryFn: () => getRadarFeed(), refetchInterval: 60_000, retry: 0 });
   // key eras describe the Pockets made before v5; every v5, v5.1 and v5.2 Pocket was deployed long after the v2 key release
   const eras = prodV4.data?.keyEras;
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8" data-testid="radar">
-      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet when you opened this page. Every account that used a contract counts in the totals. The builder's own accounts are listed in own-accounts.json and are never counted as outside. Nothing is added by hand.</Stage>
+      <Stage live eyebrow={<>Radar · v5.2 and previous v5.1, v5, v4 <SourceBadge kind="LIVE" /></>} title="What is actually on-chain">Every number is counted from contract events on Diana testnet. The API reads them in the background and keeps the count, so this page opens at once; you can recount every event yourself from the public RPC in your browser (see Verify below). Every account that used a contract counts in the totals. The builder's own accounts are listed in own-accounts.json and are never counted as outside. Nothing is added by hand.</Stage>
+
+      <p className="mb-4 text-xs text-zinc-600" data-testid="radar-source">
+        {headSource === 'browser' ? <>The API could not be reached, so this page counted the events itself from the chain in your browser (slow the first time, quick after).</>
+          : headSource === 'cache' ? <>Showing the copy from your last visit while the API sends the latest count…</>
+          : prod.data?.generatedAt ? <>Counted from Diana contract logs by the API <b>{ago(Math.floor(Date.parse(prod.data.generatedAt) / 1000))}</b>{feed.data?.headBlock ? <> (head block {feed.data.headBlock})</> : null}{feed.data?.served?.stale ? <>, served from the API&apos;s saved copy while it re-reads the chain</> : null}. Every minute the page asks again.</>
+          : <>Reading the count… <Dash /></>}
+      </p>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Reveal>{prod.data ? <EnvCard s={prod.data} /> : <EnvSkeleton env="prod" error={prod.error} />}</Reveal>
@@ -182,11 +217,16 @@ export default function RadarPage() {
               <p className="mt-3 text-xs leading-relaxed text-zinc-600">Classified by the block each Pocket was deployed in, against block {V2_RELEASE_BLOCK.toString()}, the first block after the v2 key derivation went live. The chain cannot show how a key was derived: Pockets the app made before that block use v1 keys (the ML-DSA key follows from the classical key, so they are not quantum-safe); builder scripts may use independent keys; a v1 browser can still deploy a Pocket later, so &quot;after v2&quot; means made after v2 shipped, not proof of v2. Pockets that were never deployed are not visible. Legacy users see a banner with a one-tap move to a new key.</p>
             </>
           ) : <p className="mt-2 text-sm text-zinc-500">Reading Pocket deployments… <Dash /></p>}
-          <p className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-700" data-testid="api-agrees">
-            {diffs === null ? (api.error ? <>/api/stats could not be read: {(api.error as Error).message}</> : <>Checking that <code className="font-mono">/api/stats</code> counts the same… <Dash /></>)
-              : diffs.length === 0 ? <><b className="text-emerald-800">/api/stats agrees</b> with this page for all four instances (Pockets, drops created and claimed, pools, Pocket owners). The API reports v3, v4 and v5 separately.</>
-              : <><b className="text-amber-800">/api/stats differs</b> on {diffs.join(', ')}. The API caches for 30 s, so a new event can show here first.</>}
-          </p>
+          <div className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-700" data-testid="api-agrees">
+            {verify.v.state === 'done' ? (verify.v.diffs.length === 0
+              ? <p><b className="text-emerald-800">/api/radar and /api/stats agree</b> with your browser&apos;s own count for all eight instances (Pockets, drops, pools, Pocket owners, accounts per role, pool claims), recounted from the public RPC in {Math.round(verify.v.ms / 1000)} s. The API reports v3, v4 and v5 separately.</p>
+              : <p><b className="text-amber-800">The API differs</b> from your browser&apos;s count on {verify.v.diffs.join(', ')}. The API keeps its count about a minute, so a brand-new event can show in one place first.</p>)
+              : verify.v.state === 'running' ? <p aria-live="polite">Recounting in your browser: {verify.v.done} of {ALL_ENVS.length} instances read from the public RPC… <Dash /></p>
+              : verify.v.state === 'error' ? <p>Could not recount in this browser: {verify.v.message}</p>
+              : headSource === 'browser' ? <p>These numbers were just counted in your browser, so there is nothing to compare.</p>
+              : <p>The API counts these events for you. To check it, recount every event from the public RPC in this browser and compare. The first run reads about three thousand log ranges and can take minutes; the browser keeps closed ranges, so later runs take seconds.</p>}
+            {verify.v.state !== 'running' && headSource !== 'browser' && <button type="button" onClick={() => void verify.run()} data-testid="verify-browser" className="mt-2 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:border-zinc-500">{verify.v.state === 'idle' ? 'Verify in my browser' : 'Recount again'}</button>}
+          </div>
         </div>
       </Reveal>
 
