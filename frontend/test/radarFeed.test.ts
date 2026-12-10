@@ -87,3 +87,22 @@ describe('getRadarFeed and loadEnvStats', () => {
     expect(chain).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('account sample copy', () => {
+  const sample = { sampled: 30, notEnforceable: 28, notRegistered: 27, head: 11_644_000n, window: 120 };
+  it('round-trips the sample with its bigint head', async () => {
+    const { savePq, readCachedPq } = await import('../src/lib/radarFeed');
+    const s = mem(); savePq(sample, 500, s);
+    expect(readCachedPq(900, s)).toEqual({ data: sample, updatedAt: 500 });
+  });
+  it('ignores a copy that is too old, damaged, or has fields missing', async () => {
+    const { savePq, readCachedPq } = await import('../src/lib/radarFeed');
+    const s = mem(); savePq(sample, 500, s);
+    expect(readCachedPq(500 + MAX_CACHED_AGE_MS + 1, s)).toBeNull();
+    s.setItem('pd.radar.pq.v1', JSON.stringify({ savedAt: 1, p: { sampled: 3, head: 'x' } }));
+    expect(readCachedPq(2, s)).toBeNull();
+    s.setItem('pd.radar.pq.v1', 'nope');
+    expect(readCachedPq(2, s)).toBeNull();
+    expect(readCachedPq(2, mem())).toBeNull();
+  });
+});

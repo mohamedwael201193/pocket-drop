@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { API_BASE } from './config';
 import { ALL_ENVS, LINK_PREFIX, type Env } from './v4';
-import type { EnvStats } from './radar';
+import type { EnvStats, PqSample } from './radar';
 
 const split = z.object({ own: z.number(), external: z.number() });
 const roles = z.object({ pocketOwners: z.number(), dropSenders: z.number(), dropRecipients: z.number(), poolHosts: z.number(), poolClaimers: z.number() });
@@ -124,4 +124,22 @@ export function bootEnv(env: Env): { data: EnvStats; updatedAt: number } | null 
   if (boot === undefined) boot = readCachedFeed();
   const e = boot?.envs[env];
   return boot && e ? { data: { ...e, source: 'cache' }, updatedAt: boot.savedAt } : null;
+}
+
+const PQ_KEY = 'pd.radar.pq.v1';
+/** The last account sample, kept so a returning visitor sees it at once (it is a sample of recent activity, refreshed every two minutes). */
+export function savePq(p: PqSample, now = Date.now(), s: Store | null = store()) {
+  try { s?.setItem(PQ_KEY, JSON.stringify({ savedAt: now, p: { ...p, head: p.head.toString() } })); } catch { /* not cached */ }
+}
+export function readCachedPq(now = Date.now(), s: Store | null = store()): { data: PqSample; updatedAt: number } | null {
+  try {
+    const t = s?.getItem(PQ_KEY); if (!t) return null;
+    const j = JSON.parse(t) as { savedAt?: number; p?: Record<string, unknown> };
+    const p = j.p;
+    if (!p || typeof j.savedAt !== 'number' || now - j.savedAt > MAX_CACHED_AGE_MS || !/^\d+$/.test(String(p.head))) return null;
+    const n = (k: string) => (typeof p[k] === 'number' ? (p[k] as number) : null);
+    const [sampled, notEnforceable, notRegistered, window] = [n('sampled'), n('notEnforceable'), n('notRegistered'), n('window')];
+    if (sampled === null || notEnforceable === null || notRegistered === null || window === null) return null;
+    return { data: { sampled, notEnforceable, notRegistered, window, head: BigInt(String(p.head)) }, updatedAt: j.savedAt };
+  } catch { return null; }
 }

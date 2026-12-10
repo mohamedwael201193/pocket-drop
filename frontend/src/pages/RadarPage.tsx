@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Notice, SourceBadge, TxLink, cx } from '../components/ui';
 import { Dash, Reveal } from '../components/bits';
 import { Stage } from '../components/stage';
 import { CountUp } from '../components/alive';
 import { compareRadar, compareWithApi, distinctAccounts, distinctExternal, envStats, pqSample, V2_RELEASE_BLOCK, type EnvStats } from '../lib/radar';
-import { bootEnv, getRadarFeed, loadEnvStats } from '../lib/radarFeed';
+import { bootEnv, getRadarFeed, loadEnvStats, readCachedPq, savePq } from '../lib/radarFeed';
 import { API_BASE, addrUrl } from '../lib/config';
 import { ALL_ENVS, CURRENT_VERSION, INST, genOf, isProdLike, type Env } from '../lib/v4';
 import { useHealth } from '../lib/queries';
@@ -151,7 +151,8 @@ export default function RadarPage() {
   const labV4 = useEnv('labV4');
   const all = [prod, lab, prodV51, labV51, prodV5, labV5, prodV4, labV4];
   const allIn = all.every((x) => !!x.data);
-  const pq = useQuery({ queryKey: ['pq-sample'], queryFn: () => pqSample(30, 120), refetchInterval: 120_000, retry: 1 });
+  const pqFirst = useMemo(() => readCachedPq(), []);
+  const pq = useQuery({ queryKey: ['pq-sample'], queryFn: async () => { const x = await pqSample(30, 120); savePq(x); return x; }, refetchInterval: 120_000, retry: 1, ...(pqFirst ? { initialData: pqFirst.data, initialDataUpdatedAt: pqFirst.updatedAt } : {}) });
   const { data: h } = useHealth();
   const roleSum = (s?: EnvStats) => (s ? Object.values(s.roles).reduce((a, b) => a + b, 0) : 0);
   const roleTotal = all.reduce((n, x) => n + roleSum(x.data), 0);
