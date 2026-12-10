@@ -85,8 +85,34 @@
 
 **What you do not have to trust.** No server signs, attests or approves a claim. The link secret stays in the browser (after `#k=`), the contracts check the ML-DSA-87 signatures through `pqcVerify` themselves, and the relayer only pays gas: it can delay a relay, never forge one, and anyone can relay it themselves. The release is pinned too: every file of commit `e97eec3` is hashed in a manifest whose hash sits in a hybrid-signed Diana transaction, and 20 of 20 hand-written mutants of the post-quantum checks fail the tests ([Verify it yourself](#verify-it-yourself), [mutation check](#mutants)). Limits: testnet only, browser-held keys, and the rest in [Known issues](#known-issues).
 
+## At a glance
+
+```mermaid
+flowchart LR
+    A["Sender<br/>creates a link<br/>QOR goes into escrow"] --> B["Link sent by any channel<br/>(secret stays after #k=)"]
+    B --> C["Recipient opens it<br/>no wallet needed"]
+    C --> D["Browser makes an<br/>ML-DSA-87 key and a Pocket"]
+    D --> E["Sender confirms<br/>4 words of the key"]
+    E --> F["Claim signed with<br/>the ML-DSA-87 key"]
+    F --> G{{"pqcVerify 0x0A01<br/>checks it on chain"}}
+    G -->|valid| H["QOR paid into<br/>the recipient's Pocket"]
+    G -->|"classical key, wrong key, replay"| X["Refused by the contracts"]
+```
+
+| | |
+|---|---|
+| **Who can move the money** | Only the ML-DSA-87 key of the Pocket; a leaked classical key cannot. |
+| **Who checks the signature** | The chain, through the `pqcVerify` and `pqcKeyStatus` precompiles. No server signs, attests or approves a claim. |
+| **What the relayer does** | Pays gas. It can delay a relay, never forge one, and anyone can relay it themselves. |
+| **Where it runs** | QoreChain Diana testnet (EVM chain id 9800); the QOR there has no monetary value. |
+
 ## Contents
 
+<details open>
+<summary><b>All sections</b> (click to fold)</summary>
+<br>
+
+- **[At a glance](#at-a-glance)**
 - **[For judges in 60 seconds](#for-judges-in-60-seconds)**: [Post-Quantum dApp requirements, one proof each](#post-quantum-dapp-requirements-one-proof-each) · [By judging criterion](#by-judging-criterion)
 - **[Demo](#demo)**
 - **[Try it in 60 seconds](#try-it-in-60-seconds)**
@@ -100,7 +126,7 @@
 - **[Who has used it](#who-has-used-it)**: [Public calls on X](#public-calls-on-x)
 - **[Screens](#screens)**
 - **[The story](#the-story)**
-- **[Manual](#manual)**: [Run it locally](#run-it-locally) · [Repository layout](#repository-layout)
+- **[Manual](#manual)**: [Run it locally](#run-it-locally) · [Tech stack](#tech-stack) · [Repository layout](#repository-layout)
 - **[Contracts on Diana (v5.2)](#contracts-on-diana-v52)**
 - **[Numbers](#numbers)**
 - **[Tests, mutation and re-checks](#tests-mutation-and-re-checks)**
@@ -115,6 +141,8 @@
 - **[Milestones](#milestones)**
 - **[Credits](#credits)**
 - **[License](#license)**
+
+</details>
 
 ## For judges in 60 seconds
 
