@@ -56,4 +56,14 @@ describe('serveStats', () => {
   it('throws when nothing at all is available', async () => {
     await expect(serveStats({ scan: () => later(50, {}), budgetMs: 5, bundled: () => null, keepAlive: noKeep })).rejects.toThrow(/budget/);
   });
+
+  it('keeps one feed per name, so a second endpoint never serves the first one\'s copy or joins its scan', async () => {
+    const a = await serveStats({ name: 'stats', scan: async () => ({ who: 'stats' }), budgetMs: 100, bundled: () => null, keepAlive: noKeep });
+    const b = await serveStats({ name: 'radar', scan: async () => ({ who: 'radar' }), budgetMs: 100, bundled: () => null, keepAlive: noKeep });
+    expect(a.value.who).toBe('stats');
+    expect(b.value.who).toBe('radar');
+    const slow = await serveStats({ name: 'radar', scan: () => later(60, { who: 'late' }), budgetMs: 10, bundled: () => null, keepAlive: noKeep });
+    expect(slow.freshness).toMatchObject({ stale: true, source: 'memory' });
+    expect(slow.value.who).toBe('radar');
+  });
 });

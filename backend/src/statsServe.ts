@@ -17,9 +17,11 @@ const KEY = 'pd:stats:last';
 const SNAP_KEY = 'pd:stats:v4snap';
 const TTL_SEC = 30 * 24 * 3600;
 
-let memory: { at: number; value: Record<string, unknown> } | null = null;
-let inflight: Promise<Record<string, unknown>> | null = null;
-export const resetServeState = () => { memory = null; inflight = null; };
+// Per-feed state: /api/stats and /api/radar each keep their own last result and their own running scan.
+type FeedState = { memory: { at: number; value: Record<string, unknown> } | null; inflight: Promise<Record<string, unknown>> | null };
+const feeds = new Map<string, FeedState>();
+const feed = (name: string) => { let f = feeds.get(name); if (!f) { f = { memory: null, inflight: null }; feeds.set(name, f); } return f; };
+export const resetServeState = () => { feeds.clear(); };
 
 export function upstashStore(url: string | null, token: string | null, f: typeof fetch = fetch, key = KEY): Store | null {
   if (!url || !token) return null;
@@ -81,19 +83,22 @@ export async function serveStats(opts: {
   budgetMs?: number;
   now?: () => number;
   keepAlive?: (p: Promise<unknown>) => void;
+  /** Which feed this is (default "stats"); each feed keeps its own memory and its own running scan. */
+  name?: string;
 }): Promise<ServeResult> {
-  const { scan, store = null, bundled = loadBundled, budgetMs = 40_000, now = Date.now, keepAlive = waitUntil } = opts;
+  const { scan, store = null, bundled = loadBundled, budgetMs = 40_000, now = Date.now, keepAlive = waitUntil, name = 'stats' } = opts;
+  const st = feed(name);
   // One scan at a time per instance; a slow scan is shared by every request that arrives while it runs.
-  if (!inflight) {
-    inflight = scan()
+  if (!st.inflight) {
+    st.inflight = scan()
       .then(async (v) => {
-        memory = { at: now(), value: v };
+        st.memory = { at: now(), value: v };
         if (store) await store.set(JSON.stringify(v)).catch(() => undefined);
         return v;
       })
-      .finally(() => { inflight = null; });
+      .finally(() => { st.inflight = null; });
   }
-  const running = inflight;
+  const running = st.inflight;
   keepAlive(running.catch(() => undefined));
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<'timeout'>((r) => { timer = setTimeout(() => r('timeout'), budgetMs); });
@@ -108,7 +113,7 @@ export async function serveStats(opts: {
     clearTimeout(timer);
   }
   const t = now();
-  if (memory) return { value: memory.value, freshness: { stale: true, source: 'memory', ageSec: ageOf(memory.value, t), reason, budgetMs } };
+  if (st.memory) return { value: st.memory.value, freshness: { stale: true, source: 'memory', ageSec: ageOf(st.memory.value, t), reason, budgetMs } };
   if (store) {
     const s = await store.get().catch(() => null);
     if (s) { try { const v = JSON.parse(s); return { value: v, freshness: { stale: true, source: 'store', ageSec: ageOf(v, t), reason, budgetMs } }; } catch { /* fall through */ } }
