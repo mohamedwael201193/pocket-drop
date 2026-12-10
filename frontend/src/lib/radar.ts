@@ -75,6 +75,10 @@ export interface EnvStats {
   roles: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
   /** Of `roles`, the accounts outside the project's own list (not in own-accounts.json). The builder's own accounts are never counted as outside. */
   rolesOutside: { pocketOwners: number; dropSenders: number; dropRecipients: number; poolHosts: number; poolClaimers: number };
+  /** Where these numbers came from: the API's index (`api`), the copy this browser kept (`cache`), or this browser's own log reads (`browser`, the default). */
+  source?: 'api' | 'cache' | 'browser';
+  /** When the API read them from the chain (ISO); set for `api` and `cache`. */
+  generatedAt?: string;
 }
 
 /** Distinct external accounts across several instances: the union of their `externalAccounts`. */
@@ -183,7 +187,7 @@ export async function envStats(env: Env): Promise<EnvStats> {
     env, pockets: deployed.length, pocketsOwn,
     drops: { created: created.length, bound: bound.length, confirmed: confirmed.length, claimed: claimed.length, cancelled: cancelled.length },
     dropSenders, dropRecipients, pools: { created: poolsMade.length, slotsClaimed: poolClaims.length }, poolHosts, poolClaimers, recent, claimers,
-    hybridEvents: hybrid === null ? null : hybrid.length,
+    hybridEvents: hybrid === null ? null : hybrid.length, source: 'browser',
     eventBlocks: [...deployed, ...created, ...bound, ...confirmed, ...claimed, ...cancelled, ...poolsMade, ...poolClaims].map((x) => Number(x.blockNumber)).sort((a, b) => a - b),
   };
 }
