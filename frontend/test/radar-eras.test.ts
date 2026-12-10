@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/lib/chain', () => ({ pub: {} }));
 vi.mock('../src/lib/claim4', () => ({ keyStatus: async () => null }));
-import { compareWithApi, distinctAccounts, distinctExternal, keyEras, V2_RELEASE_BLOCK, type EnvStats } from '../src/lib/radar';
+import { compareRadar, compareWithApi, distinctAccounts, distinctExternal, keyEras, V2_RELEASE_BLOCK, type EnvStats } from '../src/lib/radar';
 import own from '../src/data/own.json';
 
 const ownAddr = Object.values((own as { accounts: Record<string, string> }).accounts)[0];
@@ -43,5 +43,18 @@ describe('log cache codec', () => {
     const { _codec } = await import('../src/lib/radar');
     const rows = [{ eventName: 'LinkCreated', args: { linkId: 33n, sender: '0xab', amount: 10n ** 18n }, transactionHash: '0x01' as `0x${string}`, blockNumber: 10_748_000n }];
     expect(_codec.dec(_codec.enc(rows))).toEqual(rows);
+  });
+});
+
+describe('browser count against the API radar numbers', () => {
+  const split = { own: 1, external: 1 };
+  const roles = { pocketOwners: 2, dropSenders: 1, dropRecipients: 1, poolHosts: 1, poolClaimers: 2 };
+  const base = { pockets: 3, drops: { created: 2, claimed: 1 }, pools: { created: 1 }, pocketsOwn: split, roles, accounts: ['0xa', '0xb'], claimers: [{}, {}] } as unknown as EnvStats;
+  it('agrees when every count matches', () => {
+    expect(compareRadar(base, { ...base })).toEqual([]);
+  });
+  it('names the role counts, the account list and the pool claims that differ, on top of the headline counts', () => {
+    const api = { ...base, pockets: 4, roles: { ...roles, poolClaimers: 3 }, accounts: ['0xa'], claimers: [{}] } as unknown as EnvStats;
+    expect(compareRadar(base, api)).toEqual(['pockets', 'poolClaimers', 'distinct accounts', 'pool claims']);
   });
 });

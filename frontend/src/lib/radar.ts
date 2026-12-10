@@ -110,6 +110,16 @@ export function compareWithApi(mine: EnvStats, api: { pockets?: number; drops?: 
   return d;
 }
 
+/** Browser count against the API's radar numbers for one instance: the fields that differ (empty = agree). Adds the per-role
+ *  distinct accounts, the account list size and the pool claims to the headline counts that compareWithApi checks. */
+export function compareRadar(mine: EnvStats, api: Pick<EnvStats, 'pockets' | 'drops' | 'pools' | 'pocketsOwn' | 'roles' | 'accounts' | 'claimers'>): string[] {
+  const d = compareWithApi(mine, api);
+  for (const k of Object.keys(mine.roles) as (keyof EnvStats['roles'])[]) if (api.roles?.[k] !== mine.roles[k]) d.push(`${k}`);
+  if (api.accounts?.length !== mine.accounts.length) d.push('distinct accounts');
+  if (api.claimers?.length !== mine.claimers.length) d.push('pool claims');
+  return d;
+}
+
 type Ev = { args: Record<string, unknown>; transactionHash: Hex; blockNumber: bigint };
 /** Add the events of hybrid relays (a MsgCrossVMCall leaves no EVM log) to the log lists, in place. A Pocket already seen in
  *  PocketDeployed logs is never counted twice. Same rule as the API's /api/stats (backend statsv4.mergeHybrid). */
