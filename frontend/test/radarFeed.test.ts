@@ -17,7 +17,7 @@ const rawEnv = (pockets = 5) => ({
 });
 const raw = (over: Partial<RawFeed> = {}): RawFeed => ({ headBlock: '11643767', generatedAt: '2026-12-10T22:00:00.000Z', envs: { prod: rawEnv(5), lab: rawEnv(2) }, freshness: { stale: false, source: 'scan', ageSec: 0 }, ...over } as RawFeed);
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } }; };
-const reply = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
+const reply = (body: unknown, status = 200) => async (_url?: unknown, _init?: unknown) => new Response(JSON.stringify(body), { status });
 
 beforeEach(() => resetFeedState());
 

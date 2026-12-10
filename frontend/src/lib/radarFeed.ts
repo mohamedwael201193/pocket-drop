@@ -116,3 +116,12 @@ export function cachedEnv(env: Env, now = Date.now(), s: Store | null = store())
   const c = readCachedFeed(now, s); const e = c?.envs[env];
   return c && e ? { data: { ...e, source: 'cache' }, updatedAt: c.savedAt } : null;
 }
+
+/** `cachedEnv` for the live page: the browser copy is read and parsed once per page load, not once per render. */
+let boot: ReturnType<typeof readCachedFeed> | undefined;
+export const resetBootCopy = () => { boot = undefined; };
+export function bootEnv(env: Env): { data: EnvStats; updatedAt: number } | null {
+  if (boot === undefined) boot = readCachedFeed();
+  const e = boot?.envs[env];
+  return boot && e ? { data: { ...e, source: 'cache' }, updatedAt: boot.savedAt } : null;
+}
