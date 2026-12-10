@@ -19,6 +19,7 @@ export const RULES = {
   routeTarget: { limit: 40, windowSec: 600 },
   readIp: { limit: 120, windowSec: 60 },
   statsIp: { limit: 20, windowSec: 60 },
+  radarIp: { limit: 30, windowSec: 60 },
   proxyIp: { limit: 300, windowSec: 60 },
 } satisfies Record<string, Rule>;
 

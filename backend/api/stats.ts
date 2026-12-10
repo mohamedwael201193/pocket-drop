@@ -4,6 +4,7 @@ import { reply } from '../src/handlers.js';
 import { RULES } from '../src/ratelimit.js';
 import { getStats, loadOwnAccounts } from '../src/stats.js';
 import { log } from '../src/log.js';
+import { RADAR_KEY, radarPayload } from '../src/radar.js';
 import { serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
 
 /** Same answer for everyone: the CDN keeps a fresh scan 60 s and serves the last copy while it re-reads the chain (up to
@@ -19,6 +20,7 @@ export default async function handler(req: Req, res: ServerResponse) {
   const d = buildDeps();
   const rl = await d.limiter.hit('stats:ip', clientIp(req), RULES.statsIp);
   if (!rl.ok) return send(res, reply(429, { ok: false, error: { name: 'RateLimited', message: 'Too many requests.' } }, { 'retry-after': String(rl.retryAfterSec) }));
+  const radarStore = upstashStore(d.cfg.upstashUrl, d.cfg.upstashToken, fetch, RADAR_KEY);
   try {
     const r = await serveStats({
       budgetMs: STATS_BUDGET_MS,
@@ -26,6 +28,8 @@ export default async function handler(req: Req, res: ServerResponse) {
       scan: async () => {
         const s = await getStats(d.pub as any, d.cfg, loadOwnAccounts(), Date.now, 30_000, upstashSnapStore(d.cfg.upstashUrl, d.cfg.upstashToken));
         if (!s.ok) throw Object.assign(new Error(s.error), { notConfigured: s.status });
+        // The same scan also feeds /api/radar: keep its shared copy as fresh as this one (the warm-stats job reads /api/stats every 10 min).
+        if (radarStore && s.radar) await radarStore.set(JSON.stringify(radarPayload(s))).catch(() => undefined);
         return s.value as Record<string, unknown>;
       },
     });
