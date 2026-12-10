@@ -20,6 +20,7 @@ import { useHealth, useStats } from '../lib/queries';
 import { ago, cumulativeSeries, safetyChecks, safetyScore, shortAddr, type CheckState } from '../lib/overview';
 import tests from '../data/tests.json';
 import { StartHere } from '../components/startHere';
+import { bootEnv, loadEnvStats } from '../lib/radarFeed';
 
 const qorNum = (wei: bigint) => Number(wei) / 1e18;
 const fmtBal = (n: number) => (n >= 100 ? n.toFixed(2) : n >= 1 ? n.toFixed(2) : n.toFixed(4));
@@ -28,7 +29,7 @@ const fmtBal = (n: number) => (n >= 100 ? n.toFixed(2) : n >= 1 ? n.toFixed(2) :
  *  covers few blocks and arrives first, so the table fills at once; the longer histories are merged in when they land.
  *  `complete` is true only when all three are in, and only then are totals shown. */
 function useActivity() {
-  const q = (env: 'prod' | 'prodV51' | 'prodV5' | 'prodV4') => ({ queryKey: ['radar', env], refetchInterval: 60_000, retry: 1, staleTime: 30_000, queryFn: async () => (await import('../lib/radar')).envStats(env) });
+  const q = (env: 'prod' | 'prodV51' | 'prodV5' | 'prodV4') => ({ queryKey: ['radar', env], refetchInterval: 60_000, retry: 1, staleTime: 30_000, queryFn: () => loadEnvStats(env), ...(bootEnv(env) ? { initialData: bootEnv(env)!.data, initialDataUpdatedAt: bootEnv(env)!.updatedAt } : {}) });
   const res = useQueries({ queries: [q('prod'), q('prodV51'), q('prodV5'), q('prodV4')] });
   const gens = ['v5.2', 'v5.1', 'v5', 'v4'];
   const parts = res.map((r, i) => r.data && { s: r.data, gen: gens[i] }).filter(Boolean) as { s: EnvStats; gen: string }[];
