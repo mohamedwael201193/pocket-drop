@@ -38,7 +38,7 @@ test('sidebar: every Verify item is visible without scrolling at 1280 x 800', as
 test('radar: the headline is distinct accounts; the per-role total sits below it', async ({ page }) => {
   await page.goto(`${BASE}/radar`);
   const d = page.getByTestId('accounts-distinct');
-  await expect(d).toHaveText(/^\d+$/, { timeout: 120_000 });
+  await expect(d).toHaveText(/^\d+$/, { timeout: 30_000 });
   const roles = Number(await page.getByTestId('accounts-roles-total').textContent());
   expect(Number(await d.textContent())).toBeLessThanOrEqual(roles);
 });
