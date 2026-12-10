@@ -556,17 +556,29 @@ for (const [name, list] of evidenceSets) {
   section('v5.2 escrow held by PocketDrop, recomputed from getLink state (no events, no API)');
   const drop = v4.instances.prod.drop.address;
   const word = (hex, k) => '0x' + hex.slice(2 + 64 * k, 2 + 64 * (k + 1));
-  const link = async (id) => { const r = await rpc('eth_call', [{ to: drop, data: selector('getLink(uint256)') + BigInt(id).toString(16).padStart(64, '0') }, 'latest']); return { sender: asAddress(word(r, 0)), state: Number(word(r, 2)), dripPaid: BigInt(word(r, 3)) === 1n, amount: BigInt(word(r, 5)), drip: BigInt(word(r, 6)), fee: BigInt(word(r, 8)), payTo: asAddress(word(r, 10)) }; };
+  const link = async (id, at = 'latest') => { const r = await rpc('eth_call', [{ to: drop, data: selector('getLink(uint256)') + BigInt(id).toString(16).padStart(64, '0') }, at]); return { sender: asAddress(word(r, 0)), state: Number(word(r, 2)), dripPaid: BigInt(word(r, 3)) === 1n, amount: BigInt(word(r, 5)), drip: BigInt(word(r, 6)), fee: BigInt(word(r, 8)), payTo: asAddress(word(r, 10)) }; };
   // getLink of an unused id returns zeros; stop after 3 empty ids in a row
-  const links = []; for (let id = 1, empty = 0; empty < 3; id++) { const l = await link(id); if (/^0x0{40}$/.test(l.sender)) empty++; else { empty = 0; links.push({ id, ...l }); } }
+  const readLinks = async (at = 'latest') => { const out = []; for (let id = 1, empty = 0; empty < 3; id++) { const l = await link(id, at); if (/^0x0{40}$/.test(l.sender)) empty++; else { empty = 0; out.push({ id, ...l }); } } return out; };
   // Open (1), Bound (2), Confirmed (3) still hold their amount, plus drip and fee until the first bind pays them
-  const held = links.filter((l) => l.state >= 1 && l.state <= 3).reduce((n, l) => n + l.amount + (l.dripPaid ? 0n : l.drip + l.fee), 0n);
-  const bal = BigInt(await rpc('eth_getBalance', [drop, 'latest']));
+  const heldOf = (ls) => ls.filter((l) => l.state >= 1 && l.state <= 3).reduce((n, l) => n + l.amount + (l.dripPaid ? 0n : l.drip + l.fee), 0n);
+  // One pinned block for the links and the balance, so a transaction in between cannot make them disagree.
+  const pin = await rpc('eth_blockNumber', []);
+  const links = await readLinks(pin);
+  const held = heldOf(links);
+  const bal = BigInt(await rpc('eth_getBalance', [drop, pin]));
   const q = (w) => (Number(w / 10n ** 14n) / 1e4).toString();
   check(bal === held, `PocketDrop ${drop.slice(0, 10)}… balance ${q(bal)} QOR equals what its ${links.length} links still owe: amount of every Open, Bound or Confirmed link, plus drip and fee before the first bind (${q(held)} QOR)`);
   let api = null;
   try { api = await retry(async () => { const r = await fetch(`${API}/api/stats`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }, 3); } catch (e) { console.log(`note: /api/stats not reachable (${e.message}); its summary is not compared`); }
-  if (api) check(api.summary?.escrow?.links?.heldNow === q(held) && api.summary?.escrow?.links?.reconciles === true && api.summary?.links?.created === links.length, `/api/stats summary agrees: heldNow ${api.summary?.escrow?.links?.heldNow} QOR, reconciles ${api.summary?.escrow?.links?.reconciles}, ${api.summary?.links?.created} links (summed from events there, from state here)`);
+  if (api) {
+    // The API (and the edge copy in front of it) answers for the block it read, not for now: a link made since then would make
+    // "latest" differ for a reason that is not a bug. So the comparison reads the contract at the API's own head block (every
+    // check stays exact; only the block is the API's).
+    const at = /^\d+$/.test(String(api.summary?.headBlock ?? '')) ? '0x' + BigInt(api.summary.headBlock).toString(16) : pin;
+    const linksAt = at === pin ? links : await readLinks(at);
+    const heldAt = at === pin ? held : heldOf(linksAt);
+    check(api.summary?.escrow?.links?.heldNow === q(heldAt) && api.summary?.escrow?.links?.reconciles === true && api.summary?.links?.created === linksAt.length, `/api/stats summary agrees at its head block ${at === pin ? '(pinned block)' : api.summary.headBlock}: heldNow ${api.summary?.escrow?.links?.heldNow} QOR, reconciles ${api.summary?.escrow?.links?.reconciles}, ${api.summary?.links?.created} links (summed from events there, from state here: ${q(heldAt)} QOR, ${linksAt.length} links)`);
+  }
   const qx = readJson('backend', 'config', 'qorex-claims.json').claims;
   for (const c of qx) { const l = await link(c.linkId); check(l.state === 4 && eq(l.payTo, c.payTo), `QoreX-app claim, link ${c.linkId}: state Claimed and paid to the recorded QoreX wallet ${c.payTo.slice(0, 10)}…`); }
 }
