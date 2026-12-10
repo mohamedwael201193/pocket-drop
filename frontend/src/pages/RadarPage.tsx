@@ -225,8 +225,9 @@ export default function RadarPage() {
               : verify.v.state === 'running' ? <p aria-live="polite">Recounting in your browser: {verify.v.done} of {ALL_ENVS.length} instances read from the public RPC… <Dash /></p>
               : verify.v.state === 'error' ? <p>Could not recount in this browser: {verify.v.message}</p>
               : headSource === 'browser' ? <p>These numbers were just counted in your browser, so there is nothing to compare.</p>
+              : !allIn ? <p>Waiting for the count… <Dash /></p>
               : <p>The API counts these events for you. To check it, recount every event from the public RPC in this browser and compare. The first run reads about three thousand log ranges and can take minutes; the browser keeps closed ranges, so later runs take seconds.</p>}
-            {verify.v.state !== 'running' && headSource !== 'browser' && <button type="button" onClick={() => void verify.run()} data-testid="verify-browser" className="mt-2 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:border-zinc-500">{verify.v.state === 'idle' ? 'Verify in my browser' : 'Recount again'}</button>}
+            {verify.v.state !== 'running' && allIn && headSource !== 'browser' && <button type="button" onClick={() => void verify.run()} data-testid="verify-browser" className="mt-2 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:border-zinc-500">{verify.v.state === 'idle' ? 'Verify in my browser' : 'Recount again'}</button>}
           </div>
         </div>
       </Reveal>
