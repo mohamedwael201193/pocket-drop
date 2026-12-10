@@ -15,6 +15,8 @@
   <a href="#how-the-chain-checks-the-post-quantum-signature"><img alt="Signatures: ML-DSA-87 (FIPS 204), checked on chain by pqcVerify 0x0A01" src="https://img.shields.io/badge/ML--DSA--87-FIPS%20204%20%C2%B7%20pqcVerify%200x0A01-0b6b4b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Contracts: v5.2, no owner, admin, pause or upgrade" src="https://img.shields.io/badge/contracts-v5.2%20%C2%B7%20no%20admin%20%C2%B7%20no%20upgrade-18181b"></a>
   <a href="#contracts-on-diana-v52"><img alt="Network: QoreChain Diana testnet, EVM 9800" src="https://img.shields.io/badge/QoreChain-Diana%20testnet%20%C2%B7%20EVM%209800-18181b"></a>
+  <a href="https://build.qorechain.io/p/pocket-drop"><img alt="Hackathon: QoreChain Build Before Q-Day, Post-Quantum dApp track" src="https://img.shields.io/badge/Build%20Before%20Q--Day-Post--Quantum%20dApp%20track-18181b"></a>
+  <a href="#tech-stack"><img alt="Stack: Solidity 0.8.28, Foundry, React, Vite, TypeScript" src="https://img.shields.io/badge/stack-Solidity%200.8.28%20%C2%B7%20Foundry%20%C2%B7%20React%20%C2%B7%20Vite%20%C2%B7%20TypeScript-18181b"></a>
 </p>
 
 <div align="center">
@@ -34,6 +36,28 @@
   <a href="https://explore.qore.network/address/0xe0a2679ae760a843880489c8cf8da15c00559a88">Explorer (switch to Testnet)</a> ·
   <a href="#proofs-and-evidence">Proofs</a>
 </p>
+
+### Quick links
+
+| Use it | Verify it | Read it | Attack it |
+|---|---|---|---|
+| [Live app](https://pocket-drop.vercel.app)<br>[Try it in 60 seconds](#try-it-in-60-seconds)<br>[Demo film](#demo)<br>[Screens](#screens) | [`/judges`](https://pocket-drop.vercel.app/judges)<br>[`/check`](https://pocket-drop.vercel.app/check)<br>[`/radar`](https://pocket-drop.vercel.app/radar)<br>[Verify it yourself](#verify-it-yourself) | [Manual](docs/MANUAL.md)<br>[Spec](SPEC.md)<br>[Audit](docs/AUDIT.md)<br>[Threat model](docs/THREAT_MODEL.md) | [`/qday`](https://pocket-drop.vercel.app/qday) (published classical keys)<br>[Hostile calls](#hostile-calls-on-the-live-contracts)<br>[Known issues](#known-issues)<br>[Trust model](#trust-model-and-custody) |
+
+| API | What it returns |
+|---|---|
+| [`/api/health`](https://pocket-drop-api.vercel.app/api/health) | relayer, relay lane and balances |
+| [`/api/stats`](https://pocket-drop-api.vercel.app/api/stats) | counts read from the chain logs, `summary` first |
+| [`/api/radar`](https://pocket-drop-api.vercel.app/api/radar) | the per-instance numbers behind [`/radar`](https://pocket-drop.vercel.app/radar), from the same scan as `/api/stats` |
+| [`/api/qday`](https://pocket-drop-api.vercel.app/api/qday) | the five bait Pockets and the attack log |
+
+### Where to start
+
+| You are | Start here |
+|---|---|
+| A judge | [For judges in 60 seconds](#for-judges-in-60-seconds), then [By judging criterion](#by-judging-criterion) |
+| A user | [Try it in 60 seconds](#try-it-in-60-seconds), then [What a link costs](#what-a-link-costs) |
+| A developer | [Architecture](#architecture), [Run it locally](#run-it-locally), [Repository layout](#repository-layout) |
+| A security reviewer | [How the chain checks the post-quantum signature](#how-the-chain-checks-the-post-quantum-signature), [Threats at a glance](#threats-at-a-glance), [Known issues](#known-issues) |
 
 **Send QOR to someone who has no wallet.** You share a link. Their browser makes an ML-DSA-87 (FIPS 204) key and a **Pocket**: a smart account that only that key can move.
 
@@ -533,6 +557,16 @@ npm run build        # tsc --noEmit, then vite build
 
 Contract tests need [Foundry](https://book.getfoundry.sh/getting-started/installation): `cd contracts-v4 && forge test`. The real-crypto and live-precompile profiles, the backend tests and deploying your own are in [docs/MANUAL.md](docs/MANUAL.md#run-it-yourself).
 
+### Tech stack
+
+| Layer | What it uses | Where |
+|---|---|---|
+| Contracts | Solidity 0.8.28, EVM `cancun`, optimizer 200 runs, Foundry (unit, fuzz, invariant, real-crypto and live-precompile suites) | [`contracts-v4/`](contracts-v4) |
+| App | React 18, Vite 5, TypeScript 5, Tailwind CSS 3, viem 2, TanStack Query 5, framer-motion, zod, Vitest and Playwright | [`frontend/`](frontend) |
+| Relayer API | TypeScript on Vercel serverless functions (Node 20 or newer), viem, `@qorechain/evm`, `@qorechain/pqc`, `@qorechain/sdk`, zod | [`backend/`](backend) |
+| Shared copy of slow reads | Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) keeps the last complete `/api/stats` and `/api/radar` answers and a rolling log snapshot; without it the API still answers from memory and a bundled snapshot | [`backend/src/statsServe.ts`](backend/src/statsServe.ts) |
+| ML-DSA-87 relay signing | An isolated signer, deployed separately from the API | [`signer/`](signer/README.md) |
+
 ### Repository layout
 
 ```text
@@ -540,7 +574,7 @@ contracts-v4/   Solidity 0.8.28, now at v5.2: src/ (PocketVault, PocketFactory, 
                 Foundry tests (test/, test-real/ real ML-DSA-87, test-live/ against the Diana precompiles), deploy scripts
 frontend/       the app (React, Vite, TypeScript): src/pages, src/lib, unit tests, Playwright specs,
                 evidence/ (recorded runs), scripts/reverify.mjs
-backend/        relayer API on Vercel: bind, claim, sponsor, stats, health, qday
+backend/        relayer API on Vercel: bind, claim, sponsor, stats, radar, health, qday
 signer/         the isolated ML-DSA-87 signer for relays (separate deployment)
 scripts/        the measured delta: delta-run.mjs (spends QOR), delta-verify.mjs (read-only)
 docs/           MANUAL, AUDIT, THREAT_MODEL, DEPLOYMENTS, V5_2, PRECOMPILE_CONFORMANCE, cbom/, audit/ reports
