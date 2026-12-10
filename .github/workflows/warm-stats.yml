@@ -3,6 +3,7 @@ name: warm-stats
 # otherwise the last complete scan marked `freshness.stale` with its age, while the scan finishes and refreshes the
 # shared copy. The edge keeps a fresh answer 60 s and serves the last one for up to a day while it refreshes.
 # This job reads it every 10 minutes and writes what it got to the run summary. Read-only: no keys, no writes.
+# /api/radar (the /radar page's numbers) is refreshed by the same scan and answers the same way.
 # It turns red when an endpoint does not answer 200, or when /api/stats has been serving a copy older than 6 hours.
 on:
   schedule:
@@ -23,7 +24,7 @@ jobs:
           fail=0
           echo "| endpoint | status | ms | freshness |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          for u in https://pocket-drop-api.vercel.app/api/stats https://pocket-drop-api.vercel.app/api/qday https://pocket-drop-api.vercel.app/api/health; do
+          for u in https://pocket-drop-api.vercel.app/api/stats https://pocket-drop-api.vercel.app/api/radar https://pocket-drop-api.vercel.app/api/qday https://pocket-drop-api.vercel.app/api/health; do
             for try in 1 2; do
               s=$(date +%s%N)
               code=$(curl -s -o body.json -w '%{http_code}' --max-time 70 "$u" || echo 000)
