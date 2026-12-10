@@ -108,7 +108,7 @@ export function buildStats(logs: Log[], own: OwnMap) {
 /** v3 scan: 9,000-block ranges (Diana getLogs limit is 10,000), up to 400 ranges (3.6 M blocks, about 59 days at 1.43 s/block), 12 in flight. */
 export const V3_SCAN: StatsOptions = { chunk: 9000n, maxChunks: 400, concurrency: 12 };
 
-let cache: { at: number; value: unknown } | null = null;
+let cache: { at: number; value: unknown; radar: unknown } | null = null;
 /** The newest v4 snapshot this instance built itself: a warm instance keeps it when no shared store is configured. */
 let rolling: V4LogSnapshot | null = null;
 export const resetStatsCache = () => { cache = null; rolling = null; };
@@ -129,7 +129,7 @@ export const newerSnapshot = (a: V4LogSnapshot | null, b: V4LogSnapshot | null):
 export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: () => number = Date.now, ttlMs = 30_000, snaps: SnapStore | null = null) {
   if (snapshot === undefined) snapshot = loadV4Snapshot();
   if (!cfg.contract) return { ok: false as const, status: 503, error: 'POCKETDROP_ADDRESS is not configured' };
-  if (cache && now() - cache.at < ttlMs) return { ok: true as const, value: cache.value };
+  if (cache && now() - cache.at < ttlMs) return { ok: true as const, value: cache.value, radar: cache.radar };
   const head = await pub.getBlockNumber();
   const from = cfg.deployBlock ?? (head > cfg.statsLookback ? head - cfg.statsLookback : 0n);
   const v3 = cfg.contract as Address;
@@ -148,7 +148,8 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
   if (v4Reader && v4) { const x = v4Reader.exportSnapshot(head - 10n); if (x) { rolling = x; if (snaps) await snaps.save(x).catch((e) => log('warn', 'stats.snapshot_save_failed', { message: String((e as Error)?.message ?? e) })); } }
   // v3 links bound or claimed through a hybrid relay leave no EVM log: add the events the contract would have logged
   const logs = [...evmLogs, ...(v3hy ?? [])].sort((a, b) => Number((a.blockNumber ?? 0n) - (b.blockNumber ?? 0n)));
-  const { summary, ...v4rest } = (v4 ?? {}) as { summary?: unknown } & Record<string, unknown>;
+  // `radar` (the /radar page's per-instance detail) is served by /api/radar, not inside /api/stats
+  const { summary, radar, ...v4rest } = (v4 ?? {}) as { summary?: unknown; radar?: Record<string, unknown> } & Record<string, unknown>;
   const value = {
     // Read this first: the current v5.2 production contracts in plain numbers (escrow, links, outside claims, PQ checks).
     summary: summary ?? { error: 'v5.2 logs could not be read just now' },
@@ -168,9 +169,10 @@ export async function getStats(pub: LogsClient, cfg: Config, own: OwnMap, now: (
     v4: v4 ? v4rest : { error: 'v4 logs could not be read just now' },
     generatedAt: new Date(now()).toISOString(),
   };
-  cache = { at: now(), value };
+  const radarOut = radar ?? null;
+  cache = { at: now(), value, radar: radarOut };
   log('info', 'stats.indexed', { logs: logs.length, from: from.toString(), to: scannedTo.toString(), truncated });
-  return { ok: true as const, value };
+  return { ok: true as const, value, radar: radarOut };
 }
 
 const V3_GET_LINK = [{ type: 'function', name: 'getLink', stateMutability: 'view', inputs: [{ name: 'linkId', type: 'uint256' }], outputs: [{ name: '', type: 'tuple', components: [

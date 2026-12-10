@@ -7,6 +7,7 @@ import { parseAbi, type Address, type Hex } from 'viem';
 import { V4_INSTANCES, type V4Env } from './v4.js';
 import type { OwnMap } from './stats.js';
 import { ranges } from './limit.js';
+import { buildRadarEnv, recentBlocks, type RadarEnv } from './radar.js';
 import { buildSummary, checkQorexClaims, linkLedger, loadQorexClaims, poolLedger, type QorexClaim } from './summary.js';
 
 /** First Diana block at or after the moment the v2 browser derivation went live in production
@@ -38,6 +39,8 @@ export interface V4Reader {
   hybrid?(env: V4Env): Promise<(EvLog & { eventName: string })[]>;
   events(address: Address, name: EvName, from: bigint, to: bigint): Promise<EvLog[]>;
   balance(a: Address): Promise<bigint>;
+  /** Block timestamp (unix seconds) for the radar's "Latest events" list. Optional: without it those rows show the block number. */
+  blockTime?(n: bigint): Promise<number | undefined>;
 }
 
 export interface Split { own: number; external: number }
@@ -94,6 +97,7 @@ export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own
   const head = await r.head();
   const out: Record<string, unknown> = {};
   let summary: ReturnType<typeof buildSummary> | null = null;
+  const radar: Record<string, RadarEnv> = {};
   await Promise.all((['prod', 'lab', 'prodV51', 'labV51', 'prodV5', 'labV5', 'prodV4', 'labV4'] as V4Env[]).map(async (env) => {
     const i = V4_INSTANCES[env]; const f = V4_FROM[env];
     const names: [Address, EvName, bigint][] = [
@@ -106,7 +110,11 @@ export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own
     const hy = await hyP;
     const merged = mergeHybrid(l, hy ?? []);
     const built = buildV4Env(env, merged, own);
-    out[env] = { ...built, keyEras: await keyEras(merged.PocketDeployed, own, r.balance), hybridRelayEvents: hy === null ? null : hy.length };
+    const eras = await keyEras(merged.PocketDeployed, own, r.balance);
+    out[env] = { ...built, keyEras: eras, hybridRelayEvents: hy === null ? null : hy.length };
+    const times = new Map<string, number>();
+    if (r.blockTime) await Promise.all(recentBlocks(merged).map(async (b) => { const t = await r.blockTime!(b).catch(() => undefined); if (t !== undefined) times.set(b.toString(), t); }));
+    radar[env] = { ...buildRadarEnv(env, merged, own, times), keyEras: eras, hybridEvents: hy === null ? null : hy.length };
     if (env === 'prod') {
       const [drop, pool] = await Promise.all([r.balance(i.drop as Address).catch(() => null), r.balance(i.pool as Address).catch(() => null)]);
       summary = buildSummary({
@@ -118,7 +126,7 @@ export async function getV4Stats(r: V4Reader & { scanInfo?: () => unknown }, own
       });
     }
   }));
-  return { ...(summary ? { summary } : {}), headBlock: head.toString(), prod: out.prod, lab: out.lab, prodV51: out.prodV51, labV51: out.labV51, prodV5: out.prodV5, labV5: out.labV5, prodV4: out.prodV4, labV4: out.labV4, current: 'v5.2', ...(r.scanInfo ? { scan: r.scanInfo() } : {}), note: 'prod/lab = current v5.2 contracts, prodV51/labV51 = previous v5.1 contracts, prodV5/labV5 = previous v5 contracts, prodV4/labV4 = previous v4 contracts (reported separately, never summed here). Same method as /radar: factory, drop and pool logs since deployment, plus the events of hybrid relays (MsgCrossVMCall, which leaves no EVM log) rebuilt from the native lane; own = listed in config/own-accounts.json. Counts are addresses, not people.' };
+  return { ...(summary ? { summary } : {}), radar, headBlock: head.toString(), prod: out.prod, lab: out.lab, prodV51: out.prodV51, labV51: out.labV51, prodV5: out.prodV5, labV5: out.labV5, prodV4: out.prodV4, labV4: out.labV4, current: 'v5.2', ...(r.scanInfo ? { scan: r.scanInfo() } : {}), note: 'prod/lab = current v5.2 contracts, prodV51/labV51 = previous v5.1 contracts, prodV5/labV5 = previous v5 contracts, prodV4/labV4 = previous v4 contracts (reported separately, never summed here). Same method as /radar: factory, drop and pool logs since deployment, plus the events of hybrid relays (MsgCrossVMCall, which leaves no EVM log) rebuilt from the native lane; own = listed in config/own-accounts.json. Counts are addresses, not people.' };
 }
 
 /** Add hybrid-relay events to the log lists. A PocketDeployed for a Pocket already in the logs is dropped (never counted twice). */
@@ -203,6 +211,7 @@ export function makeV4Reader(pub: any, chunk = 9000n, hybrid?: V4Reader['hybrid'
     ...(hybrid ? { hybrid } : {}),
     head: () => pub.getBlockNumber(),
     balance: (a) => slot(() => pub.getBalance({ address: a })),
+    blockTime: (n) => slot(() => pub.getBlock({ blockNumber: n }) as Promise<{ timestamp: bigint }>).then((b) => Number(b.timestamp)),
     async events(address, name, from, to) {
       return (await scan(address, from, to)).filter((e) => e.eventName === name).map(({ args, blockNumber, transactionHash }) => ({ args, blockNumber, transactionHash }));
     },
