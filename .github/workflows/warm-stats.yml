@@ -2,12 +2,12 @@ name: warm-stats
 # Keeps the slow on-chain reads warm. /api/stats answers inside a 40 s budget: a finished scan when it is ready,
 # otherwise the last complete scan marked `freshness.stale` with its age, while the scan finishes and refreshes the
 # shared copy. The edge keeps a fresh answer 60 s and serves the last one for up to a day while it refreshes.
-# This job reads it every 10 minutes and writes what it got to the run summary. Read-only: no keys, no writes.
+# This job reads it once an hour (kept light so the API stays well inside its monthly compute quota) and writes what it got to the run summary. Read-only: no keys, no writes.
 # /api/radar (the /radar page's numbers) is refreshed by the same scan and answers the same way.
 # It turns red when an endpoint does not answer 200, or when /api/stats has been serving a copy older than 6 hours.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
