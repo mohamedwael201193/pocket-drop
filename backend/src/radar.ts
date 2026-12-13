@@ -75,7 +75,7 @@ export type RadarEnv = ReturnType<typeof buildRadarEnv> & { keyEras: unknown; hy
 /** Shared-store key of the last complete radar payload (the same Upstash database as the stats copy). */
 export const RADAR_KEY = 'pd:radar:last';
 /** Same edge policy as /api/stats: a fresh answer is kept 30 s and the last one is served while the edge re-reads (up to a day). */
-export const RADAR_CACHE = { 'cache-control': 'public, max-age=0, must-revalidate', 'vercel-cdn-cache-control': 'max-age=30, stale-while-revalidate=86400' };
+export const RADAR_CACHE = { 'cache-control': 'public, max-age=0, must-revalidate', 'vercel-cdn-cache-control': 'max-age=600, stale-while-revalidate=86400' };
 export const RADAR_STALE_CACHE = { 'cache-control': 'public, max-age=0, must-revalidate', 'vercel-cdn-cache-control': 'max-age=15, stale-while-revalidate=86400' };
 
 /** The JSON body of /api/radar for one finished stats scan. `generatedAt` is the time the numbers were read from the chain. */

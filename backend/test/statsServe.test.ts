@@ -66,4 +66,22 @@ describe('serveStats', () => {
     expect(slow.freshness).toMatchObject({ stale: true, source: 'memory' });
     expect(slow.value.who).toBe('radar');
   });
+  it('reuses a young result from memory or the shared store instead of re-reading the chain', async () => {
+    const now = () => Date.parse('2026-12-13T11:00:00Z');
+    let scans = 0;
+    const scan = async () => { scans++; return { generatedAt: '2026-12-13T11:00:00Z', n: scans }; };
+    let saved: string | null = JSON.stringify({ generatedAt: '2026-12-13T10:58:00Z', n: 0 });
+    const store: Store = { get: async () => saved, set: async (v) => { saved = v; } };
+    const a = await serveStats({ scan, store, now, reuseSec: 300, keepAlive: () => undefined });
+    expect(scans).toBe(0);
+    expect(a.freshness).toMatchObject({ stale: false, source: 'store', ageSec: 120 });
+    const b = await serveStats({ scan, store, now, reuseSec: 300, keepAlive: () => undefined });
+    expect(b.freshness.source).toBe('memory');
+    expect(scans).toBe(0);
+    resetServeState();
+    saved = JSON.stringify({ generatedAt: '2026-12-13T10:50:00Z', n: 0 });
+    const c = await serveStats({ scan, store, now, reuseSec: 300, keepAlive: () => undefined });
+    expect(scans).toBe(1);
+    expect(c.freshness.source).toBe('scan');
+  });
 });

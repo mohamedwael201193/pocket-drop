@@ -5,7 +5,7 @@ import { RULES } from '../src/ratelimit.js';
 import { getStats, loadOwnAccounts } from '../src/stats.js';
 import { log } from '../src/log.js';
 import { RADAR_CACHE, RADAR_KEY, RADAR_STALE_CACHE, radarPayload } from '../src/radar.js';
-import { serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
+import { SCAN_REUSE_SEC, serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
 
 /** Answer well inside the 60 s function limit; the scan keeps running after the answer and refreshes the store. */
 export const RADAR_BUDGET_MS = 40_000;
@@ -22,6 +22,7 @@ export default async function handler(req: Req, res: ServerResponse) {
     const r = await serveStats({
       name: 'radar',
       budgetMs: RADAR_BUDGET_MS,
+      reuseSec: SCAN_REUSE_SEC,
       store: upstashStore(d.cfg.upstashUrl, d.cfg.upstashToken, fetch, RADAR_KEY),
       bundled: () => null,
       scan: async () => {

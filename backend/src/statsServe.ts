@@ -13,6 +13,9 @@ export type Freshness = { stale: boolean; source: 'scan' | 'memory' | 'store' | 
 export type Store = { get(): Promise<string | null>; set(v: string): Promise<void> };
 export type ServeResult = { value: Record<string, unknown>; freshness: Freshness };
 
+/** /api/stats and /api/radar re-read the chain at most about once per 5 minutes; younger results are reused. */
+export const SCAN_REUSE_SEC = 300;
+
 const KEY = 'pd:stats:last';
 const SNAP_KEY = 'pd:stats:v4snap';
 const TTL_SEC = 30 * 24 * 3600;
@@ -85,9 +88,23 @@ export async function serveStats(opts: {
   keepAlive?: (p: Promise<unknown>) => void;
   /** Which feed this is (default "stats"); each feed keeps its own memory and its own running scan. */
   name?: string;
+  /** Reuse a result younger than this many seconds (this instance's memory, then the shared store) instead of
+   *  re-reading the chain. A full scan is the API's heaviest work, so this caps it at about one per window for every
+   *  instance and edge region together. 0 (default) always scans. */
+  reuseSec?: number;
 }): Promise<ServeResult> {
-  const { scan, store = null, bundled = loadBundled, budgetMs = 40_000, now = Date.now, keepAlive = waitUntil, name = 'stats' } = opts;
+  const { scan, store = null, bundled = loadBundled, budgetMs = 40_000, now = Date.now, keepAlive = waitUntil, name = 'stats', reuseSec = 0 } = opts;
   const st = feed(name);
+  if (reuseSec > 0 && !st.inflight) {
+    const t0 = now();
+    const young = (v: Record<string, unknown> | null | undefined) => { const a = v ? ageOf(v, t0) : null; return a !== null && a < reuseSec ? a : null; };
+    const m = young(st.memory?.value);
+    if (st.memory && m !== null) return { value: st.memory.value, freshness: { stale: false, source: 'memory', ageSec: m, budgetMs } };
+    if (store) {
+      const raw = await store.get().catch(() => null);
+      if (raw) { try { const v = JSON.parse(raw); const a = young(v); if (a !== null) { st.memory = { at: t0, value: v }; return { value: v, freshness: { stale: false, source: 'store', ageSec: a, budgetMs } }; } } catch { /* scan */ } }
+    }
+  }
   // One scan at a time per instance; a slow scan is shared by every request that arrives while it runs.
   if (!st.inflight) {
     st.inflight = scan()

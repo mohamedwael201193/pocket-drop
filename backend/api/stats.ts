@@ -5,7 +5,7 @@ import { RULES } from '../src/ratelimit.js';
 import { getStats, loadOwnAccounts } from '../src/stats.js';
 import { log } from '../src/log.js';
 import { RADAR_KEY, radarPayload } from '../src/radar.js';
-import { serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
+import { SCAN_REUSE_SEC, serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
 
 /** Same answer for everyone: the CDN keeps a fresh scan 10 min and serves the last copy while it re-reads the chain (up to
  *  1 day; the warm-stats workflow reads it every hour). A longer CDN life means far fewer chain scans, so less compute. Browsers revalidate every time. */
@@ -24,6 +24,7 @@ export default async function handler(req: Req, res: ServerResponse) {
   try {
     const r = await serveStats({
       budgetMs: STATS_BUDGET_MS,
+      reuseSec: SCAN_REUSE_SEC,
       store: upstashStore(d.cfg.upstashUrl, d.cfg.upstashToken),
       scan: async () => {
         const s = await getStats(d.pub as any, d.cfg, loadOwnAccounts(), Date.now, 30_000, upstashSnapStore(d.cfg.upstashUrl, d.cfg.upstashToken));
