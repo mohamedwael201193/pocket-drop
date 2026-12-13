@@ -1,5 +1,5 @@
 /** Last run of the warm-up job (.github/workflows/warm-stats.yml), read from the public GitHub Actions API.
- *  Cached per instance for 10 minutes (the job runs every 10 minutes), so /api/health adds at most one GitHub call per
+ *  Cached per instance for 10 minutes (the job runs every hour), so /api/health adds at most one GitHub call per
  *  instance per 10 minutes. On any error the answer says so; it never guesses a time. */
 export const WARMUP_RUNS_URL = 'https://api.github.com/repos/mohamedwael201193/pocket-drop/actions/workflows/warm-stats.yml/runs?per_page=1&status=completed';
 export interface WarmUp { job: string; lastRunAt: string | null; conclusion: string | null; url: string | null; error?: string }
@@ -9,7 +9,7 @@ export const resetWarmUpCache = () => { cache = null; };
 
 export async function lastWarmUp(f: typeof fetch = fetch, now: () => number = Date.now, ttlMs = 600_000): Promise<WarmUp> {
   if (cache && now() - cache.at < ttlMs) return cache.value;
-  const base = { job: '.github/workflows/warm-stats.yml (every 10 min: /api/stats, /api/qday, /api/health)' };
+  const base = { job: '.github/workflows/warm-stats.yml (every hour: /api/stats, /api/qday, /api/health)' };
   let value: WarmUp;
   try {
     const r = await f(WARMUP_RUNS_URL, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'pocket-drop-api' }, signal: AbortSignal.timeout(4_000) });

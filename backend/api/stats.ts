@@ -7,9 +7,9 @@ import { log } from '../src/log.js';
 import { RADAR_KEY, radarPayload } from '../src/radar.js';
 import { serveStats, upstashSnapStore, upstashStore } from '../src/statsServe.js';
 
-/** Same answer for everyone: the CDN keeps a fresh scan 60 s and serves the last copy while it re-reads the chain (up to
- *  1 day; the warm-stats workflow reads it every 10 min). Browsers revalidate every time. */
-export const STATS_CACHE = { 'cache-control': 'public, max-age=0, must-revalidate', 'vercel-cdn-cache-control': 'max-age=60, stale-while-revalidate=86400' };
+/** Same answer for everyone: the CDN keeps a fresh scan 10 min and serves the last copy while it re-reads the chain (up to
+ *  1 day; the warm-stats workflow reads it every hour). A longer CDN life means far fewer chain scans, so less compute. Browsers revalidate every time. */
+export const STATS_CACHE = { 'cache-control': 'public, max-age=0, must-revalidate', 'vercel-cdn-cache-control': 'max-age=600, stale-while-revalidate=86400' };
 /** A served copy (the scan was still running) is kept only 15 s, so the next request picks up the finished scan. */
 export const STATS_STALE_CACHE = { 'cache-control': 'public, max-age=0, must-revalidate', 'vercel-cdn-cache-control': 'max-age=15, stale-while-revalidate=86400' };
 /** Answer well inside the 60 s function limit; the scan keeps running after the answer and refreshes the store. */
@@ -28,7 +28,7 @@ export default async function handler(req: Req, res: ServerResponse) {
       scan: async () => {
         const s = await getStats(d.pub as any, d.cfg, loadOwnAccounts(), Date.now, 30_000, upstashSnapStore(d.cfg.upstashUrl, d.cfg.upstashToken));
         if (!s.ok) throw Object.assign(new Error(s.error), { notConfigured: s.status });
-        // The same scan also feeds /api/radar: keep its shared copy as fresh as this one (the warm-stats job reads /api/stats every 10 min).
+        // The same scan also feeds /api/radar: keep its shared copy as fresh as this one (the warm-stats job reads /api/stats every hour).
         if (radarStore && s.radar) await radarStore.set(JSON.stringify(radarPayload(s))).catch(() => undefined);
         return s.value as Record<string, unknown>;
       },
